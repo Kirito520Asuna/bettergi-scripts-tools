@@ -30,10 +30,10 @@
 
 
         <!-- 插件版本 -->
-        <maven-jar-plugin.verison>3.3.0</maven-jar-plugin.verison>
-        <maven-resources-plugin.verison>3.3.0</maven-resources-plugin.verison>
-        <frontend-maven-plugin.verison>1.15.1</frontend-maven-plugin.verison>
-        <maven-compiler-plugin.verison>3.13.0</maven-compiler-plugin.verison>
+        <maven-jar-plugin.version>3.3.0</maven-jar-plugin.version>
+        <maven-resources-plugin.version>3.3.0</maven-resources-plugin.version>
+        <frontend-maven-plugin.version>1.15.1</frontend-maven-plugin.version>
+        <maven-compiler-plugin.version>3.13.0</maven-compiler-plugin.version>
         <flatten-maven-plugin.version>1.2.7</flatten-maven-plugin.version>
     </properties>
     <modules>
@@ -218,12 +218,12 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-jar-plugin</artifactId>
-                <version>${maven-jar-plugin.verison}</version>
+                <version>${maven-jar-plugin.version}</version>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
-                <version>${maven-compiler-plugin.verison}</version>
+                <version>${maven-compiler-plugin.version}</version>
                 <configuration>
                     <source>${java.version}</source>
                     <target>${java.version}</target>
