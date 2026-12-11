@@ -4981,5 +4981,9 @@ export const bossListDefault=
          {
              "name": "游雪的护刃",
              "country": "至冬"
+         },
+         {
+             "name": "浪涛锚定者",
+             "country": "至冬"
          }
     ]
