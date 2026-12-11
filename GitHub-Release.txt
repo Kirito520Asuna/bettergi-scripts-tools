@@ -1,7 +1,17 @@
 ### 版本变更详情
 #### ✨ 新功能
-    -
+    - 新增固定导航按钮公共组件 Fixed.vue（返回上一页 / 返回主页，含加载防重复点击、悬停/激活/禁用态、移动端适配），并将 12 个视图（AutoPlanConfig、AutoPlanDomain、BgiLog、Capabilities、Constants、GenerateUI 等）中重复的底部导航逻辑统一抽取复用
+    - 新增可折叠监控卡片组件 MonitorCard（图标 + 主/副标题、展开收起动画、按钮网格布局，支持 img/SVG/PNG/emoji/别名多种图标格式，并引入 sass-embedded 支持 SCSS 编译）
+    - 首页接入 MonitorCard：新增样式2 功能列表展示、卡片/表格样式主题切换开关、菜单分组独立展开收起控制，并支持 VITE_HOME_STYLE_THEME 环境变量控制切换区域显隐
+    - 默认数据新增 BOSS/角色条目：不灭衍生造物、嵌合翼骏狮、游雪的护刃、浪涛锚定者（均归属“至冬”）
 #### 🐛 修复
-    -
+    - 修复数据备份信息转换时对可能为 null 的 id 调用 toString() 导致的空指针异常
+    - 修复 Maven 插件属性名拼写错误（maven-jar / maven-resources / frontend / maven-compiler-plugin 的 .verison → .version），并同步修正 bgi-tools 模块中的引用
+    - 修复 CI 在 Ubuntu 26.04 下 Wine 包安装兼容性问题（wine-stable → 官方源 wine / wine64，wine32 容错安装并说明 Launch4j 依赖 MinGW 而非 Wine）
+    - 修复 Windows 批处理脚本 shellUp.bat 生成问题：规范 Java 执行命令路径与参数、增加 LF→CRLF 转换、去除文件开头 BOM
 #### 🔧 改进与重构
-    -
+    - 优化系统日志切面 AbsSysLog：前置空注解判断、简化请求/结果日志开关条件、统一代码缩进
+    - 优化圣遗物副属性过滤逻辑（SyntaxKey）：杯/冠/沙位属性判断改为数组 includes / 排除方式，并提取可用/排除属性列表变量提升可读性
+    - MonitorCard 重构：折叠动画由 fade 改为基于 max-height 的 slide、图标改为 v-html 支持 SVG、主色调粉→蓝、按钮新增随机浅色背景；双向绑定由 defineModel 改为 defineProps + defineEmits
+    - 注释 MonitorCard 中冗余的 Vue 编译器宏导入（defineProps / defineEmits）
+    - vite.config.js 新增 @component 路径别名指向组件目录
