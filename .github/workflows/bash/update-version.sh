@@ -128,6 +128,43 @@ update_version(){
 
 #update_version "$1"
 
+#restart_github_release(){
+#  local TAG_NAME=$1
+#  local GitHub_Release_Path=${2:-"GitHub-Release.txt"}
+#  cat > "$GitHub_Release_Path" <<EOF
+#### 版本变更详情
+##### ✨ 新功能
+#    -
+##### 🐛 修复
+#    -
+##### 🔧 改进与重构
+#    -
+#EOF
+#    echo ""
+#    echo "🎯 正式版版本变更，提交到仓库..."
+#
+#    # 配置 Git 用户信息
+#    git config --global user.name "GitHub Actions"
+#    git config --global user.email "actions@github.com"
+#
+#    # 添加变更文件
+#    git add "$GitHub_Release_Path"
+#    if git diff --cached --quiet; then
+#      echo "⏭️  文件无变更，跳过提交"
+#      return 0
+#    fi
+#    # 提交
+#    git commit -m "chore: restart github release $TAG_NAME [skip ci]"
+#
+#    # 推送（使用 GITHUB_TOKEN）
+#    if ! git push https://${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git HEAD:${GITHUB_REF}; then
+#      echo "⚠️ Git 推送失败，但版本更新已完成"
+#    else
+#      echo "✅ Git 提交并推送成功"
+#    fi
+#
+#}
+
 restart_github_release(){
   local TAG_NAME=$1
   local GitHub_Release_Path=${2:-"GitHub-Release.txt"}
@@ -156,8 +193,19 @@ EOF
     # 提交
     git commit -m "chore: restart github release $TAG_NAME [skip ci]"
 
+    # 推送前同步远端最新提交并变基，规避 non-fast-forward 被拒绝
+    local REMOTE_URL="https://${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+    if git fetch "$REMOTE_URL" "${GITHUB_REF}"; then
+      if ! git rebase FETCH_HEAD; then
+        echo "⚠️ rebase 冲突，已中止同步"
+        git rebase --abort || true
+      fi
+    else
+      echo "⚠️ 拉取远端失败，跳过同步直接推送"
+    fi
+
     # 推送（使用 GITHUB_TOKEN）
-    if ! git push https://${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git HEAD:${GITHUB_REF}; then
+    if ! git push "$REMOTE_URL" "HEAD:${GITHUB_REF}"; then
       echo "⚠️ Git 推送失败，但版本更新已完成"
     else
       echo "✅ Git 提交并推送成功"
