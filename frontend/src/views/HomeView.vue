@@ -21,7 +21,7 @@
       <img class="logo" src="@assets/logo.svg" alt="Logo"/>
       <h2 class="title">{{ currentRoute.meta.title || 'HOME' }}</h2>
       <p class="subtitle">欢迎使用扩展工具</p>
-      <div style="display: flex; justify-content: flex-end;">
+      <div style="display: flex; justify-content: flex-end;" v-if="homeStyleTheme">
         <div v-if="!switchTheme">
           <span :style="{color: '#3498db'}">菜单默认{{themeMeanExpand?'展开':'收起'}}</span>
           <el-tooltip :content="themeMeanExpand?'收起':'展开'" placement="top">
@@ -116,7 +116,7 @@ import {restart} from "@api/web/web.js";
 import MonitorCard from "./component/MonitorCard.vue";
 const switchTheme = ref(true)
 const themeMeanExpand = ref(true)
-
+const homeStyleTheme = ref(import.meta.env.VITE_HOME_STYLE_THEME === 'true')
 let iconAsMap = iconAsMapDefault()
 
 const currentRoute = ref(router.currentRoute)
