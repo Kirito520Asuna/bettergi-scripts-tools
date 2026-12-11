@@ -225,18 +225,36 @@ extract_jars() {
   echo "✅ 解压完成"
   ls -la "$TMP_EXTRACTED_JARS"
 }
+#install_mingw_wine() {
+#  echo "🔧 安装 Wine 和 MinGW 工具链（cross-compile Windows exe）"
+#
+#  sudo dpkg --add-architecture i386
+#  sudo apt-get update -y
+#  sudo apt-get install -y \
+#    wine-stable wine32 \
+#    mingw-w64 binutils-mingw-w64-i686 gcc-mingw-w64-i686 g++-mingw-w64-i686 \
+#    jq unzip curl wget zip
+#
+#  echo "✅ 工具链安装完成"
+#}
+
 install_mingw_wine() {
   echo "🔧 安装 Wine 和 MinGW 工具链（cross-compile Windows exe）"
 
   sudo dpkg --add-architecture i386
   sudo apt-get update -y
   sudo apt-get install -y \
-    wine-stable wine32 \
     mingw-w64 binutils-mingw-w64-i686 gcc-mingw-w64-i686 g++-mingw-w64-i686 \
     jq unzip curl wget zip
 
+  # Ubuntu 26.04 官方源无 wine-stable（WineHQ 包名），改用 wine
+  sudo apt-get install -y wine wine64 || sudo apt-get install -y wine
+  # wine32 在部分版本源中不存在，尽力安装；Launch4j 使用 MinGW windres/ld，不依赖 Wine
+  sudo apt-get install -y wine32 || sudo apt-get install -y wine32:i386 || echo "⚠️ wine32 不可用，已跳过"
+
   echo "✅ 工具链安装完成"
 }
+
 setup_launch4j() {
   echo "🔧 下载并配置 Launch4j（Linux 版）"
 
