@@ -17,6 +17,7 @@ import { Loading, Right, Download, Document, CopyDocument } from '@element-plus/
 import { computed } from 'vue'
 import {CopyToClipboard} from "@utils/local.js";
 import Fixed from "@component/Fixed.vue";
+import RestartOverlay from "@component/RestartOverlay.vue";
 
 const dialogVisible = reactive(
     {
@@ -28,7 +29,8 @@ const dialogVisible = reactive(
     }
 )
 const showCurrentVersionFiles = ref(false)
-const RestartClick = ref(false)
+// const RestartClick = ref(false)
+const restartOverlayRef = ref()
 const info = reactive({
   update: {
     user: false
@@ -181,7 +183,8 @@ const handleUpdateToken = async () => {
 
 // 在 script setup 部分添加重启功能
 const handleRestart = async () => {
-  await restart(RestartClick)
+  // await restart(RestartClick)
+  await restartOverlayRef.value?.start()
   if (info.update.user) {
     await removeLocalToken()
     await toHomePage(false)
@@ -745,7 +748,7 @@ onUnmounted(() => {
 
 <template>
   <div class="home">
-    <div v-if="RestartClick" class="restart-overlay" @keydown.esc.prevent tabindex="0">
+<!--    <div v-if="RestartClick" class="restart-overlay" @keydown.esc.prevent tabindex="0">
       <div class="restart-modal">
         <div class="warning-header">
           <h3>系统正在重启</h3>
@@ -760,8 +763,8 @@ onUnmounted(() => {
           预计需要 1–5 分钟，完成后将自动跳转
         </p>
       </div>
-    </div>
-
+    </div>-->
+    <RestartOverlay ref="restartOverlayRef" />
 
     <div class="settings">
       <div class="settings-container">

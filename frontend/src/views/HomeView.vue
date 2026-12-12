@@ -1,6 +1,6 @@
 <template>
   <div class="home">
-    <div v-if="RestartClick" class="restart-overlay" @keydown.esc.prevent tabindex="0">
+<!--    <div v-if="RestartClick" class="restart-overlay" @keydown.esc.prevent tabindex="0">
       <div class="restart-modal">
         <div class="warning-header">
           <h3>系统正在重启</h3>
@@ -15,8 +15,8 @@
           预计需要 1–5 分钟，完成后将自动跳转
         </p>
       </div>
-    </div>
-
+    </div>-->
+    <RestartOverlay ref="restartOverlayRef" />
     <div class="welcome-card">
       <img class="logo" src="@assets/logo.svg" alt="Logo"/>
       <h2 class="title">{{ currentRoute.meta.title || 'HOME' }}</h2>
@@ -114,6 +114,7 @@ import {iconAsMapDefault} from "@utils/defaultdata.js";
 import {ElMessage, ElMessageBox} from "element-plus";
 import {restart} from "@api/web/web.js";
 import MonitorCard from "./component/MonitorCard.vue";
+import RestartOverlay from "@component/RestartOverlay.vue";
 const switchTheme = ref(true)
 const themeMeanExpand = ref(true)
 const homeStyleTheme = ref(import.meta.env.VITE_HOME_STYLE_THEME === 'true')
@@ -326,7 +327,8 @@ const togo = async (item) => {
     window.open(item.value, '_blank');
   }
 };
-const RestartClick = ref(false)
+// const RestartClick = ref(false)
+const restartOverlayRef = ref()
 const toClick = async (item) => {
   const value = item.value;
   if (value === 'Logout') {
@@ -346,7 +348,8 @@ const toClick = async (item) => {
     })
     router.push('/settings')
   } else if (value === 'Restart') {
-    await restart(RestartClick)
+    // await restart(RestartClick)
+    await restartOverlayRef.value?.start()
   } else {
     await ElMessageBox.confirm(`确定要前往${item.name}吗？`, '提示', {
       confirmButtonText: '确定',
