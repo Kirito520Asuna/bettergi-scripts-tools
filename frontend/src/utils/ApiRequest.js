@@ -160,3 +160,77 @@ export const ApiService = {
         return await service.delete(url, config)
     }
 }
+
+/**
+ * VITE_PATH_KEY='api:/api;jwt:/jwt' 字符串转 json
+ * @param {string} str 原始字符串，格式 key1:val1;key2:val2
+ * @returns {Object}
+ */
+function parsePathKey(str) {
+    const result = {}
+    if (!str || typeof str !== 'string') return result
+    // 先按分号分割，过滤空项
+    const pairs = str.split(';').filter(Boolean)
+    for (const pair of pairs) {
+        const [key, value] = pair.split(':', 2) // 只在第一个冒号切割，避免路径带冒号
+        if (key !== undefined && value !== undefined) {
+            result[key.trim()] = value.trim()
+        }
+    }
+    return result
+}
+
+let AutoPath={
+    api: '/api',
+    jwt: '/jwt'
+}
+const AutoPathKey=import.meta.env.VITE_PATH_KEY??undefined
+if (AutoPathKey) {
+    AutoPath= parsePathKey(AutoPathKey)
+}
+export const AutoApiPath = AutoPath.api
+export const AutoJwtPath = AutoPath.jwt
+export const AutoApi={
+    buildUrl: async (url) => {
+        if (url.startsWith(AutoApiPath)) return url
+        return AutoApiPath + url
+    },
+    get: async (url, config) => {
+        url= await this.buildUrl(url)
+        return await ApiService.get(url, config)
+    },
+    post: async (url, data, config) => {
+        url= await this.buildUrl(url)
+        return await ApiService.post(url, data, config)
+    },
+    put: async (url, data, config) => {
+        url= await this.buildUrl(url)
+        return await ApiService.put(url, data, config)
+    },
+    delete: async (url, config) => {
+        url= await this.buildUrl(url)
+        return await ApiService.delete(url, config)
+    }
+}
+export const AutoJwt={
+    buildUrl: async (url) => {
+        if (url.startsWith(AutoJwtPath)) return url
+        return AutoJwtPath + url
+    },
+    get: async (url, config) => {
+        url= await this.buildUrl(url)
+        return await service.get(url, config)
+    },
+    post: async (url, data, config) => {
+        url= await this.buildUrl(url)
+        return await service.post(url, data, config)
+    },
+    put: async (url, data, config) => {
+        url= await this.buildUrl(url)
+        return await service.put(url, data, config)
+    },
+    delete: async (url, config) => {
+        url= await this.buildUrl(url)
+        return await service.delete(url, config)
+    }
+}
