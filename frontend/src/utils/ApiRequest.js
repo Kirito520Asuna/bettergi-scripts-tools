@@ -196,19 +196,19 @@ export const AutoApi={
         return AutoApiPath + url
     },
     get: async (url, config) => {
-        url= await this.buildUrl(url)
+        url= await AutoApi.buildUrl(url)
         return await ApiService.get(url, config)
     },
     post: async (url, data, config) => {
-        url= await this.buildUrl(url)
+        url= await AutoApi.buildUrl(url)
         return await ApiService.post(url, data, config)
     },
     put: async (url, data, config) => {
-        url= await this.buildUrl(url)
+        url= await AutoApi.buildUrl(url)
         return await ApiService.put(url, data, config)
     },
     delete: async (url, config) => {
-        url= await this.buildUrl(url)
+        url= await AutoApi.buildUrl(url)
         return await ApiService.delete(url, config)
     }
 }
@@ -218,19 +218,19 @@ export const AutoJwt={
         return AutoJwtPath + url
     },
     get: async (url, config) => {
-        url= await this.buildUrl(url)
+        url= await AutoJwt.buildUrl(url)
         return await service.get(url, config)
     },
     post: async (url, data, config) => {
-        url= await this.buildUrl(url)
+        url= await AutoJwt.buildUrl(url)
         return await service.post(url, data, config)
     },
     put: async (url, data, config) => {
-        url= await this.buildUrl(url)
+        url= await AutoJwt.buildUrl(url)
         return await service.put(url, data, config)
     },
     delete: async (url, config) => {
-        url= await this.buildUrl(url)
+        url= await AutoJwt.buildUrl(url)
         return await service.delete(url, config)
     }
 }

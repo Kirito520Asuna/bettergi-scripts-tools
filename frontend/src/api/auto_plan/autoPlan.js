@@ -1,6 +1,6 @@
 import service from "@utils/request.js";
 import {ElMessage, ElMessageBox} from "element-plus";
-
+import {AutoJwt} from "@utils/ApiRequest.js";
 /**
  * 异步发送UID和JSON数据到服务器
  * @param {string|number} uid - 用户ID
@@ -35,7 +35,7 @@ async function postUidPlan(uid, autoPlanList = []) {
         autoPlanList: autoPlanList //体力计划
     };
     // 发送POST请求到指定端点
-    const {code, data} = await service.post("/jwt/auto/plan/info", payload);
+    const {code, data} = await AutoJwt.post("/jwt/auto/plan/info", payload);
     if (code === 200) {
         ElMessage.success("保存成功");
     }
@@ -50,7 +50,7 @@ async function postUidPlan(uid, autoPlanList = []) {
  */
 async function getUidJson(uid, order = true) {
     const source = "WEB_API"
-    const {code, data} = await service.get('/jwt/auto/plan/json', {params: {uid: uid, order: order, source: source}})
+    const {code, data} = await AutoJwt.get('/jwt/auto/plan/json', {params: {uid: uid, order: order, source: source}})
     if (code === 200) {
         ElMessage.success("加载成功");
     }
@@ -65,7 +65,7 @@ async function getUidJson(uid, order = true) {
  * @returns {Promise<any>}
  */
 export async function getUidGlobalInfo(uid) {
-    const {code, data} = await service.get('/jwt/auto/plan/uid/global/info', {params: {uid: uid}})
+    const {code, data} = await AutoJwt.get('/jwt/auto/plan/uid/global/info', {params: {uid: uid}})
     if (code === 200) {
         ElMessage.success("加载成功");
     }
@@ -78,7 +78,7 @@ export async function getUidGlobalInfo(uid) {
  * @returns {Promise<any>}
  */
 export async function postUidGlobalInfo(json = {uid: "", cultivate: false}) {
-    const {code, data} = await service.post('/jwt/auto/plan/uid/global/info', {
+    const {code, data} = await AutoJwt.post('/jwt/auto/plan/uid/global/info', {
         uid: json.uid,
         cultivate: json.cultivate
     })
@@ -93,7 +93,7 @@ export async function postUidGlobalInfo(json = {uid: "", cultivate: false}) {
  * @returns {Promise} 返回包含所有用户ID的数据
  */
 async function getAllUid() {
-    const {code, data} = await service.get('/jwt/auto/plan/uid/all/mapping')  // 发送GET请求获取所有用户ID
+    const {code, data} = await AutoJwt.get('/jwt/auto/plan/uid/all/mapping')  // 发送GET请求获取所有用户ID
     // if (code === 200){  // 检查响应状态码是否为200
     //     ElMessage.success("加载成功");  // 如果成功，显示成功消息
     // }
@@ -107,7 +107,7 @@ async function getAllUid() {
  * @returns {Promise<any>}
  */
 async function removeUidList(uidStr) {
-    const {code, data} = await service.delete('/jwt/auto/plan/json', {params: {uidStr: uidStr}});
+    const {code, data} = await AutoJwt.delete('/jwt/auto/plan/json', {params: {uidStr: uidStr}});
     if (code === 200) {
         ElMessage.success("删除成功");
     }
@@ -119,7 +119,7 @@ async function removeUidList(uidStr) {
  * @returns {Promise<Object>} 获取所有JSON数据
  */
 async function getBaseJsonAll() {
-    const {code, data} = await service.get('/jwt/auto/plan/domain/json/all');
+    const {code, data} = await AutoJwt.get('/jwt/auto/plan/domain/json/all');
     if (code === 200) {
         ElMessage.success("全部加载成功");
     }
@@ -131,7 +131,7 @@ async function getBaseJsonAll() {
  * @returns {Promise<Object>} 获取所有JSON数据
  */
 export async function getBaseBossListJsonAll() {
-    const {code, data} = await service.get('/jwt/auto/plan/boss/json/all');
+    const {code, data} = await AutoJwt.get('/jwt/auto/plan/boss/json/all');
     if (code === 200) {
         ElMessage.success("全部加载成功");
     }
@@ -143,7 +143,7 @@ export async function getBaseBossListJsonAll() {
  * @returns {Promise<any>}
  */
 async function getBaseCountryJsonAll() {
-    const {code, data} = await service.get('/jwt/auto/plan/country/json/all');
+    const {code, data} = await AutoJwt.get('/jwt/auto/plan/country/json/all');
     if (code === 200) {
         ElMessage.success("全部加载成功");
     }
@@ -158,7 +158,7 @@ async function getBaseCountryJsonAll() {
 export async function saveBaseJsonAll(list) {
     const source = "WEB_API"
     // const source = "JS_API"
-    const {code, data} = await service.post('/jwt/auto/plan/domain/json/all', {
+    const {code, data} = await AutoJwt.post('/jwt/auto/plan/domain/json/all', {
         json: JSON.stringify(list),
         source: source
     });
@@ -176,7 +176,7 @@ export async function saveBaseJsonAll(list) {
 export async function saveBaseBossJsonAll(list) {
     const source = "WEB_API"
     // const source = "JS_API"
-    const {code, data} = await service.post('/jwt/auto/plan/boss/json/all', {
+    const {code, data} = await AutoJwt.post('/jwt/auto/plan/boss/json/all', {
         json: JSON.stringify(list),
         source: source
     });
@@ -193,7 +193,7 @@ export async function saveBaseBossJsonAll(list) {
  */
 export async function saveBaseCountryJsonAll(list) {
     const source = "WEB_API"
-    const {code, data} = await service.post('/jwt/auto/plan/country/json/all', {
+    const {code, data} = await AutoJwt.post('/jwt/auto/plan/country/json/all', {
         json: JSON.stringify(list),
         source: source
     });

@@ -1,12 +1,12 @@
 import service from "@utils/request.js";
-
+import {AutoJwt} from "@utils/ApiRequest.js";
 /**
  * 数据备份
  * @returns {Promise<Object>} 备份结果
  */
 async function backup() {
     try {
-        const response = await service.get('/jwt/data/backup');
+        const response = await AutoJwt.get('/jwt/data/backup');
         return response?.data;
     } catch (error) {
         console.error('备份失败:', error);
@@ -20,7 +20,7 @@ async function backup() {
  */
 async function backupDownload() {
     try {
-        const response = await service.get('/jwt/data/backup/download', {
+        const response = await AutoJwt.get('/jwt/data/backup/download', {
             responseType: 'blob'
         });
         return response;
@@ -44,7 +44,7 @@ async function recovery(file = null, isLocal = false, name = null, id = null) {
         formData.append('file', file);
 
         try {
-            const response = await service.post('/jwt/data/recovery/file', formData, {
+            const response = await AutoJwt.post('/jwt/data/recovery/file', formData, {
                 headers: {
                     'Content-Type': 'multipart/form-data'
                 }
@@ -66,7 +66,7 @@ async function recovery(file = null, isLocal = false, name = null, id = null) {
                 params.name = name;
             }
 
-            const response = await service.get('/jwt/data/recovery', {
+            const response = await AutoJwt.get('/jwt/data/recovery', {
                 params: params
             });
             return response;
@@ -83,7 +83,7 @@ async function recovery(file = null, isLocal = false, name = null, id = null) {
  */
 async function getLocalBackupList() {
     try {
-        const {code,data} = await service.get('/jwt/data/backup/local');
+        const {code,data} = await AutoJwt.get('/jwt/data/backup/local');
         return data || [];
     } catch (error) {
         console.error('获取本地备份列表失败:', error);
@@ -99,7 +99,7 @@ async function getLocalBackupList() {
  */
 async function getRemoteBackupPage(pageNumber, pageSize) {
     try {
-        const {code,data} = await service.get('/jwt/data/backup/page', {
+        const {code,data} = await AutoJwt.get('/jwt/data/backup/page', {
             params: {
                 pageNumber: pageNumber || 1,
                 pageSize: pageSize || 10
@@ -119,7 +119,7 @@ async function getRemoteBackupPage(pageNumber, pageSize) {
  */
 async function downloadBackupById(id) {
     try {
-        const response = await service.get('/jwt/data/backup/download', {
+        const response = await AutoJwt.get('/jwt/data/backup/download', {
             params: { id },
             responseType: 'blob'
         });
@@ -137,7 +137,7 @@ async function downloadBackupById(id) {
  */
 async function deleteBatchBackup(ids) {
     try {
-        const response = await service.delete('/jwt/data/backup/batch', {
+        const response = await AutoJwt.delete('/jwt/data/backup/batch', {
             params: {
                 ids: ids.join(',')
             }
@@ -156,7 +156,7 @@ async function deleteBatchBackup(ids) {
  */
 async function deleteBatchBackupLocal(paths) {
     try {
-        const response = await service.post('/jwt/data/backup/batch/local', paths);
+        const response = await AutoJwt.post('/jwt/data/backup/batch/local', paths);
         return response;
     } catch (error) {
         console.error('批量删除本地备份失败:', error);

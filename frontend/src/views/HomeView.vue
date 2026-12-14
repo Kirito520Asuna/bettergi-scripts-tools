@@ -1,43 +1,27 @@
 <template>
   <div class="home">
-<!--    <div v-if="RestartClick" class="restart-overlay" @keydown.esc.prevent tabindex="0">
-      <div class="restart-modal">
-        <div class="warning-header">
-          <h3>系统正在重启</h3>
-        </div>
-
-        <div class="spinner"></div>
-
-        <div class="loading-text">正在执行重启</div>
-
-        <p class="hint">
-          请勿关闭界面或刷新<br>
-          预计需要 1–5 分钟，完成后将自动跳转
-        </p>
-      </div>
-    </div>-->
-    <RestartOverlay ref="restartOverlayRef" />
+    <RestartOverlay ref="restartOverlayRef"/>
     <div class="welcome-card">
       <img class="logo" src="@assets/logo.svg" alt="Logo"/>
       <h2 class="title">{{ currentRoute.meta.title || 'HOME' }}</h2>
       <p class="subtitle">欢迎使用扩展工具</p>
       <div style="display: flex; justify-content: flex-end;" v-if="homeStyleTheme">
-        <div v-if="!switchTheme">
-          <span :style="{color: '#3498db'}">菜单默认{{themeMeanExpand?'展开':'收起'}}</span>
-          <el-tooltip :content="themeMeanExpand?'收起':'展开'" placement="top">
-            <el-switch v-model="themeMeanExpand" @change="handleThemeMeanExpandChange"/>
+        <div v-if="!themeConfig.switch">
+          <span :style="{color: '#3498db'}">菜单默认{{ themeConfig.meanExpand ? '展开' : '收起' }}</span>
+          <el-tooltip :content="themeConfig.meanExpand?'收起':'展开'" placement="top">
+            <el-switch v-model="themeConfig.meanExpand" @change="handleThemeMeanExpandChange"/>
           </el-tooltip>
         </div>
         <div>
           <span :style="{color: '#3498db'}">切换展示样式</span>
-          <el-tooltip :content="switchTheme?'切换卡片样式':'切换表格样式'" placement="top">
-            <el-switch v-model="switchTheme"/>
+          <el-tooltip :content="themeConfig.switch?'切换卡片样式':'切换表格样式'" placement="top">
+            <el-switch v-model="themeConfig.switch" @change="handleThemeConfig"/>
           </el-tooltip>
         </div>
       </div>
       <!-- 外层结构遍历 -->
       <!--样式1-->
-      <div v-if="switchTheme" v-for="group in featureGroup" :key="group.title" class="feature-section">
+      <div v-if="themeConfig.switch" v-for="group in featureGroup" :key="group.title" class="feature-section">
         <h3 class="section-title" v-if="group.children.length > 0">{{ group.title }}</h3>
         <div class="feature-container">
           <!-- 左侧功能列表 -->
@@ -82,7 +66,8 @@
       </div>
       <!--样式2-->
       <div v-else v-for="group in featureGroup" style="margin: 10px">
-        <MonitorCard v-if="group.children.length > 0" v-model:expand="group.expand"  :main-title="group.title" :column="2" :button-list="group.children.map((item,index) =>{
+        <MonitorCard v-if="group.children.length > 0" v-model:expand="group.expand" :main-title="group.title"
+                     :column="2" :button-list="group.children.map((item,index) =>{
             let data={
                 name: item.name,
                 isUi: item.isUi,
@@ -99,7 +84,7 @@
               icon: item.icon,
               click: () =>  handleClick()
             }
-        }).filter(Boolean)" />
+        }).filter(Boolean)"/>
       </div>
 
     </div>
@@ -112,11 +97,16 @@ import {ref, onMounted} from "vue";
 import router from "@router/router";
 import {iconAsMapDefault} from "@utils/defaultdata.js";
 import {ElMessage, ElMessageBox} from "element-plus";
-import {restart} from "@api/web/web.js";
 import MonitorCard from "./component/MonitorCard.vue";
 import RestartOverlay from "@component/RestartOverlay.vue";
-const switchTheme = ref(true)
-const themeMeanExpand = ref(true)
+import {dbEdit, dbGetInfo} from "../api/db/db.js";
+// const switchTheme = ref(true)
+// const themeMeanExpand = ref(true)
+const themeConfig = ref({
+  id: null,
+  switch: true,
+  meanExpand: true
+})
 const homeStyleTheme = ref(import.meta.env.VITE_HOME_STYLE_THEME === 'true')
 let iconAsMap = iconAsMapDefault()
 
@@ -146,10 +136,10 @@ async function loadUi() {
   const env_all = ['prod', 'dev'];
   const env_dev = 'dev';
   const order_group_map_json = new Map([
-    ['JS扩展功能', {order:3,env:[...env_all]}],
-    ['系统', {order:1,env: [...env_all]}],
-    ['演示', {order:4,env: [env_dev]}],
-    ['配置分析', {order:2,env: [...env_all]}]
+    ['JS扩展功能', {order: 3, env: [...env_all]}],
+    ['系统', {order: 1, env: [...env_all]}],
+    ['演示', {order: 4, env: [env_dev]}],
+    ['配置分析', {order: 2, env: [...env_all]}]
   ]);
 
   const group_list = new Array();
@@ -192,7 +182,7 @@ async function loadUi() {
   // console.log('group_list:'+JSON.stringify(group_list))
 
   const group = [...new Set(group_list.map(item => item?.group).filter(item => item))].sort((a, b) => {
-    return  (order_group_map_json.get(a).order || 999) - (order_group_map_json.get(b).order || 999)
+    return (order_group_map_json.get(a).order || 999) - (order_group_map_json.get(b).order || 999)
   });
   group.filter(o => order_group_map_json.get(o).env.includes(import.meta.env.VITE_BASE_ENV)).forEach((groupName) => {
     let groupJson = {
@@ -226,7 +216,7 @@ async function loadUi() {
 
   featureGroup.value.forEach((group) => {
     if (group.expand !== undefined) {
-      group.expand = themeMeanExpand.value
+      group.expand = themeConfig.value.meanExpand
     }
     group.children.forEach((item) => {
       buttonBackgrounds.value[item.id] = lightColors[colorIndex % lightColors.length];
@@ -235,14 +225,33 @@ async function loadUi() {
   });
 }
 
-onMounted(async () => {
-  await loadUi();
-});
-const handleThemeMeanExpandChange = () => {
-  featureGroup.value.forEach((group) => {
-    group.expand = Boolean(themeMeanExpand.value)
-  })
+const themeConfigKey = 'themeConfig'
+const loadThemeConfig = async () => {
+  // console.log('loadThemeConfig')
+  const data = await dbGetInfo(themeConfigKey)
+  // console.log('loadThemeConfig data:' + data)
+  themeConfig.value = data ? JSON.parse(data.json) : {id: null, switch: true, meanExpand: true}
 }
+const handleThemeConfig = async () => {
+  // console.log('handleThemeConfig')
+  const {id} = await dbEdit({
+    id: themeConfig.value.id,
+    key: themeConfigKey,
+    type: themeConfigKey,
+    json: JSON.stringify(themeConfig.value)
+  })
+  themeConfig.value.id = id
+}
+const handleThemeMeanExpandChange = async () => {
+  featureGroup.value.forEach((group) => {
+    group.expand = Boolean(themeConfig.value.meanExpand)
+  })
+  await handleThemeConfig()
+}
+onMounted(async () => {
+  await loadUi()
+  await loadThemeConfig()
+})
 // 获取图标
 const getIcon = (item) => {
   // 优先使用 meta.icon，没有则根据类型给默认 emoji

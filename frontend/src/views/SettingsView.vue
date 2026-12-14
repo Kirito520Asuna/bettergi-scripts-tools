@@ -665,8 +665,8 @@ function comparePrerelease(a, b) {
     const aNum = /^\d+$/.test(ap) ? parseInt(ap, 10) : null;
     const bNum = /^\d+$/.test(bp) ? parseInt(bp, 10) : null;
     if (aNum !== null && bNum !== null) return aNum - bNum;
-    if (aNum !== null) return -1;  // 数字 < 字符串
-    if (bNum !== null) return 1;
+    else if (aNum !== null) return -1;  // 数字 < 字符串
+    else if (bNum !== null) return 1;
     return ap.localeCompare(bp);
   }
   return 0;
@@ -687,8 +687,8 @@ function compareVersions(v1, v2) {
 
   // 数字部分相同，比较预发布
   if (p1.prerelease === null && p2.prerelease === null) return 0;
-  if (p1.prerelease === null) return 1;   // 正式版 > 预发布
-  if (p2.prerelease === null) return -1;  // 预发布 < 正式版
+  else if (p1.prerelease === null) return 1;   // 正式版 > 预发布
+  else if (p2.prerelease === null) return -1;  // 预发布 < 正式版
   return comparePrerelease(p1.prerelease, p2.prerelease);
 }
 
