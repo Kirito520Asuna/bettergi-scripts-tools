@@ -435,7 +435,7 @@ const handleBackup = async () => {
       type: 'info'
     });
     dataBackupRecover.isBackingUp = true;
-    await backup()
+    await backup(true)
     // const blob = await backupDownload();
     //
     // if (blob && blob.size > 0) {

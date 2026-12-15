@@ -2,7 +2,6 @@ package com.cloud_guest.service;
 
 
 
-import com.baomidou.mybatisplus.extension.service.IService;
 import com.cloud_guest.entitys.pojo.BackupInfo;
 import com.cloud_guest.mp.service.IServicePlus;
 import jakarta.servlet.http.HttpServletResponse;
@@ -27,7 +26,7 @@ import java.util.concurrent.*;
  * @Description
  */
 public interface DataBackupRecoveryService extends IServicePlus<BackupInfo> {
-    BackupInfo backup();
+    BackupInfo backup(boolean backupConfig);
 
     boolean recovery(Map<String, Object> map);
 

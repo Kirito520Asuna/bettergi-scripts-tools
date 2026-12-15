@@ -42,7 +42,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
@@ -197,8 +196,8 @@ public class DataBackupRecoveryServiceImpl extends ServiceImpl<BackupMapper, Bac
     }
 
     @Override
-    public BackupInfo backup() {
-        JSONObject jsonObject = backupV1();
+    public BackupInfo backup(boolean backupConfig) {
+        JSONObject jsonObject = backupV1(backupConfig);
 
         String date = DateTimeFormatter.ofPattern(DatePattern
                 .PURE_DATE_PATTERN).format(LocalDateTime.now());
@@ -388,7 +387,7 @@ public class DataBackupRecoveryServiceImpl extends ServiceImpl<BackupMapper, Bac
         String value;
     }
 
-    public JSONObject backupV1() {
+    public JSONObject backupV1(boolean backupConfig) {
         JSONObject backup = new JSONObject();
         JSONObject jsonObject = new JSONObject();
         String encrypt_salt = KeyConstants.cache_key + KeyConstants.encrypt_salt;
@@ -400,6 +399,7 @@ public class DataBackupRecoveryServiceImpl extends ServiceImpl<BackupMapper, Bac
         jsonObject.put(autoPlanService.getSuffix(), JSONUtil.toJsonStr(autoPlanService.list()));
         jsonObject.put(dbKVService.getSuffix(), JSONUtil.toJsonStr(dbKVService.list()));
         backup.put(data, jsonObject);
+        if (!backupConfig) return backup;
         JSONObject jsonObjectConfig = new JSONObject();
         List<String> yamlPaths = loadProperties.getYamlPaths();
         for (String yamlPath : yamlPaths) {

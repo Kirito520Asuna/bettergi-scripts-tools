@@ -4,9 +4,9 @@ import {AutoJwt} from "@utils/ApiRequest.js";
  * 数据备份
  * @returns {Promise<Object>} 备份结果
  */
-async function backup() {
+async function backup(backupConfig) {
     try {
-        const response = await AutoJwt.get('/jwt/data/backup');
+        const response = await AutoJwt.get('/jwt/data/backup', { params: { backupConfig: backupConfig } });
         return response?.data;
     } catch (error) {
         console.error('备份失败:', error);

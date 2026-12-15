@@ -15,7 +15,6 @@ import com.cloud_guest.result.page.ResultPage;
 import com.cloud_guest.service.DataBackupRecoveryService;
 import com.cloud_guest.utils.StrUtils;
 import com.cloud_guest.utils.object.ObjectUtils;
-import com.google.common.collect.Maps;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.SneakyThrows;
@@ -62,8 +61,8 @@ public class DataBackupRecoveryController implements AbsPage {
     @SysLog
     @Operation(summary = "数据备份")
     @GetMapping("backup")
-    public Result backup() {
-        BackupInfo backup = dataBackupRecoveryService.backup();
+    public Result backup(@RequestParam(required = false) boolean backupConfig) {
+        BackupInfo backup = dataBackupRecoveryService.backup(backupConfig);
         return Result.ok(backup);
     }
 
@@ -94,7 +93,7 @@ public class DataBackupRecoveryController implements AbsPage {
     @GetMapping("backup/download")
     public void backup(HttpServletResponse response, @RequestParam(required = false) String id) {
         Long idL = ObjectUtils.isEmpty(id) ? null : Long.parseLong(id);
-        BackupInfo backup = ObjectUtils.isNotEmpty(idL) ? dataBackupRecoveryService.getById(idL) : dataBackupRecoveryService.backup();
+        BackupInfo backup = ObjectUtils.isNotEmpty(idL) ? dataBackupRecoveryService.getById(idL) : null;
         if (ObjectUtils.isEmpty(backup)){
             throw new GlobalException("备份不存在");
         }
