@@ -49,10 +49,10 @@ public class ClassConvert {
      * @param source    源类型Class
      * @param target    目标类型Class
      * @param converter 转换函数 source实例 -> target实例
+     * @param <S>
      * @param <T>
-     * @param <U>
      */
-    public static <T, U> void register(String key, Class<T> source, Class<U> target, Function<T, U> converter) {
+    public static <S, T> void register(String key, Class<S> source, Class<T> target, Function<S, T> converter) {
         register(key, source, target, converter, true);
     }
 
@@ -64,11 +64,11 @@ public class ClassConvert {
      * @param target    目标类型Class
      * @param converter 转换函数 source实例 -> target实例
      * @param override  是否覆盖已注册的转换器
+     * @param <S>
      * @param <T>
-     * @param <U>
      */
-    public static <T, U> void register(String key, Class<T> source, Class<U> target, Function<T, U> converter, boolean override) {
-        Function<T, U> function = getConverter(key, source, target);
+    public static <S, T> void register(String key, Class<S> source, Class<T> target, Function<S, T> converter, boolean override) {
+        Function<S, T> function = getConverter(key, source, target);
         if (function != null) {
             log.warn("[{}]:key={}, source={}, target={} 重复注册 {}", "注册-类转换器", key, source, target, override ? "覆盖" : "抛弃");
             if (!override) return;
@@ -85,10 +85,10 @@ public class ClassConvert {
      * @param source    源类型Class
      * @param target    目标类型Class
      * @param converter 转换函数 source实例 -> target实例
-     * @param <T>       源类型
-     * @param <U>       目标类型
+     * @param <S>       源类型
+     * @param <T>       目标类型
      */
-    public static <T, U> void register(Class<T> source, Class<U> target, Function<T, U> converter) {
+    public static <S, T> void register(Class<S> source, Class<T> target, Function<S, T> converter) {
         String key = buildKey(source, target);
         register(key, source, target, converter);
     }
@@ -101,10 +101,10 @@ public class ClassConvert {
      * @param target           目标类型Class
      * @param converter        转换函数 source实例 -> target实例
      * @param reverseConverter 反向转换函数 target实例 -> source实例
+     * @param <S>
      * @param <T>
-     * @param <U>
      */
-    public static <T, U> void register(Class<T> source, Class<U> target, Function<T, U> converter, Function<U, T> reverseConverter) {
+    public static <S, T> void register(Class<S> source, Class<T> target, Function<S, T> converter, Function<T, S> reverseConverter) {
         register(null, source, target, converter, reverseConverter);
     }
 
@@ -114,10 +114,10 @@ public class ClassConvert {
      * @param target           目标类型Class
      * @param converter        转换函数 source实例 -> target实例
      * @param reverseConverter 反向转换函数 target实例 -> source实例
+     * @param <S>
      * @param <T>
-     * @param <U>
      */
-    public static <T, U> void register(String key, Class<T> source, Class<U> target, Function<T, U> converter, Function<U, T> reverseConverter) {
+    public static <S, T> void register(String key, Class<S> source, Class<T> target, Function<S, T> converter, Function<T, S> reverseConverter) {
         register((key == null ? buildKey(source, target) : key), source, target, converter);
         register((key == null ? buildKey(target, source) : key), target, source, reverseConverter);
     }
@@ -138,11 +138,11 @@ public class ClassConvert {
      *
      * @param source 源类型
      * @param target 目标类型
-     * @param <T>    源
-     * @param <U>    目标
+     * @param <S>    源
+     * @param <T>    目标
      * @return 转换器，不存在返回null
      */
-    public static <T, U> Function<T, U> getConverter(Class<T> source, Class<U> target) {
+    public static <S, T> Function<S, T> getConverter(Class<S> source, Class<T> target) {
         return getConverter(buildKey(source, target), source, target);
     }
 
@@ -152,14 +152,14 @@ public class ClassConvert {
      * @param key    组合键：源类型 + 目标类型
      * @param source 源类型
      * @param target 目标类型
+     * @param <S>
      * @param <T>
-     * @param <U>
      * @return
      */
     @SuppressWarnings("unchecked")
-    public static <T, U> Function<T, U> getConverter(String key, Class<T> source, Class<U> target) {
+    public static <S, T> Function<S, T> getConverter(String key, Class<S> source, Class<T> target) {
         SourceTargetKey sourceTargetKey = new SourceTargetKey(key, source, target);
-        return (Function<T, U>) CONVERT_MAP.get(sourceTargetKey);
+        return (Function<S, T>) CONVERT_MAP.get(sourceTargetKey);
     }
 
     /**
@@ -168,11 +168,11 @@ public class ClassConvert {
      * @param sourceCls 源class
      * @param targetCls 目标class
      * @param sourceObj 源对象实例
-     * @param <T>       源类型
-     * @param <U>       目标类型
+     * @param <S>       源类型
+     * @param <T>       目标类型
      * @return 转换完成的目标对象
      */
-    public static <T, U> U convert(Class<T> sourceCls, Class<U> targetCls, T sourceObj) {
+    public static <S, T> T convert(Class<S> sourceCls, Class<T> targetCls, S sourceObj) {
         String key = buildKey(sourceCls, targetCls);
         return convert(key, sourceCls, targetCls, sourceObj);
     }
@@ -184,12 +184,12 @@ public class ClassConvert {
      * @param sourceCls 源class
      * @param targetCls 目标class
      * @param sourceObj 源对象实例
-     * @param <T>       源类型
-     * @param <U>       目标类型
+     * @param <S>       源类型
+     * @param <T>       目标类型
      * @return 转换完成的目标对象
      */
-    public static <T, U> U convert(String key, Class<T> sourceCls, Class<U> targetCls, T sourceObj) {
-        Function<T, U> converter = getConverter(key, sourceCls, targetCls);
+    public static <S, T> T convert(String key, Class<S> sourceCls, Class<T> targetCls, S sourceObj) {
+        Function<S, T> converter = getConverter(key, sourceCls, targetCls);
         if (converter == null) {
             throw new IllegalStateException(
                     String.format("未注册转换器：key=%s,convert=%s → %s", key, sourceCls.getName(), targetCls.getName())
