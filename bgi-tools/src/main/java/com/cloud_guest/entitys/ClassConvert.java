@@ -1,5 +1,6 @@
 package com.cloud_guest.entitys;
 
+import cn.hutool.core.util.StrUtil;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.extern.slf4j.Slf4j;
 
@@ -206,7 +207,10 @@ public class ClassConvert {
         return Collections.unmodifiableMap(CONVERT_MAP);
     }
 
-
+    static {
+        // 注册String和Long之间的转换器 前后端id精度问题
+        register(String.class, Long.class, (String str) -> StrUtil.isBlank(str) ? null : Long.parseLong(str), (Long l) -> l == null ? null : String.valueOf(l));
+    }
     public static void main(String[] args) {
 
         register("test", String.class, String.class, str -> {

@@ -15,17 +15,36 @@ import java.util.Map;
 public class PageUtils {
     public static final String pageSize = "pageSize";
     public static final String pageNumber = "pageNumber";
+    /**
+     * 构建分页参数映射
+     * @param number 分页号，可以是Integer或Long类型
+     * @param size 分页大小，可以是Integer或Long类型
+     * @return 包含分页参数的Map，键为pageNumber和pageSize
+     * @throws IllegalArgumentException 当分页参数不是Integer或Long类型时抛出
+     */
     public static Map<String,Object> buildPageMap(Object number, Object size){
+        // 创建一个有序的Map来存储分页参数
         Map<String,Object> map = new LinkedHashMap<>();
-        if (number instanceof Integer n && size instanceof Integer s){
-            map.put(pageSize,s);
-            map.put(pageNumber,n);
-        } else if (number instanceof Long n && size instanceof Long s){
-            map.put(pageSize,s.intValue());
-            map.put(pageNumber,n.intValue());
-        }else {
+        // 检查分页参数类型是否合法，如果不是Integer或Long类型则抛出异常
+        if (!(number instanceof Integer) && !(number instanceof Long) ||
+                !(size instanceof Integer) && !(size instanceof Long)) {
             throw new IllegalArgumentException("分页参数必须为Integer或Long类型");
         }
+
+        // 处理分页号参数，如果是Integer类型直接存入，如果是Long类型转换为Integer后存入
+        if (number instanceof Integer n ){
+            map.put(pageNumber,n);
+        } else if (number instanceof Long n ) {
+            map.put(pageNumber,n.intValue());
+        }
+
+        // 处理分页大小参数，如果是Integer类型直接存入，如果是Long类型转换为Integer后存入
+        if (size instanceof Integer s ){
+            map.put(pageSize,s);
+        } else if (size instanceof Long s ) {
+            map.put(pageSize,s.intValue());
+        }
+        // 返回包含分页参数的Map
         return map;
     }
 
@@ -38,51 +57,54 @@ public class PageUtils {
         Map<String, Object> map = buildPageMap(pageNumber, pageSize);
         startPage(map);
     }
+
     /**
-     * 分页  as_page_number 小驼峰自动转化 将新增一条 asPageNumber
-     *
-     * @param map
-     * @return
+     * 分页处理方法，将传入的参数转换为驼峰命名并设置分页信息
+     * @param map 包含分页参数的Map集合
+     * @return 处理后的Map集合，包含分页信息
      */
     public static Map<String, Object> startPage(Map<String, Object> map) {
+        // 检查Map是否为空
         if (ObjectUtil.isNotEmpty(map)) {
+            // 将Map中的key转换为驼峰命名并合并到原Map中
             map.putAll(toCamelCase(map));
-            Object o = map.get(pageNumber);
-            Object o1 = map.get(pageSize);
-            if (ObjectUtil.isNotEmpty(o) && ObjectUtil.isNotEmpty(o1)) {
-                Integer pageNumber = null;
-                Integer pageSize = null;
-                if (o instanceof Integer number && o1 instanceof Integer size) {
-                    pageNumber = number;
-                    pageSize = size;
-                    //PageHelper.startPage(pageNumber, pageSize);
-                } else if (o instanceof Long number && o1 instanceof Long size) {
-                    pageNumber = number.intValue();
-                    pageSize = size.intValue();
-                    //PageHelper.startPage(pageNumber.intValue(), pageSize.intValue());
-                }
-
-                if (ObjectUtil.isNotEmpty(pageNumber)&&ObjectUtil.isNotEmpty(pageSize)){
-                    PageHelper.startPage(pageNumber, pageSize);
-                }
-            }
+            // 获取当前页码
+            Object number = map.get(pageNumber);
+            // 获取每页大小
+            Object size = map.get(pageSize);
+            // 调用分页方法
+            startPage(number, size);
         }
         return map;
     }
 
+    /**
+     * 将Map中的下划线命名风格的键转换为驼峰命名风格
+     * @param map 待转换的Map对象
+     * @return 转换后的Map对象，键已转换为驼峰命名风格
+     */
     public static Map<String, Object> toCamelCase(Map<String, Object> map) {
+        // 检查Map是否为空
         if (ObjectUtil.isNotEmpty(map)) {
+            // 创建一个新的LinkedHashMap，保持原始Map的顺序
             Map<String, Object> hashMap = new LinkedHashMap<>(map);
+            // 创建一个finalMap引用，用于在lambda表达式中访问原始Map
             Map<String, Object> finalMap = map;
+            // 遍历原始Map的所有键
             map.keySet().stream()
                     .forEach(key -> {
+                        // 获取当前键对应的值
                         Object o = finalMap.get(key);
+                        // 如果键包含下划线，则进行驼峰命名转换
                         if (key.contains("_")) {
+                            // 将转换后的键和对应的值放入hashMap中
                             hashMap.put(StrUtil.toCamelCase(key), o);
                         }
                     });
+            // 将转换后的键值对合并到原始Map中
             map.putAll(hashMap);
         }
+        // 返回处理后的Map
         return map;
     }
 
