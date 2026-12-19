@@ -1,5 +1,5 @@
 <script setup>
-import {ref, computed, watch, watchEffect, onMounted, nextTick} from 'vue'
+import {ref, computed, watch, watchEffect, onMounted, nextTick, reactive} from 'vue'
 import {ElMessage, ElMessageBox} from "element-plus";
 import {
   getBaseCountryJsonAll,
@@ -34,6 +34,52 @@ const cloud = ref({
   // 設定冷卻時間（單位：毫秒），例如每 1 秒最多請求 1 次
   cooldownMs: 1000,
 })
+const cloudDialogVisible = ref(false)
+const handleCloud = async (action) => {
+  cloudDialogVisible.value = false
+  if (action === 'sync') await submitConfigToBackend()
+  else if (action === 'load') await findDomains()
+  else if (action === 'remove') await removeConfigToBackend()
+}
+const boolOptions = [
+  { label: '启用', value: 'true' },
+  { label: '禁用', value: 'false' },
+]
+const hasActiveFilter = computed(() =>
+    Object.values(filters).some((arr) => arr && arr.length > 0)
+)
+const resetFilters = () => {
+  filters.execTypes = []
+  filters.execDays = []
+  filters.enablePlan = []
+  filters.recordPlan = []
+  filters.cultivatePlan = []
+}
+const filters = reactive({
+  execTypes: [],// 执行类型 "地脉","幽境"...
+  execDays: [],// 执行天数 0,1,2,3,4,5,6
+  enablePlan: [],// 计划启用 true, false
+  recordPlan: [],// 记录计划 true, false
+  cultivatePlan: [],// 培养计划 true, false
+})
+const filterDialogVisible = ref(false)
+const activeFilterCount = computed(() =>
+    Object.values(filters).reduce((n, arr) => n + (arr ? arr.length : 0), 0)
+)
+const isHidden = (config) => {
+  const days = config.days ?? []
+  if (filters.execTypes.length > 0) {
+    if (!filters.execTypes.map(String).includes(String(config.runType))) return true
+  }
+  if (filters.execDays.length > 0) {
+    if (days.length === 0) return false
+    if (!filters.execDays.some((day) => days.map(String).includes(String(day)))) return true
+  }
+  if (filters.enablePlan.length > 0 && !filters.enablePlan.map(String).includes(String(config.enable))) return true
+  if (filters.recordPlan.length > 0 && !filters.recordPlan.map(String).includes(String(config.record))) return true
+  if (filters.cultivatePlan.length > 0 && !filters.cultivatePlan.map(String).includes(String(config.cultivate))) return true
+  return false
+}
 
 const showDialogApi = ref(false)
 const ApiList = ref([])
@@ -307,7 +353,7 @@ const initConfigsId = () => {
       config => {
         if (!config.id) {
           //随机生成唯一id，防止重复
-          config.id = Date.now() + Math.random().toString(36).substr(2, 8)+"T";
+          config.id = Date.now() + Math.random().toString(36).substr(2, 8) + "T";
         }
       }
   )
@@ -1153,6 +1199,7 @@ const dialogWidth = computed(() => {
   }
   return '680px'
 })
+
 </script>
 
 <template>
@@ -1183,18 +1230,147 @@ const dialogWidth = computed(() => {
 
           </el-autocomplete>
         </div>
-
-        <!--          <div class="control-card">
-                    <input type="text" v-model="uid" placeholder="设置 UID" class="uid-input"/>
-                  </div>-->
+        <div class="toolbar-triggers">
+          <button class="btn btn-trigger" @click="filterDialogVisible = true">🔍 筛选{{ hasActiveFilter ? ` (${activeFilterCount})` : '' }}</button>
+          <button class="btn btn-trigger" @click="cloudDialogVisible = true">☁️ 云端配置</button>
+        </div>
         <!-- 添加配置按钮 -->
         <button @click="addConfig()" class="btn btn-add">➕ 添加一条配置</button>
-        <button @click="submitConfigToBackend" class="btn btn-submit">☁️🚀同步到云端</button>
-        <button @click="findDomains" class="btn btn-submit">☁️🔄加载云端配置</button>
-        <button @click="removeConfigToBackend" class="btn danger">☁️🗑️移除云端配置</button>
         <button @click="removeConfigAll" class="btn danger">🗑️清除全部</button>
         <button @click="handleApi" class="btn btn-submit">查看JS及配置API</button>
         <button @click="editPlanGlobalInfo" class="btn btn-submit">查看全局配置</button>
+
+
+        <el-dialog
+            v-model="cloudDialogVisible"
+            title="云端配置"
+            width="420px"
+            append-to-body
+            class="cloud-dialog"
+        >
+          <div class="cloud-actions">
+            <button class="btn btn-submit" @click="handleCloud('sync')">
+              ☁️🚀 同步到云端
+            </button>
+            <button class="btn btn-submit" @click="handleCloud('load')">
+              ☁️🔄 加载云端配置
+            </button>
+            <button class="btn danger" @click="handleCloud('remove')">
+              ☁️🗑️ 移除云端配置
+            </button>
+          </div>
+          <p class="cloud-actions__hint">移除云端配置为危险操作,请谨慎执行</p>
+        </el-dialog>
+        <el-dialog
+            v-model="filterDialogVisible"
+            title="筛选配置"
+            width="420px"
+            append-to-body
+            class="filter-dialog"
+        >
+          <div class="filter-bar">
+            <div class="filter-field">
+              <span class="filter-field__label">执行类型</span>
+              <el-select
+                  v-model="filters.execTypes"
+                  placeholder="请选择执行类型"
+                  multiple
+                  collapse-tags
+                  collapse-tags-tooltip
+                  :max-collapse-tags="2"
+              >
+                <el-option
+                    v-for="item in runTypes"
+                    :key="item"
+                    :label="item"
+                    :value="item">
+                </el-option>
+              </el-select>
+            </div>
+
+            <div class="filter-field">
+              <span class="filter-field__label">执行日</span>
+              <el-select
+                  v-model="filters.execDays"
+                  multiple
+                  placeholder="请选择执行日"
+                  collapse-tags
+                  collapse-tags-tooltip
+                  :max-collapse-tags="2"
+              >
+                <el-option
+                    v-for="(item,index) in weekDays"
+                    :key="item"
+                    :label="item"
+                    :value="index">
+                </el-option>
+              </el-select>
+            </div>
+
+            <div class="filter-field">
+              <span class="filter-field__label">计划启用</span>
+              <el-select
+                  v-model="filters.enablePlan"
+                  multiple
+                  placeholder="计划启用"
+                  collapse-tags
+                  collapse-tags-tooltip
+                  :max-collapse-tags="1"
+              >
+                <el-option
+                    v-for="item in boolOptions"
+                    :key="item.value"
+                    :label="item.label"
+                    :value="item.value">
+                </el-option>
+              </el-select>
+            </div>
+
+            <div class="filter-field">
+              <span class="filter-field__label">记录计划</span>
+              <el-select
+                  v-model="filters.recordPlan"
+                  multiple
+                  placeholder="记录计划"
+                  collapse-tags
+                  collapse-tags-tooltip
+                  :max-collapse-tags="1"
+              >
+                <el-option
+                    v-for="item in boolOptions"
+                    :key="item.value"
+                    :label="item.label"
+                    :value="item.value">
+                </el-option>
+              </el-select>
+            </div>
+
+            <div class="filter-field">
+              <span class="filter-field__label">培养计划</span>
+              <el-select
+                  v-model="filters.cultivatePlan"
+                  multiple
+                  placeholder="培养计划"
+                  collapse-tags
+                  collapse-tags-tooltip
+                  :max-collapse-tags="1"
+              >
+                <el-option
+                    v-for="item in boolOptions"
+                    :key="item.value"
+                    :label="item.label"
+                    :value="item.value">
+                </el-option>
+              </el-select>
+            </div>
+          </div>
+
+          <template #footer>
+            <button class="btn" @click="resetFilters" :disabled="!hasActiveFilter">重置</button>
+            <button class="btn" @click="filterDialogVisible = false">完成</button>
+          </template>
+        </el-dialog>
+<!-- ... existing code ... -->
 
         <div class="control-card-sort">
           <el-tooltip
@@ -1261,6 +1437,7 @@ const dialogWidth = computed(() => {
         </div>
         <div class="config-list">
           <div v-for="(config,index) in configs" :key="index" class="config-item"
+               v-show="!isHidden(config)"
                :class="{ 'selected': isConfigSelected(config.id) }"
                @click="handleConfigSelection(config.id, !isConfigSelected(config.id))"
           >
@@ -1817,11 +1994,6 @@ const dialogWidth = computed(() => {
               </div>
 
               <div class="checkbox-grid">
-<!--                <div class="checkbox-grid-item">
-                  <el-checkbox v-model="currentConfig.autoLeyLineOutcrop.useAdventurerHandbook">
-                    使用冒险之证
-                  </el-checkbox>
-                </div>-->
                 <div class="checkbox-grid-item">
                   <el-checkbox v-model="currentConfig.autoLeyLineOutcrop.useFragileResin">
                     使用脆弱树脂
@@ -1837,11 +2009,6 @@ const dialogWidth = computed(() => {
                     合成浓缩树脂
                   </el-checkbox>
                 </div>
-<!--                <div class="checkbox-grid-item">
-                  <el-checkbox v-model="currentConfig.autoLeyLineOutcrop.isNotification">
-                    完成后通知
-                  </el-checkbox>
-                </div>-->
               </div>
             </template>
 
@@ -2528,4 +2695,91 @@ const dialogWidth = computed(() => {
     max-height: calc(95vh - 160px);
   }
 }
+
+/* ... existing code ... */
+.filter-entry {
+  margin-bottom: 12px;
+}
+.filter-dialog :deep(.el-dialog__body) {
+  padding-top: 8px;
+}
+.filter-bar {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+.filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.filter-field:last-child {
+  grid-column: 1 / -1;
+}
+.filter-field__label {
+  font-size: 13px;
+  color: var(--el-text-color-secondary, #909399);
+}
+.filter-field .el-select {
+  width: 100%;
+}
+.filter-bar :deep(.el-select__wrapper) {
+  border-radius: 8px;
+  transition: box-shadow 0.2s ease;
+}
+.filter-bar :deep(.el-select__wrapper.is-focused) {
+  box-shadow: 0 0 0 1px var(--el-color-primary, #409eff) inset;
+}
+.filter-bar :deep(.el-tag) {
+  border-radius: 6px;
+  max-width: 120px;
+}
+/* ... existing code ... */
+/* ... existing code ... */
+.cloud-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.cloud-actions .btn {
+  width: 100%;
+}
+.cloud-actions__hint {
+  margin: 14px 0 0;
+  font-size: 12px;
+  color: var(--el-text-color-secondary, #909399);
+  text-align: center;
+}
+/* ... existing code ... */
+/* ... existing code ... */
+.btn-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 120px;
+  padding: 8px 16px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--el-color-primary, #409eff);
+  background: rgba(64, 158, 255, 0.08);
+  border: 1px solid rgba(64, 158, 255, 0.35);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.btn-trigger:hover {
+  background: rgba(64, 158, 255, 0.15);
+  border-color: var(--el-color-primary, #409eff);
+  transform: translateY(-1px);
+}
+.btn-trigger:active {
+  transform: translateY(0);
+}
+/* 若这两个按钮在同一个容器里,统一间距 */
+.toolbar-triggers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+/* ... existing code ... */
 </style>
