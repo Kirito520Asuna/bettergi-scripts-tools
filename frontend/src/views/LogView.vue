@@ -722,8 +722,8 @@ const scrollToBottom = async () => {
 }
 </script>
 
-<style scoped>
-@import "@css/log.css";
+<style scoped lang="scss">
+@use "@scss/log.scss";
 
 /*// 卡片全局深色覆盖*/
 :deep(.el-card) {

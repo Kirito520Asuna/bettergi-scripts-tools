@@ -615,8 +615,8 @@ onMounted(() => {
   </div>
 </template>
 
-<style scoped>
-@import "@css/bgi_log.css";
+<style scoped lang="scss">
+@use "@scss/bgi_log.scss";
 
 
 .log-table-header :deep(.time-col-header),

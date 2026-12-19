@@ -350,8 +350,8 @@ const toClick = async (item) => {
 }
 
 </script>
-<style scoped>
-@import '@css/home.css';
+<style scoped lang="scss">
+@use '@scss/home.scss';
 </style>
 
 

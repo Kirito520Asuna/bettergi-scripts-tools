@@ -220,6 +220,6 @@ onUnmounted(() => {
 })
 </script>
 
-<style scoped>
-@import '@css/markdown.css';
+<style scoped lang="scss">
+@use '@scss/markdown.scss';
 </style>

@@ -2388,8 +2388,8 @@ const dialogWidth = computed(() => {
     <Fixed/>
   </div>
 </template>
-<style scoped>
-@import '@css/auto_plan_config.css';
+<style scoped lang="scss">
+@use '@scss/auto_plan_config.scss';
 </style>
 <style>
 /* 抽屉自定义样式 */

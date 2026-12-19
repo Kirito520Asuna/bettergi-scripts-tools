@@ -68,6 +68,6 @@ const handleLogin = async () => {
 }
 </script>
 
-<style scoped>
-@import '@css/login.css';
+<style scoped lang="scss">
+@use '@scss/login.scss';
 </style>

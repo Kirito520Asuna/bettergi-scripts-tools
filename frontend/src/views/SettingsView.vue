@@ -1250,8 +1250,8 @@ onUnmounted(() => {
   </div>
 </template>
 
-<style scoped>
-@import "@css/settings.css";
+<style scoped lang="scss">
+@use "@scss/settings.scss";
 
 /* ===============================
    版本更新弹窗 - 全新美化样式

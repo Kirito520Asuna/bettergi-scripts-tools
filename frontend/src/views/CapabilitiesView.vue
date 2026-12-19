@@ -257,6 +257,6 @@ const copyToClipboard = (text) => {
 </script>
 
 
-<style scoped>
-@import "@css/capabilities.css";
+<style scoped lang="scss">
+@use "@scss/capabilities.scss";
 </style>

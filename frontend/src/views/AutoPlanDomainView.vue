@@ -364,8 +364,8 @@ onMounted(() => {
 });
 </script>
 
-<style scoped>
-@import "@css/auto_plan_domain.css";
+<style scoped lang="scss">
+@use "@scss/auto_plan_domain.scss";
 
 /* 新增占位卡片样式 */
 .add-placeholder {
