@@ -6,7 +6,7 @@ import {CopyToClipboard} from "@utils/local.js";
 import {getHostPrefix} from "@utils/ApiRequest.js";
 import {getTokenInfo} from "@api/auth/token.js";
 import Fixed from "@component/Fixed.vue";
-
+import {ShowConfirm} from "@utils/global.js";
 const currentRoute = ref(router.currentRoute)
 const hostPrefix = getHostPrefix();
 const JsApiList = ref([])
@@ -31,21 +31,9 @@ onMounted(async () => {
         name: '体力计划JS',
         auth_copy: false,
         value: autoPlanJsUrl,
-        to: {
-          text: '前往bgi仓库订阅',
-          desc: '点击前往bgi仓库订阅体力计划JS',
-          value: autoPlanJsUrl,
-          click: async (value) => {
-            await ElMessageBox.confirm(
-                '确定前往bgi仓库订阅体力计划JS吗？',
-                '提示', {
-                  confirmButtonText: '确定',
-                  cancelButtonText: '取消',
-                  type: 'warning',
-                }
-            )
-            window.open(value, '_blank');
-          }
+        click: async (value) => {
+          await ShowConfirm('确定前往bgi仓库订阅体力计划JS吗？');
+          window.open(value, '_blank');
         }
       },
       {
@@ -77,14 +65,7 @@ onMounted(async () => {
           desc: '点击前往设置授权Token',
           value: 'settings',
           click: async (value) => {
-            await ElMessageBox.confirm(
-                '确定前往设置吗？',
-                '提示', {
-                  confirmButtonText: '确定',
-                  cancelButtonText: '取消',
-                  type: 'warning',
-                }
-            )
+            await ShowConfirm('确定前往设置吗？');
             router.push({name: value})
           }
         }
@@ -100,21 +81,9 @@ onMounted(async () => {
         name: '全自动或半自动工具箱JS',
         auth_copy: false,
         value: toolJsUrl,
-        to: {
-          text: '前往bgi仓库订阅',
-          desc: '点击前往bgi仓库订阅全自动或半自动工具箱JS',
-          value: toolJsUrl,
-          click: async (value) => {
-            await ElMessageBox.confirm(
-                '确定前往bgi仓库订阅全自动或半自动工具箱JS吗？',
-                '提示', {
-                  confirmButtonText: '确定',
-                  cancelButtonText: '取消',
-                  type: 'warning',
-                }
-            )
-            window.open(value, '_blank');
-          }
+        click: async (value) => {
+          await ShowConfirm('确定前往bgi仓库订阅全自动或半自动工具箱JS吗？');
+          window.open(value, '_blank');
         }
       },
       {

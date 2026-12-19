@@ -1,6 +1,7 @@
 import {ElMessage, ElMessageBox} from "element-plus";
 import {getApplicationIds, getSystemInfo, restartService} from "@api/sys/sys.js";
 import router from "@router/router.js";
+import {ShowConfirm} from "../../utils/global.js";
 
 /**
  * 重启应用程序的异步函数
@@ -10,11 +11,7 @@ import router from "@router/router.js";
  */
 export async function restart(restartClickRef, applicationIds, restartTimeout = 3 * 60 * 1000) {
 // 可選：二次確認（看需求加不加）
-    await ElMessageBox.confirm('确定要重启系统吗？', '提示', {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-    })
+    await ShowConfirm('确定要重启系统吗？', '提示')
     if ((!applicationIds) || applicationIds?.length === 0) {
         try {
             const applicationIds1 = await getApplicationIds();
@@ -146,11 +143,7 @@ export async function toHomePage(confirm = true) {
     // 使用Element Plus的MessageBox显示确认对话框
     // 包含确认、取消按钮和警告类型图标
     if (confirm) {
-        await ElMessageBox.confirm('确定前往主页吗？', '提示', {
-            confirmButtonText: '确定',    // 确认按钮文本
-            cancelButtonText: '取消',    // 取消按钮文本
-            type: 'warning'             // 提示类型为警告
-        })
+        await ShowConfirm('确定前往主页吗？', '提示')
     }
 
     // 用户确认后，使用router进行页面导航到主页路径'/'
@@ -162,11 +155,7 @@ export async function toHomePage(confirm = true) {
  */
 export async function goBack(confirm = true) {
     if (confirm) {
-        await ElMessageBox.confirm('确定返回上级目录吗？', '提示', {
-            confirmButtonText: '确定',    // 确认按钮文本
-            cancelButtonText: '取消',    // 取消按钮文本
-            type: 'warning'             // 提示类型为警告
-        })
+        await ShowConfirm('确定返回上级目录吗？', '提示')
     }
     router.go(-1);
 }

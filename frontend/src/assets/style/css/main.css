@@ -320,3 +320,194 @@ body::-webkit-scrollbar,
     }
 }
 
+/* ============================================================
+   统一确认弹窗美化（utils/global.js -> ShowConfirm）
+   深色玻璃拟态 + 大圆角，与 .main-container 视觉风格保持一致
+   ============================================================ */
+/* 遮罩层：加深底色并轻微虚化，突出弹窗主体 */
+.el-overlay:has(.bgi-confirm-box) {
+    background-color: rgba(8, 10, 16, 0.62);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+}
+
+.bgi-confirm-box {
+    --el-messagebox-width: 440px;
+    --el-messagebox-border-radius: 22px;
+    --el-messagebox-title-color: #f2f5fa;
+    --el-messagebox-content-color: #c8d0de;
+    --el-messagebox-font-size: 17px;
+    --el-messagebox-content-font-size: 15px;
+
+    position: relative;
+    padding: 22px 24px 20px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: var(--el-messagebox-border-radius);
+    background: linear-gradient(160deg, rgba(46, 54, 68, 0.92) 0%, rgba(22, 26, 34, 0.94) 55%, rgba(16, 19, 26, 0.96) 100%);
+    backdrop-filter: blur(24px) saturate(1.4);
+    -webkit-backdrop-filter: blur(24px) saturate(1.4);
+    box-shadow:
+            0 24px 72px rgba(0, 0, 0, 0.55),
+            inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+            inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    animation: bgi-confirm-in 0.26s ease-out;
+}
+
+/* 顶部高光细线 */
+.bgi-confirm-box::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+}
+
+@keyframes bgi-confirm-in {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* 标题区 */
+.bgi-confirm-box .el-message-box__header {
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.bgi-confirm-box .el-message-box__title {
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+/* 关闭按钮 */
+.bgi-confirm-box .el-message-box__headerbtn {
+    top: 4px;
+    right: 4px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    transition: background-color 0.25s ease, transform 0.25s ease;
+}
+
+.bgi-confirm-box .el-message-box__headerbtn .el-message-box__close {
+    color: rgba(255, 255, 255, 0.55);
+}
+
+.bgi-confirm-box .el-message-box__headerbtn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    transform: rotate(90deg);
+}
+
+.bgi-confirm-box .el-message-box__headerbtn:focus .el-message-box__close,
+.bgi-confirm-box .el-message-box__headerbtn:hover .el-message-box__close {
+    color: #ffffff;
+}
+
+/* 内容区 */
+.bgi-confirm-box .el-message-box__container {
+    gap: 14px;
+    padding: 16px 0 2px;
+}
+
+.bgi-confirm-box .el-message-box__content {
+    line-height: 1.7;
+}
+
+.bgi-confirm-box .el-message-box__status {
+    font-size: 26px;
+}
+
+.bgi-confirm-box .el-message-box-icon--warning {
+    --el-messagebox-color: #ffb454;
+    color: #ffb454;
+    text-shadow: 0 0 18px rgba(255, 180, 84, 0.45);
+}
+
+.bgi-confirm-box .el-message-box-icon--info {
+    --el-messagebox-color: #67c9ff;
+    color: #67c9ff;
+    text-shadow: 0 0 18px rgba(103, 201, 255, 0.45);
+}
+
+.bgi-confirm-box .el-message-box-icon--success {
+    --el-messagebox-color: #5fe0a0;
+    color: #5fe0a0;
+    text-shadow: 0 0 18px rgba(95, 224, 160, 0.45);
+}
+
+.bgi-confirm-box .el-message-box-icon--error {
+    --el-messagebox-color: #ff7b7b;
+    color: #ff7b7b;
+    text-shadow: 0 0 18px rgba(255, 123, 123, 0.45);
+}
+
+/* 按钮区 */
+.bgi-confirm-box .el-message-box__btns {
+    gap: 12px;
+    padding-top: 18px;
+}
+
+.bgi-confirm-box .el-message-box__btns .el-button {
+    min-width: 96px;
+    margin-left: 0;
+    padding: 10px 22px;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 999px;
+    transition: all 0.28s ease;
+}
+
+/* 取消（次要按钮） */
+.bgi-confirm-box .el-message-box__btns .el-button:not(.el-button--primary) {
+    color: #dbe2ec;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: none;
+}
+
+.bgi-confirm-box .el-message-box__btns .el-button:not(.el-button--primary):hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.3);
+    transform: translateY(-1px);
+}
+
+/* 确定（主要按钮） */
+.bgi-confirm-box .el-message-box__btns .el-button--primary {
+    color: #ffffff;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    box-shadow: 0 6px 18px rgba(102, 126, 234, 0.42);
+}
+
+.bgi-confirm-box .el-message-box__btns .el-button--primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(102, 126, 234, 0.55);
+}
+
+.bgi-confirm-box .el-message-box__btns .el-button:active {
+    transform: translateY(0);
+}
+
+/* 小屏适配 */
+@media (max-width: 480px) {
+    .bgi-confirm-box {
+        --el-messagebox-width: 92vw;
+        padding: 18px;
+        border-radius: 18px;
+    }
+
+    .bgi-confirm-box .el-message-box__btns .el-button {
+        flex: 1;
+        min-width: 0;
+    }
+}
+

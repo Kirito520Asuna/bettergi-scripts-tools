@@ -97,6 +97,7 @@ import {ref, onMounted} from "vue";
 import router from "@router/router";
 import {iconAsMapDefault} from "@utils/defaultdata.js";
 import {ElMessage, ElMessageBox} from "element-plus";
+import {ShowConfirm} from "@utils/global.js";
 import MonitorCard from "./component/MonitorCard.vue";
 import RestartOverlay from "@component/RestartOverlay.vue";
 import {dbEdit, dbGetInfo} from "../api/db/db.js";
@@ -305,14 +306,12 @@ const getItemsByPosition = (featureGroup, position) => {
   return featureGroup.filter((item) => item.position === position);
 };
 
+
+
 // 点击跳转
 const togo = async (item) => {
   if (item?.isRote) {
-    await ElMessageBox.confirm(`确定要访问${item.name}吗？`, '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
+    await ShowConfirm(`确定要访问${item.name}吗？`);
     try {
       await router.push(item.value);
     } catch (error) {
@@ -321,19 +320,11 @@ const togo = async (item) => {
   } else if (item?.isSwagger) {
     const basePath = import.meta.env.VITE_BASE_API_PATH || '/bgi/';
 
-    await ElMessageBox.confirm(`确定要访问文档吗？`, '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
+    await ShowConfirm(`确定要访问文档吗？`);
 
     window.open(`${basePath}${item.value}`, '_blank');
   } else if (item?.isLink) {
-    await ElMessageBox.confirm(`确定要访问[${item.name}]:${item.value}吗？`, '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
+    await ShowConfirm(`确定要访问[${item.name}]:${item.value}吗？`);
     window.open(item.value, '_blank');
   }
 };
@@ -342,30 +333,18 @@ const restartOverlayRef = ref()
 const toClick = async (item) => {
   const value = item.value;
   if (value === 'Logout') {
-    await ElMessageBox.confirm('确定要退出登录吗？', '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
+    await ShowConfirm('确定要退出登录吗？');
     const token_name = import.meta.env.VITE_BASE_TOKEN_NAME || 'bgi_tools_token'
     localStorage.removeItem(token_name)
     router.push('/login')
   } else if (value === 'Settings') {
-    await ElMessageBox.confirm('确定要前往设置吗？', '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
+    await ShowConfirm('确定要前往设置吗？');
     router.push('/settings')
   } else if (value === 'Restart') {
     // await restart(RestartClick)
     await restartOverlayRef.value?.start()
   } else {
-    await ElMessageBox.confirm(`确定要前往${item.name}吗？`, '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
+    await ShowConfirm(`确定要前往${item.name}吗？`);
     router.push(value)
   }
 }

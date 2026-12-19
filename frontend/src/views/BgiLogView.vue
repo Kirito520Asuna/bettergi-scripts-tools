@@ -6,6 +6,7 @@ import {ElMessage, ElMessageBox} from "element-plus";
 import {computed, watch} from 'vue'
 import {Loading} from '@element-plus/icons-vue'
 import Fixed from "@component/Fixed.vue";
+import {ShowConfirm} from "@utils/global.js";
 const route = useRoute()
 const TimeUnitsList = [
   {label: '毫秒', value: 1},
@@ -47,11 +48,7 @@ const fileJsonDefault = {
 
 const fileJson = reactive({...fileJsonDefault})
 const initFileJson = async () => {
-  await ElMessageBox.confirm(`确定重置日志吗？`, '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
-  })
+  await ShowConfirm(`确定重置日志吗？`);
   // 1. 重置基础类型属性（undefined 或 null）
   fileJson.path = undefined
   fileJson.fileName = undefined

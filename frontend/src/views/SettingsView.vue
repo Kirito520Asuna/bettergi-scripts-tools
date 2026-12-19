@@ -18,6 +18,7 @@ import { computed } from 'vue'
 import {CopyToClipboard} from "@utils/local.js";
 import Fixed from "@component/Fixed.vue";
 import RestartOverlay from "@component/RestartOverlay.vue";
+import {ShowConfirm} from "@utils/global.js";
 
 const dialogVisible = reactive(
     {
@@ -114,11 +115,7 @@ const handleUpdateUserInfo = async () => {
   }
 
   try {
-    await ElMessageBox.confirm('确定要修改用户信息吗？修改后需要重启服务才能生效', '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    });
+    await ShowConfirm('确定要修改用户信息吗？修改后需要重启服务才能生效');
 
     const response = await updateUserInfo(info.user.username, info.user.password);
     if (response.code === 200) {
@@ -162,11 +159,7 @@ const loadTokenInfo = async () => {
 // 修改Token信息
 const handleUpdateToken = async () => {
   try {
-    await ElMessageBox.confirm('确定要修改授权Token吗？修改后需要重启服务才能生效', '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    });
+    await ShowConfirm('确定要修改授权Token吗？修改后需要重启服务才能生效');
 
     const response = await updateToken(info.token.tokenName, info.token.tokenValue);
     if (response.code === 200) {
@@ -288,11 +281,10 @@ const handleDownloadBackup = async (backup) => {
 // 从远程或本地备份恢复
 const handleRecoveryFromBackup = async (backup, isLocal) => {
   try {
-    await ElMessageBox.confirm(
+    await ShowConfirm(
         `确定要恢复备份 "${backup?.backupName || backup.name}" 吗？当前数据将被覆盖！`,
-        '警告',
-        {type: 'warning'}
-    )
+        '警告'
+    );
     dataBackupRecover.isRecovering = true
     await recovery(null, isLocal, backup.name, backup.id)
     ElMessage.success('恢复成功，如涉及配置需重启后生效')
@@ -310,14 +302,9 @@ const handleRecoveryFromBackup = async (backup, isLocal) => {
 
 const handleDeleteBackup = async (backup, isLocal) => {
 
-  await ElMessageBox.confirm(
+  await ShowConfirm(
       `确定要删除${isLocal?'本地':'远程'}备份 "${backup?.backupName}" 吗？此操作不可恢复！`,
-      '警告',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }
+      '警告'
   )
 
   try {
@@ -358,14 +345,9 @@ const handleBatchDelete = async () => {
   }
 
   try {
-    await ElMessageBox.confirm(
+    await ShowConfirm(
         `确定要删除选中的 ${dataBackupRecover.selectedBackups.length} 个${isLocal ? '本地' : '远程'}备份吗？此操作不可恢复！`,
-        '警告',
-        {
-          confirmButtonText: '确定',
-          cancelButtonText: '取消',
-          type: 'warning'
-        }
+        '警告'
     )
     const ids = dataBackupRecover.selectedBackups.map(b => b.id)
     // const ids = backups.map(b => b.id).filter(id => id)
@@ -397,14 +379,9 @@ const handleBatchDeleteLocal = async () => {
   }
 
   try {
-    await ElMessageBox.confirm(
+    await ShowConfirm(
         `确定要删除选中的 ${dataBackupRecover.selectedLocalBackups.length} 个本地备份吗？此操作不可恢复！`,
-        '警告',
-        {
-          confirmButtonText: '确定',
-          cancelButtonText: '取消',
-          type: 'warning'
-        }
+        '警告'
     )
 
     const paths = dataBackupRecover.selectedLocalBackups.map(b => b.backupPath)
@@ -424,35 +401,11 @@ const backupFileInput = ref(null)
 // 数据备份
 const handleBackup = async () => {
   try {
-    // await ElMessageBox.confirm('确定要备份数据吗？系统将生成 JSON 格式备份文件并下载', '提示', {
-    //   confirmButtonText: '确定',
-    //   cancelButtonText: '取消',
-    //   type: 'info'
-    // });
-    await ElMessageBox.confirm('确定要备份数据吗？', '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
+    await ShowConfirm('确定要备份数据吗？系统将生成 JSON 格式备份文件并下载', '提示',{
       type: 'info'
-    });
+    })
     dataBackupRecover.isBackingUp = true;
     await backup(true)
-    // const blob = await backupDownload();
-    //
-    // if (blob && blob.size > 0) {
-    //   const fileName = `bgi-tools_backup_${new Date().getTime()}.json`;
-    //
-    //   const link = document.createElement('a');
-    //   link.href = URL.createObjectURL(blob);
-    //   link.download = fileName;
-    //   document.body.appendChild(link);
-    //   link.click();
-    //   document.body.removeChild(link);
-    //   URL.revokeObjectURL(link.href);
-    //
-    //   ElMessage.success('数据备份成功，文件已下载');
-    // } else {
-    //   throw new Error('备份失败：返回数据为空');
-    // }
   } catch (error) {
     if (error !== 'cancel') {
       console.error('数据备份失败:', error);
@@ -464,13 +417,7 @@ const handleBackup = async () => {
   }
 }
 
-
 // 触发文件选择
-// const triggerFileSelect = () => {
-//   if (backupFileInput.value) {
-//     backupFileInput.value.click();
-//   }
-// }
 const triggerFileSelect = () => {
   dialogVisible.upload = true
 }
@@ -510,7 +457,7 @@ const handleFileInputChange = (event) => {
 
 const handleRecoveryFile = async (file) => {
   try {
-    await ElMessageBox.confirm(`确定要从备份文件 "${file.name}" 恢复数据吗？此操作将覆盖当前数据，请谨慎操作！`, '警告', {
+    await ShowConfirm(`确定要从备份文件 "${file.name}" 恢复数据吗？此操作将覆盖当前数据，请谨慎操作！`, '警告', {
       confirmButtonText: '确定',
       cancelButtonText: '取消',
       type: 'warning'
@@ -539,11 +486,7 @@ const handleFileChange = async (event) => {
   }
 
   try {
-    await ElMessageBox.confirm(`确定要从备份文件 "${file.name}" 恢复数据吗？此操作将覆盖当前数据，请谨慎操作！`, '警告', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    });
+    await ShowConfirm(`确定要从备份文件 "${file.name}" 恢复数据吗？此操作将覆盖当前数据，请谨慎操作！`, '警告');
     dataBackupRecover.isRecovering = true;
     await recovery(file);
     ElMessage.success('数据恢复成功,如存在配置恢复需要重启系统后生效');
@@ -748,22 +691,6 @@ onUnmounted(() => {
 
 <template>
   <div class="home">
-<!--    <div v-if="RestartClick" class="restart-overlay" @keydown.esc.prevent tabindex="0">
-      <div class="restart-modal">
-        <div class="warning-header">
-          <h3>系统正在重启</h3>
-        </div>
-
-        <div class="spinner"></div>
-
-        <div class="loading-text">正在执行重启</div>
-
-        <p class="hint">
-          请勿关闭界面或刷新<br>
-          预计需要 1–5 分钟，完成后将自动跳转
-        </p>
-      </div>
-    </div>-->
     <RestartOverlay ref="restartOverlayRef" />
 
     <div class="settings">

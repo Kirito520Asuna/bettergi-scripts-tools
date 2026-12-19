@@ -19,7 +19,7 @@ import {
   runTypesDefault,
   selectedAsDaysMap
 } from "@utils/defaultdata.js";
-
+import {ShowConfirm} from "@utils/global.js";
 import draggable from 'vuedraggable'
 import {debounce} from 'lodash-es';
 import {getTokenInfo} from "@api/auth/token.js";
@@ -106,14 +106,7 @@ const handleApi = async () => {
         desc: '点击前往bgi仓库订阅体力计划JS',
         value: autoPlanJsUrl,
         click: async (value) => {
-          await ElMessageBox.confirm(
-              '确定前往bgi仓库订阅体力计划JS吗？',
-              '提示', {
-                confirmButtonText: '确定',
-                cancelButtonText: '取消',
-                type: 'warning',
-              }
-          )
+          await ShowConfirm('确定前往bgi仓库订阅体力计划JS吗？');
           window.open(value, '_blank');
         }
       }
