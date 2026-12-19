@@ -40,7 +40,7 @@ defineExpose({ start });
   </div>
 </template>
 
-<style scoped>
+<style scoped lang="scss">
 .restart-overlay {
     position: fixed;
     inset: 0;
@@ -51,27 +51,41 @@ defineExpose({ start });
     justify-content: center;
     user-select: none; /* 防止選取文字 */
     -webkit-user-select: none;
-}
 
-.restart-modal {
-    background: white;
-    padding: 2.5rem;
-    border-radius: 12px;
-    text-align: center;
-    min-width: 320px;
-    max-width: 420px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-    pointer-events: auto;
-}
+    .restart-modal {
+        background: white;
+        padding: 2.5rem;
+        border-radius: 12px;
+        text-align: center;
+        min-width: 320px;
+        max-width: 420px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        pointer-events: auto;
 
-.spinner {
-    width: 60px;
-    height: 60px;
-    margin: 20px auto;
-    border: 4px solid rgba(255, 255, 255, 0.1);
-    border-top-color: #409eff;
-    border-radius: 50%;
-    animation: spin 1s linear infinite;
+        .warning-header {
+            h3 {
+                font-size: 1.7rem;
+            }
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            margin: 20px auto;
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-top-color: #409eff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        .loading-text {
+            font-size: 1.5rem;
+        }
+
+        .hint {
+            font-size: 1rem;
+        }
+    }
 }
 
 @keyframes spin {
@@ -85,71 +99,71 @@ defineExpose({ start });
     .restart-overlay {
         align-items: flex-end;
         padding: 20px;
-    }
 
-    .restart-modal {
-        min-width: 280px;
-        max-width: 90%;
-        padding: 2rem;
-        border-radius: 10px;
-    }
+        .restart-modal {
+            min-width: 280px;
+            max-width: 90%;
+            padding: 2rem;
+            border-radius: 10px;
+        }
 
-    .warning-header h3 {
-        font-size: 1.7rem;
-    }
+        .warning-header h3 {
+            font-size: 1.7rem;
+        }
 
-    .spinner {
-        width: 70px;
-        height: 70px;
-        border-width: 8px;
-    }
+        .spinner {
+            width: 70px;
+            height: 70px;
+            border-width: 8px;
+        }
 
-    .loading-text {
-        font-size: 1.5rem;
-    }
+        .loading-text {
+            font-size: 1.5rem;
+        }
 
-    .hint {
-        font-size: 1rem;
+        .hint {
+            font-size: 1rem;
+        }
     }
 }
 
 @media (max-width: 480px) {
     .restart-overlay {
         padding: 15px;
-    }
 
-    .restart-modal {
-        min-width: 260px;
-        max-width: 95%;
-        padding: 1.5rem;
-        border-radius: 8px;
-        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.35);
-    }
+        .restart-modal {
+            min-width: 260px;
+            max-width: 95%;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.35);
+        }
 
-    .warning-header {
-        gap: 0.8rem;
-        margin-bottom: 1.5rem;
-    }
+        .warning-header {
+            gap: 0.8rem;
+            margin-bottom: 1.5rem;
 
-    .warning-header h3 {
-        font-size: 1.5rem;
-    }
+            h3 {
+                font-size: 1.5rem;
+            }
+        }
 
-    .spinner {
-        width: 60px;
-        height: 60px;
-        border-width: 6px;
-        margin-bottom: 1.5rem;
-    }
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border-width: 6px;
+            margin-bottom: 1.5rem;
+        }
 
-    .loading-text {
-        font-size: 1.3rem;
-        margin-bottom: 1rem;
-    }
+        .loading-text {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+        }
 
-    .hint {
-        font-size: 0.95rem;
-        line-height: 1.6;
+        .hint {
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
     }
 }
 </style>
