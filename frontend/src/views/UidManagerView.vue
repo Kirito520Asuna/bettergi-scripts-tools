@@ -877,7 +877,7 @@ onMounted(() => {
   </div>
 </template>
 
-<style scoped>
+<style scoped lang="scss">
 .uid-manager {
   padding: 30px;
   width: 80vw;
@@ -936,11 +936,11 @@ onMounted(() => {
   font-weight: 500;
   transition: all 0.3s ease;
   min-width: 120px;
-}
 
-.action-button:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+  }
 }
 
 /* 表格容器：吃掉中间全部高度，表格内部滚动 */
@@ -993,10 +993,10 @@ onMounted(() => {
   margin-right: 6px;
   font-size: 16px;
   transition: transform 0.3s ease;
-}
 
-.button-icon.rotating {
-  animation: rotate 1s linear infinite;
+  &.rotating {
+    animation: rotate 1s linear infinite;
+  }
 }
 
 .button-text {
@@ -1082,12 +1082,12 @@ onMounted(() => {
   flex-direction: column;
   min-width: 0;
   overflow: hidden;
-}
 
-.api-item:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
-  border-left-color: var(--el-color-primary-light-3);
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    border-left-color: var(--el-color-primary-light-3);
+  }
 }
 
 .api-item-header {
@@ -1125,11 +1125,11 @@ onMounted(() => {
 .api-actions {
   display: flex;
   gap: 8px;
-}
 
-.api-actions .el-button {
-  flex: 1;
-  min-width: 0;
+  .el-button {
+    flex: 1;
+    min-width: 0;
+  }
 }
 
 .dialog-footer {
@@ -1150,10 +1150,10 @@ onMounted(() => {
 .api-dialog-content::-webkit-scrollbar-thumb {
   background: var(--el-color-info-light-5);
   border-radius: 3px;
-}
 
-.api-dialog-content::-webkit-scrollbar-thumb:hover {
-  background: var(--el-color-info);
+  &:hover {
+    background: var(--el-color-info);
+  }
 }
 /* ==========队伍弹窗布局 end========== */
 

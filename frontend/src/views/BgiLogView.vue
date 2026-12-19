@@ -940,7 +940,7 @@ onMounted(() => {
 </style>
 
 <!-- 全局无作用域样式，解决滚动条、表格全局穿透 -->
-<style>
+<style lang="scss">
 /* 全局滚动条统一美化 */
 ::-webkit-scrollbar {
   width: 8px;
@@ -954,10 +954,10 @@ onMounted(() => {
 ::-webkit-scrollbar-thumb {
   background: #ff8100;
   border-radius: 4px;
-}
 
-::-webkit-scrollbar-thumb:hover {
-  background: #1dfbfb;
+  &:hover {
+    background: #1dfbfb;
+  }
 }
 
 .black-select-popper {
@@ -966,20 +966,20 @@ onMounted(() => {
   padding: 0 !important;
   border: none !important;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35) !important;
-}
 
-.black-select-popper .el-select-dropdown__item {
-  color: #ffffff;
-  background-color: transparent;
-}
+  .el-select-dropdown__item {
+    color: #ffffff;
+    background-color: transparent;
 
-.black-select-popper .el-select-dropdown__item:hover {
-  background-color: rgba(255, 255, 255, 0.1);
-}
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+    }
 
-.black-select-popper .el-select-dropdown__item.selected {
-  background-color: rgba(255, 255, 255, 0.15);
-  color: #ffffff;
+    &.selected {
+      background-color: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+    }
+  }
 }
 
 

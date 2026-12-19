@@ -822,26 +822,26 @@ const scrollToBottom = async () => {
 }
 
 </style>
-<style>
+<style lang="scss">
 .black-select-popper {
   background-color: #232730 !important;
   /* 清除默认下拉内边距、圆角、边框阴影，和输入框对齐 */
   padding: 0 !important;
   border: none !important;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35) !important;
-}
 
-.black-select-popper .el-select-dropdown__item {
-  color: #ffffff;
-  background-color: transparent;
-}
+  .el-select-dropdown__item {
+    color: #ffffff;
+    background-color: transparent;
 
-.black-select-popper .el-select-dropdown__item:hover {
-  background-color: rgba(255, 255, 255, 0.1);
-}
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+    }
 
-.black-select-popper .el-select-dropdown__item.selected {
-  background-color: rgba(255, 255, 255, 0.15);
-  color: #ffffff;
+    &.selected {
+      background-color: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+    }
+  }
 }
 </style>

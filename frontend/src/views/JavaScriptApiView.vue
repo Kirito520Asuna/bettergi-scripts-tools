@@ -281,7 +281,7 @@ const handleExpandModeChange = (mode) => {
   </div>
 </template>
 
-<style scoped>
+<style scoped lang="scss">
 .container {
   width: 80vw;
   height: 80vh;
@@ -296,26 +296,26 @@ const handleExpandModeChange = (mode) => {
   position: relative;
   scrollbar-width: none;
   -ms-overflow-style: none;
-}
 
-.container::-webkit-scrollbar {
-  display: none;
-}
+  &::-webkit-scrollbar {
+    display: none;
+  }
 
-.container::before {
-  width: 80vw;
-  height: 80vh;
-  content: '';
-  position: absolute;
-  top: -2px;
-  left: -2px;
-  right: -2px;
-  bottom: -2px;
-  background: linear-gradient(45deg, #fbfdfb, #959191, #00ccff, #faa76c);
-  border-radius: 26px;
-  z-index: -1;
-  opacity: 0.3;
-  filter: blur(20px);
+  &::before {
+    width: 80vw;
+    height: 80vh;
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    background: linear-gradient(45deg, #fbfdfb, #959191, #00ccff, #faa76c);
+    border-radius: 26px;
+    z-index: -1;
+    opacity: 0.3;
+    filter: blur(20px);
+  }
 }
 
 .header-section {
@@ -351,15 +351,17 @@ const handleExpandModeChange = (mode) => {
   min-width: 280px;
 }
 
-.search-input :deep(.el-input__wrapper) {
-  background: rgba(255, 255, 255, 0.95);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-  border-radius: 12px;
-  padding: 12px 16px;
-}
+.search-input {
+  :deep(.el-input__wrapper) {
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+    border-radius: 12px;
+    padding: 12px 16px;
+  }
 
-.search-input :deep(.el-input__inner) {
-  font-size: 1rem;
+  :deep(.el-input__inner) {
+    font-size: 1rem;
+  }
 }
 
 .mode-switch {
@@ -375,10 +377,10 @@ const handleExpandModeChange = (mode) => {
   padding-right: 10px;
   scrollbar-width: none;
   -ms-overflow-style: none;
-}
 
-.api-groups::-webkit-scrollbar {
-  display: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 .api-group-card {
@@ -388,11 +390,11 @@ const handleExpandModeChange = (mode) => {
   padding: 24px;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
   transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
 
-.api-group-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.15);
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 48px rgba(0, 0, 0, 0.15);
+  }
 }
 
 .group-header {
@@ -405,10 +407,10 @@ const handleExpandModeChange = (mode) => {
   cursor: pointer;
   transition: background 0.3s ease;
   user-select: none;
-}
 
-.group-header:hover {
-  background: rgba(102, 126, 234, 0.1);
+  &:hover {
+    background: rgba(102, 126, 234, 0.1);
+  }
 }
 
 .group-icon {
@@ -427,10 +429,10 @@ const handleExpandModeChange = (mode) => {
   font-size: 1rem;
   color: #999;
   transition: transform 0.3s ease;
-}
 
-.expand-icon.rotated {
-  transform: rotate(180deg);
+  &.rotated {
+    transform: rotate(180deg);
+  }
 }
 
 .view-icon {
@@ -452,12 +454,12 @@ const handleExpandModeChange = (mode) => {
   border-radius: 12px;
   padding: 20px;
   transition: all 0.3s ease;
-}
 
-.api-item-card:hover {
-  background: white;
-  border-color: #667eea;
-  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.15);
+  &:hover {
+    background: white;
+    border-color: #667eea;
+    box-shadow: 0 4px 16px rgba(102, 126, 234, 0.15);
+  }
 }
 
 .api-item-header {
@@ -484,10 +486,10 @@ const handleExpandModeChange = (mode) => {
   overflow-x: auto;
   scrollbar-width: none;
   -ms-overflow-style: none;
-}
 
-.api-value-box::-webkit-scrollbar {
-  display: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 .api-value {
@@ -509,11 +511,11 @@ const handleExpandModeChange = (mode) => {
   border-radius: 8px;
   font-weight: 500;
   transition: all 0.3s ease;
-}
 
-.action-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
 }
 
 .empty-state {
@@ -529,15 +531,15 @@ const handleExpandModeChange = (mode) => {
   max-height: 60vh;
   overflow-y: auto;
   padding-right: 10px;
-}
 
-.dialog-content::-webkit-scrollbar {
-  width: 6px;
-}
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
 
-.dialog-content::-webkit-scrollbar-thumb {
-  background: rgba(102, 126, 234, 0.3);
-  border-radius: 3px;
+  &::-webkit-scrollbar-thumb {
+    background: rgba(102, 126, 234, 0.3);
+    border-radius: 3px;
+  }
 }
 
 .expand-enter-active,

@@ -2391,7 +2391,7 @@ const dialogWidth = computed(() => {
 <style scoped lang="scss">
 @use '@scss/auto_plan_config.scss';
 </style>
-<style>
+<style lang="scss">
 /* 抽屉自定义样式 */
 .result-drawer {
   width: 80% !important;
@@ -2434,12 +2434,12 @@ const dialogWidth = computed(() => {
   flex-direction: column;
   min-width: 0;
   overflow: hidden;
-}
 
-.api-item:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
-  border-left-color: var(--el-color-primary-light-3);
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    border-left-color: var(--el-color-primary-light-3);
+  }
 }
 
 .api-item-header {
@@ -2477,11 +2477,11 @@ const dialogWidth = computed(() => {
 .api-actions {
   display: flex;
   gap: 8px;
-}
 
-.api-actions .el-button {
-  flex: 1;
-  min-width: 0;
+  .el-button {
+    flex: 1;
+    min-width: 0;
+  }
 }
 
 .dialog-footer {
@@ -2490,22 +2490,24 @@ const dialogWidth = computed(() => {
   gap: 12px;
 }
 
-.api-dialog-content::-webkit-scrollbar {
-  width: 6px;
-}
+.api-dialog-content {
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
 
-.api-dialog-content::-webkit-scrollbar-track {
-  background: var(--el-fill-color-lighter);
-  border-radius: 3px;
-}
+  &::-webkit-scrollbar-track {
+    background: var(--el-fill-color-lighter);
+    border-radius: 3px;
+  }
 
-.api-dialog-content::-webkit-scrollbar-thumb {
-  background: var(--el-color-info-light-5);
-  border-radius: 3px;
-}
+  &::-webkit-scrollbar-thumb {
+    background: var(--el-color-info-light-5);
+    border-radius: 3px;
 
-.api-dialog-content::-webkit-scrollbar-thumb:hover {
-  background: var(--el-color-info);
+    &:hover {
+      background: var(--el-color-info);
+    }
+  }
 }
 
 .empty-state {
@@ -2516,6 +2518,16 @@ const dialogWidth = computed(() => {
   justify-content: center;
   color: #a0aec0;
   padding: 24px 0;
+
+  h3 {
+    margin: 0 0 0.5rem 0;
+    color: #718096;
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.95rem;
+  }
 }
 
 @keyframes pulse {
@@ -2525,16 +2537,6 @@ const dialogWidth = computed(() => {
   50% {
     opacity: 1;
   }
-}
-
-.empty-state h3 {
-  margin: 0 0 0.5rem 0;
-  color: #718096;
-}
-
-.empty-state p {
-  margin: 0;
-  font-size: 0.95rem;
 }
 
 
@@ -2556,38 +2558,38 @@ const dialogWidth = computed(() => {
   gap: 16px;
   padding: 20px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-}
 
-.add-config-placeholder:hover {
-  border-color: rgba(100, 160, 255, 0.8);
-  background: rgba(255, 255, 255, 0.5);
-  transform: translateY(-5px);
-  box-shadow: 0 8px 24px rgba(100, 160, 255, 0.2);
-}
+  &:hover {
+    border-color: rgba(100, 160, 255, 0.8);
+    background: rgba(255, 255, 255, 0.5);
+    transform: translateY(-5px);
+    box-shadow: 0 8px 24px rgba(100, 160, 255, 0.2);
+  }
 
-.add-config-placeholder .placeholder-icon {
-  font-size: 3rem;
-  color: #409eff;
-  opacity: 0.8;
-  transition: all 0.3s ease;
-}
+  .placeholder-icon {
+    font-size: 3rem;
+    color: #409eff;
+    opacity: 0.8;
+    transition: all 0.3s ease;
+  }
 
-.add-config-placeholder:hover .placeholder-icon {
-  opacity: 1;
-  transform: scale(1.1);
-}
+  &:hover .placeholder-icon {
+    opacity: 1;
+    transform: scale(1.1);
+  }
 
-.add-config-placeholder .placeholder-text {
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: #ff6a00;
-  letter-spacing: 0.5px;
-}
+  .placeholder-text {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #ff6a00;
+    letter-spacing: 0.5px;
+  }
 
-.add-config-placeholder .placeholder-hint {
-  font-size: 0.85rem;
-  color: #0abf13;
-  text-align: center;
+  .placeholder-hint {
+    font-size: 0.85rem;
+    color: #0abf13;
+    text-align: center;
+  }
 }
 
 /* 抽屉自定义样式 */
@@ -2610,23 +2612,23 @@ const dialogWidth = computed(() => {
   border: 1px solid var(--el-border-color);
   transition: all 0.3s ease;
   min-height: 40px;
-}
 
-.checkbox-grid-item:hover {
-  background: var(--el-fill-color);
-  border-color: var(--el-color-primary-light-7);
-  box-shadow: 0 2px 8px rgba(64, 158, 255, 0.1);
-}
+  &:hover {
+    background: var(--el-fill-color);
+    border-color: var(--el-color-primary-light-7);
+    box-shadow: 0 2px 8px rgba(64, 158, 255, 0.1);
+  }
 
-.checkbox-grid-item :deep(.el-checkbox) {
-  width: 100%;
-}
+  :deep(.el-checkbox) {
+    width: 100%;
+  }
 
-.checkbox-grid-item :deep(.el-checkbox__label) {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: 13px;
+  :deep(.el-checkbox__label) {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 13px;
+  }
 }
 
 /* 响应式设计 */
@@ -2692,8 +2694,10 @@ const dialogWidth = computed(() => {
 .filter-entry {
   margin-bottom: 12px;
 }
-.filter-dialog :deep(.el-dialog__body) {
-  padding-top: 8px;
+.filter-dialog {
+  :deep(.el-dialog__body) {
+    padding-top: 8px;
+  }
 }
 .filter-bar {
   display: grid;
@@ -2704,27 +2708,34 @@ const dialogWidth = computed(() => {
   display: flex;
   flex-direction: column;
   gap: 6px;
+
+  &:last-child {
+    grid-column: 1 / -1;
+  }
+
+  &__label {
+    font-size: 13px;
+    color: var(--el-text-color-secondary, #909399);
+  }
+
+  .el-select {
+    width: 100%;
+  }
 }
-.filter-field:last-child {
-  grid-column: 1 / -1;
-}
-.filter-field__label {
-  font-size: 13px;
-  color: var(--el-text-color-secondary, #909399);
-}
-.filter-field .el-select {
-  width: 100%;
-}
-.filter-bar :deep(.el-select__wrapper) {
-  border-radius: 8px;
-  transition: box-shadow 0.2s ease;
-}
-.filter-bar :deep(.el-select__wrapper.is-focused) {
-  box-shadow: 0 0 0 1px var(--el-color-primary, #409eff) inset;
-}
-.filter-bar :deep(.el-tag) {
-  border-radius: 6px;
-  max-width: 120px;
+.filter-bar {
+  :deep(.el-select__wrapper) {
+    border-radius: 8px;
+    transition: box-shadow 0.2s ease;
+  }
+
+  :deep(.el-select__wrapper.is-focused) {
+    box-shadow: 0 0 0 1px var(--el-color-primary, #409eff) inset;
+  }
+
+  :deep(.el-tag) {
+    border-radius: 6px;
+    max-width: 120px;
+  }
 }
 /* ... existing code ... */
 /* ... existing code ... */
@@ -2732,15 +2743,17 @@ const dialogWidth = computed(() => {
   display: flex;
   flex-direction: column;
   gap: 12px;
-}
-.cloud-actions .btn {
-  width: 100%;
-}
-.cloud-actions__hint {
-  margin: 14px 0 0;
-  font-size: 12px;
-  color: var(--el-text-color-secondary, #909399);
-  text-align: center;
+
+  .btn {
+    width: 100%;
+  }
+
+  &__hint {
+    margin: 14px 0 0;
+    font-size: 12px;
+    color: var(--el-text-color-secondary, #909399);
+    text-align: center;
+  }
 }
 /* ... existing code ... */
 /* ... existing code ... */
@@ -2758,14 +2771,16 @@ const dialogWidth = computed(() => {
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.2s ease;
-}
-.btn-trigger:hover {
-  background: rgba(64, 158, 255, 0.15);
-  border-color: var(--el-color-primary, #409eff);
-  transform: translateY(-1px);
-}
-.btn-trigger:active {
-  transform: translateY(0);
+
+  &:hover {
+    background: rgba(64, 158, 255, 0.15);
+    border-color: var(--el-color-primary, #409eff);
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
 }
 /* 若这两个按钮在同一个容器里,统一间距 */
 .toolbar-triggers {

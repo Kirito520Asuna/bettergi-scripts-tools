@@ -51,17 +51,19 @@ const goToHome = async () => {
   </div>
 </template>
 
-<style scoped>
+<style scoped lang="scss">
 .fixed-btn {
   position: fixed;
   bottom: 80px;
   z-index: 1000;
-}
-.fixed-btn--left {
-  left: 30px;
-}
-.fixed-btn--right {
-  right: 30px;
+
+  &--left {
+    left: 30px;
+  }
+
+  &--right {
+    right: 30px;
+  }
 }
 
 .btn.secondary {
@@ -74,34 +76,36 @@ const goToHome = async () => {
   color: #fff;
   /* 统一过渡动画 */
   transition: all 0.25s ease;
-}
 
-.btn.secondary:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
-}
+  &:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+  }
 
-.btn.secondary:active:not(:disabled) {
-  transform: translateY(0);
-}
+  &:active:not(:disabled) {
+    transform: translateY(0);
+  }
 
-.btn.secondary:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-  transform: none;
-  box-shadow: none;
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
 }
 
 /* 移动端适配，屏幕小的时候边距缩小 */
 @media (max-width: 640px) {
-  .fixed-btn--left {
-    left: 16px;
-  }
-  .fixed-btn--right {
-    right: 16px;
-  }
   .fixed-btn {
     bottom: 24px;
+
+    &--left {
+      left: 16px;
+    }
+
+    &--right {
+      right: 16px;
+    }
   }
 }
 </style>

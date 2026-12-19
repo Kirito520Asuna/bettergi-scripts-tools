@@ -380,7 +380,7 @@ const batchDelete = async () => {
 
 </script>
 
-<style scoped>
+<style scoped lang="scss">
 .container {
   width: 80vw;
   height: 100vh;
@@ -416,12 +416,12 @@ const batchDelete = async () => {
 .form-group {
   margin-bottom: 15px;
   display: flex;
-}
 
-.form-group.search-layout {
-  display: flex;
-  align-items: center;
-  gap: 15px;
+  &.search-layout {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
 }
 
 .label {
@@ -469,40 +469,42 @@ const batchDelete = async () => {
   margin-top: 15px;
 }
 
-.container .btn {
-  padding: 10px 20px;
-  border: none;
-  border-radius: 6px;
-  font-size: 14px;
-  cursor: pointer;
-  transition: all 0.3s;
-  font-weight: 600;
-}
+.container {
+  .btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-weight: 600;
 
-.container .btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
-}
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+    }
 
-.container .btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
 
-.container .btn.primary:hover {
-  background: #10a4d1;
-}
+    &.primary:hover {
+      background: #10a4d1;
+    }
 
-.container .btn.secondary:hover {
-  background: #d59013;
-}
+    &.secondary:hover {
+      background: #d59013;
+    }
 
-.container .btn.success:hover {
-  background: #11d815;
-}
+    &.success:hover {
+      background: #11d815;
+    }
 
-.container .btn.danger:hover {
-  background: #d50838;
+    &.danger:hover {
+      background: #d50838;
+    }
+  }
 }
 
 .table-container {
@@ -515,17 +517,19 @@ const batchDelete = async () => {
   border-collapse: collapse;
 }
 
-.data-table th,
-.data-table td {
-  padding: 12px;
-  text-align: left;
-  border-bottom: 1px solid #e0e0e0;
-}
+.data-table {
+  th,
+  td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #e0e0e0;
+  }
 
-.data-table th {
-  background: #f8f9fa;
-  font-weight: 600;
-  color: #333;
+  th {
+    background: #f8f9fa;
+    font-weight: 600;
+    color: #333;
+  }
 }
 
 .data-row:hover {
@@ -541,24 +545,24 @@ const batchDelete = async () => {
   margin-right: 5px;
   border-radius: 4px;
   transition: all 0.3s;
-}
 
-.btn-link.edit {
-  color: #667eea;
-}
+  &.edit {
+    color: #667eea;
 
-.btn-link.edit:hover {
-  background: #667eea;
-  color: white;
-}
+    &:hover {
+      background: #667eea;
+      color: white;
+    }
+  }
 
-.btn-link.danger {
-  color: #dc3545;
-}
+  &.danger {
+    color: #dc3545;
 
-.btn-link.danger:hover {
-  background: #dc3545;
-  color: white;
+    &:hover {
+      background: #dc3545;
+      color: white;
+    }
+  }
 }
 
 .empty-data {
@@ -604,12 +608,12 @@ const batchDelete = async () => {
   align-items: center;
   padding: 20px;
   border-bottom: 1px solid #e0e0e0;
-}
 
-.modal-header h3 {
-  margin: 0;
-  color: #333;
-  font-size: 1.5rem;
+  h3 {
+    margin: 0;
+    color: #333;
+    font-size: 1.5rem;
+  }
 }
 
 .close-btn {
@@ -626,11 +630,11 @@ const batchDelete = async () => {
   justify-content: center;
   border-radius: 50%;
   transition: all 0.3s;
-}
 
-.close-btn:hover {
-  background: #f0f0f0;
-  color: #333;
+  &:hover {
+    background: #f0f0f0;
+    color: #333;
+  }
 }
 
 .modal-body {

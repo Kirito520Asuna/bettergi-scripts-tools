@@ -501,7 +501,7 @@ const getPartTypeName = (type) => {
 }
 </script>
 
-<style scoped>
+<style scoped lang="scss">
 .home {
   height: 100vh;
   width: 100vw;
@@ -531,12 +531,12 @@ const getPartTypeName = (type) => {
   backdrop-filter: blur(20px);
   border-radius: 20px;
   padding: 10px;
-}
 
-.page-header h1 {
-  font-size: 2.5rem;
-  margin-bottom: 0.5rem;
-  text-shadow: none;
+  h1 {
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+    text-shadow: none;
+  }
 }
 
 .subtitle {
@@ -571,15 +571,15 @@ const getPartTypeName = (type) => {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-}
 
-.sidebar-header .icon {
-  font-size: 1.5rem;
-}
+  .icon {
+    font-size: 1.5rem;
+  }
 
-.sidebar-header h2 {
-  margin: 0;
-  font-size: 1.25rem;
+  h2 {
+    margin: 0;
+    font-size: 1.25rem;
+  }
 }
 
 .syntax-list {
@@ -598,18 +598,18 @@ const getPartTypeName = (type) => {
   align-items: center;
   gap: 1rem;
   border: 2px solid transparent;
-}
 
-.syntax-item:hover {
-  background: white;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  transform: translateX(4px);
-}
+  &:hover {
+    background: white;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    transform: translateX(4px);
+  }
 
-.syntax-item.active {
-  background: white;
-  border-color: #667eea;
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+  &.active {
+    background: white;
+    border-color: #667eea;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+  }
 }
 
 .item-icon {
@@ -661,15 +661,15 @@ const getPartTypeName = (type) => {
   display: flex;
   align-items: center;
   gap: 1rem;
+
+  h2 {
+    margin: 0 0 0.25rem 0;
+    font-size: 1.75rem;
+  }
 }
 
 .header-icon {
   font-size: 2.5rem;
-}
-
-.header-left h2 {
-  margin: 0 0 0.25rem 0;
-  font-size: 1.75rem;
 }
 
 .header-desc {
@@ -683,41 +683,43 @@ const getPartTypeName = (type) => {
   gap: 0.75rem;
 }
 
-.content-wrapper .btn {
-  padding: 0.75rem 1.5rem;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 0.95rem;
-  font-weight: 600;
-  transition: all 0.3s ease;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
+.content-wrapper {
+  .btn {
+    padding: 0.75rem 1.5rem;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
 
-.content-wrapper .btn-icon {
-  font-size: 1.1rem;
-}
+  .btn-icon {
+    font-size: 1.1rem;
+  }
 
-.content-wrapper .btn-primary {
-  background: white;
-  color: #f5576c;
-}
+  .btn-primary {
+    background: white;
+    color: #f5576c;
 
-.content-wrapper .btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-}
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+  }
 
-.content-wrapper .btn-secondary {
-  background: rgba(255, 255, 255, 0.2);
-  color: white;
-  backdrop-filter: blur(10px);
-}
+  .btn-secondary {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    backdrop-filter: blur(10px);
 
-.content-wrapper .btn-secondary:hover {
-  background: rgba(255, 255, 255, 0.3);
+    &:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+  }
 }
 
 .config-body {
@@ -738,12 +740,12 @@ const getPartTypeName = (type) => {
   padding: 2rem;
   border-radius: 12px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-}
 
-.config-section h3 {
-  margin: 0 0 0.5rem 0;
-  color: #2d3748;
-  font-size: 1.4rem;
+  h3 {
+    margin: 0 0 0.5rem 0;
+    color: #2d3748;
+    font-size: 1.4rem;
+  }
 }
 
 .section-hint {
@@ -765,12 +767,11 @@ const getPartTypeName = (type) => {
   padding: 1.5rem;
   transition: all 0.3s ease;
   min-width: 0;
-}
 
-
-.part-card:hover {
-  border-color: #667eea;
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+  &:hover {
+    border-color: #667eea;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+  }
 }
 
 .part-header {
@@ -797,11 +798,11 @@ const getPartTypeName = (type) => {
   font-size: 1.5rem;
   line-height: 1;
   transition: all 0.3s ease;
-}
 
-.btn-remove-part:hover {
-  background: #f56565;
-  transform: scale(1.1);
+  &:hover {
+    background: #f56565;
+    transform: scale(1.1);
+  }
 }
 
 .field-label {
@@ -828,17 +829,17 @@ const getPartTypeName = (type) => {
   font-size: 0.95rem;
   font-weight: 500;
   transition: all 0.3s ease;
-}
 
-.type-btn:hover {
-  border-color: #667eea;
-  color: #667eea;
-}
+  &:hover {
+    border-color: #667eea;
+    color: #667eea;
+  }
 
-.type-btn.active {
-  background: #667eea;
-  border-color: #667eea;
-  color: white;
+  &.active {
+    background: #667eea;
+    border-color: #667eea;
+    color: white;
+  }
 }
 
 .stats-selector {
@@ -892,11 +893,11 @@ const getPartTypeName = (type) => {
   align-items: center;
   justify-content: center;
   transition: all 0.2s ease;
-}
 
-.tag-remove:hover {
-  background: rgba(255, 255, 255, 0.5);
-  transform: scale(1.1);
+  &:hover {
+    background: rgba(255, 255, 255, 0.5);
+    transform: scale(1.1);
+  }
 }
 
 .empty-hint {
@@ -919,17 +920,17 @@ const getPartTypeName = (type) => {
   cursor: pointer;
   font-size: 0.9rem;
   transition: all 0.3s ease;
-}
 
-.stat-option-btn:hover:not(:disabled) {
-  border-color: #667eea;
-  color: #667eea;
-  transform: translateY(-2px);
-}
+  &:hover:not(:disabled) {
+    border-color: #667eea;
+    color: #667eea;
+    transform: translateY(-2px);
+  }
 
-.stat-option-btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
 }
 
 .btn-add-part {
@@ -946,16 +947,16 @@ const getPartTypeName = (type) => {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
+
+  &:hover {
+    border-color: #667eea;
+    background: rgba(102, 126, 234, 0.05);
+    transform: translateY(-2px);
+  }
 }
 
 .add-icon {
   font-size: 1.5rem;
-}
-
-.btn-add-part:hover {
-  border-color: #667eea;
-  background: rgba(102, 126, 234, 0.05);
-  transform: translateY(-2px);
 }
 
 .preview-box {
@@ -963,13 +964,13 @@ const getPartTypeName = (type) => {
   padding: 1.5rem;
   border-radius: 8px;
   overflow-x: auto;
-}
 
-.preview-box code {
-  color: #68d391;
-  font-family: 'Courier New', monospace;
-  font-size: 0.95rem;
-  word-break: break-all;
+  code {
+    color: #68d391;
+    font-family: 'Courier New', monospace;
+    font-size: 0.95rem;
+    word-break: break-all;
+  }
 }
 
 .dialog-content {
@@ -992,12 +993,12 @@ const getPartTypeName = (type) => {
   font-size: 0.95rem;
   font-weight: 600;
   transition: all 0.3s ease;
-}
 
-.btn-copy:hover {
-  background: #667eea;
-  color: white;
-  transform: translateY(-2px);
+  &:hover {
+    background: #667eea;
+    color: white;
+    transform: translateY(-2px);
+  }
 }
 
 .btn-close {
@@ -1010,11 +1011,11 @@ const getPartTypeName = (type) => {
   font-size: 0.95rem;
   font-weight: 600;
   transition: all 0.3s ease;
-}
 
-.btn-close:hover {
-  border-color: #cbd5e0;
-  background: #f7fafc;
+  &:hover {
+    border-color: #cbd5e0;
+    background: #f7fafc;
+  }
 }
 
 .placeholder-config {

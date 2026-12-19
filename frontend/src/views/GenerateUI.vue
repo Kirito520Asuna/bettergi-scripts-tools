@@ -605,7 +605,7 @@ onMounted(async () => {
 
 </template>
 
-<style scoped>
+<style scoped lang="scss">
 .title {
   flex: 1;
   min-height: 0;
@@ -659,17 +659,17 @@ onMounted(async () => {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
 
-.sidebar-menu-item:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: rgba(255, 255, 255, 0.9);
-}
+  &:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.9);
+  }
 
-.sidebar-menu-item.active {
-  background: rgba(255, 255, 255, 0.15);
-  color: #fff;
-  font-weight: 600;
+  &.active {
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+    font-weight: 600;
+  }
 }
 
 .generate-content {
@@ -693,11 +693,11 @@ onMounted(async () => {
   align-items: center;
   justify-content: space-between;
   margin: 4px 0 12px;
-}
 
-.content-header h3 {
-  margin: 0;
-  color: rgba(255, 255, 255, 0.9);
+  h3 {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.9);
+  }
 }
 
 .content-actions {
@@ -714,17 +714,17 @@ onMounted(async () => {
   font-size: 13px;
   cursor: pointer;
   transition: all 0.25s ease;
-}
 
-.action-btn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.18);
-  color: #fff;
-  border-color: rgba(255, 255, 255, 0.35);
-}
+  &:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.18);
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.35);
+  }
 
-.action-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
 }
 
 .form-row {
@@ -765,11 +765,11 @@ onMounted(async () => {
   cursor: pointer;
   transition: all 0.2s;
   flex-shrink: 0;
-}
 
-.help-icon:hover {
-  background: rgba(102, 126, 234, 0.5);
-  color: #fff;
+  &:hover {
+    background: rgba(102, 126, 234, 0.5);
+    color: #fff;
+  }
 }
 
 
@@ -781,57 +781,57 @@ onMounted(async () => {
   color: rgba(255, 255, 255, 0.85);
   font-size: 13px;
   line-height: 2;
-}
 
-.help-steps ol {
-  margin: 0;
-  padding-left: 20px;
-}
+  ol {
+    margin: 0;
+    padding-left: 20px;
+  }
 
-.help-steps li {
-  margin-bottom: 8px;
-}
+  li {
+    margin-bottom: 8px;
+  }
 
-.help-steps kbd {
-  display: inline-block;
-  padding: 1px 7px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  font-family: inherit;
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.95);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-}
+  kbd {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    font-family: inherit;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  }
 
-.help-steps code {
-  padding: 2px 7px;
-  border-radius: 4px;
-  background: rgba(102, 126, 234, 0.15);
-  color: rgba(130, 150, 255, 0.95);
-  font-family: 'Consolas', 'Monaco', monospace;
-  font-size: 12px;
-}
+  code {
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: rgba(102, 126, 234, 0.15);
+    color: rgba(130, 150, 255, 0.95);
+    font-family: 'Consolas', 'Monaco', monospace;
+    font-size: 12px;
+  }
 
-.help-steps :deep(kbd) {
-  display: inline-block;
-  padding: 1px 7px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  font-family: inherit;
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.95);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-}
+  :deep(kbd) {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    font-family: inherit;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  }
 
-.help-steps :deep(code) {
-  padding: 2px 7px;
-  border-radius: 4px;
-  background: rgba(102, 126, 234, 0.15);
-  color: rgba(130, 150, 255, 0.95);
-  font-family: 'Consolas', 'Monaco', monospace;
-  font-size: 12px;
+  :deep(code) {
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: rgba(102, 126, 234, 0.15);
+    color: rgba(130, 150, 255, 0.95);
+    font-family: 'Consolas', 'Monaco', monospace;
+    font-size: 12px;
+  }
 }
 
 .form-input {
@@ -844,14 +844,14 @@ onMounted(async () => {
   font-size: 13px;
   outline: none;
   transition: border-color 0.25s ease;
-}
 
-.form-input:focus {
-  border-color: rgba(255, 255, 255, 0.4);
-}
+  &:focus {
+    border-color: rgba(255, 255, 255, 0.4);
+  }
 
-.form-input::placeholder {
-  color: rgba(255, 255, 255, 0.3);
+  &::placeholder {
+    color: rgba(255, 255, 255, 0.3);
+  }
 }
 
 .code-preview {
@@ -868,10 +868,10 @@ onMounted(async () => {
   color: rgba(255, 255, 255, 0.8);
   white-space: pre-wrap;
   word-break: break-all;
-}
 
-.code-preview code {
-  font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+  code {
+    font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+  }
 }
 
 
@@ -914,10 +914,10 @@ onMounted(async () => {
   color: rgba(255, 255, 255, 0.6);
   font-size: 20px;
   cursor: pointer;
-}
 
-.dialog-close:hover {
-  color: #fff;
+  &:hover {
+    color: #fff;
+  }
 }
 
 .dialog-toolbar {
@@ -950,10 +950,10 @@ onMounted(async () => {
   cursor: pointer;
   font-size: 13px;
   transition: background 0.2s;
-}
 
-.dir-item:hover {
-  background: rgba(255, 255, 255, 0.1);
+  &:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
 }
 
 .dir-empty {
@@ -1008,18 +1008,18 @@ onMounted(async () => {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
 
-.tag-item:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: rgba(255, 255, 255, 0.9);
-}
+  &:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.9);
+  }
 
-.tag-item.active {
-  background: rgba(102, 126, 234, 0.2);
-  color: #fff;
-  font-weight: 600;
-  border-right: 2px solid rgba(102, 126, 234, 0.8);
+  &.active {
+    background: rgba(102, 126, 234, 0.2);
+    color: #fff;
+    font-weight: 600;
+    border-right: 2px solid rgba(102, 126, 234, 0.8);
+  }
 }
 
 .file-item {
@@ -1032,10 +1032,10 @@ onMounted(async () => {
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.06);
   transition: background 0.2s;
-}
 
-.file-item:hover {
-  background: rgba(255, 255, 255, 0.08);
+  &:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
 }
 
 .file-icon {
@@ -1086,21 +1086,21 @@ onMounted(async () => {
   transition: all 0.2s;
   background: rgba(255, 255, 255, 0.08);
   color: rgba(255, 255, 255, 0.7);
-}
 
-.file-btn:hover {
-  background: rgba(255, 255, 255, 0.15);
-  color: #fff;
+  &:hover {
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+  }
 }
 
 .file-btn-proxy {
   background: rgba(102, 126, 234, 0.2);
   color: rgba(102, 126, 234, 0.9);
-}
 
-.file-btn-proxy:hover {
-  background: rgba(102, 126, 234, 0.35);
-  color: #fff;
+  &:hover {
+    background: rgba(102, 126, 234, 0.35);
+    color: #fff;
+  }
 }
 
 
