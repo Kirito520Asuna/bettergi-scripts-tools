@@ -1233,13 +1233,12 @@ const dialogWidth = computed(() => {
         <div class="toolbar-triggers">
           <button class="btn btn-trigger" @click="filterDialogVisible = true">🔍 筛选{{ hasActiveFilter ? ` (${activeFilterCount})` : '' }}</button>
           <button class="btn btn-trigger" @click="cloudDialogVisible = true">☁️ 云端配置</button>
+          <button class="btn btn-trigger" @click="handleApi" >查看JS及配置API</button>
+          <button class="btn btn-trigger" @click="editPlanGlobalInfo">查看全局配置</button>
         </div>
         <!-- 添加配置按钮 -->
         <button @click="addConfig()" class="btn btn-add">➕ 添加一条配置</button>
         <button @click="removeConfigAll" class="btn danger">🗑️清除全部</button>
-        <button @click="handleApi" class="btn btn-submit">查看JS及配置API</button>
-        <button @click="editPlanGlobalInfo" class="btn btn-submit">查看全局配置</button>
-
 
         <el-dialog
             v-model="cloudDialogVisible"
