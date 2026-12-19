@@ -1,0 +1,1568 @@
+/* 隐藏所有滚动条，但保持可滚动功能 */
+* {
+    -ms-overflow-style: none !important;
+    scrollbar-width: none !important;
+}
+
+*::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+}
+
+/* 禁止 body 和 html 滚动 */
+html, body {
+    overflow: hidden !important;
+    height: 100vh;
+    margin: 0;
+    padding: 0;
+}
+
+/* 页面全屏背景 */
+.home {
+    /*  display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      width: 100vw;*/
+    /*  background: linear-gradient(135deg, #a1c4fd, #c2e9fb);*/
+    min-height: 100vh;
+    /*  //display: flex;
+      //align-items: center;
+      //justify-content: center;*/
+    background: url("@assets/MHY_XTLL.png");
+    /* 关键：固定背景，不随滚动重复或变形 */
+    background-attachment: fixed; /* ← 核心属性 */
+    background-size: cover; /* 覆盖整个容器 */
+    background-position: center;
+    /*  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;*/
+}
+
+/* 整体容器 */
+.container {
+    width: 80%;
+    margin: 0 auto;
+    padding: 20px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    height: 94vh; /* 占满视口高度 */
+    max-height: 94vh; /* 最大高度限制 */
+    display: flex;
+    flex-direction: column; /* 垂直布局 */
+    overflow: hidden !important; /* 禁止容器滚动 */
+    touch-action: none; /* 禁止触摸滚动 */
+    /*  background: #4caf50;*/
+    position: relative; /* 确保定位上下文 */
+}
+
+
+/* 标题样式 */
+h2 {
+    text-align: center;
+    color: #333;
+    font-size: 1.8rem;
+    margin-bottom: 20px;
+}
+
+/* Title 样式 - 普通流式布局 */
+.title {
+    font-size: 36px;
+    font-weight: 800;
+    margin-bottom: 20px;
+    color: transparent;
+    background: linear-gradient(90deg, #d612cc, #9e367d);
+    -webkit-background-clip: text;
+    background-clip: text;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    text-align: center;
+
+    box-shadow: 0 15px 35px rgba(255, 0, 166, 0.3);
+    backdrop-filter: blur(20px);
+    border-radius: 24px;
+    padding: 20px 0; /* 上下内边距 */
+
+    &:hover {
+        transform: scale(1.00);
+        text-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+}
+
+/* config-header 普通流式布局 */
+.config-header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: flex-start;
+    padding: 15px 10px;
+    margin-bottom: 20px;
+    background: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(10px);
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+/* UID 输入框 */
+.uid-input {
+    max-width: 100px;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: border-color 0.3s ease;
+
+    &:focus {
+        border-color: #409eff;
+        outline: none;
+        box-shadow: 0 0 5px rgba(64, 158, 255, 0.5);
+    }
+}
+
+/* 添加配置按钮 */
+.add-config-btn {
+    background-color: #409eff;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: background-color 0.3s ease;
+
+    &:hover {
+        background-color: #66b1ff;
+    }
+}
+
+/* 选中数统计徽章 */
+.selected-count-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: rgba(0, 3, 255, 0.9);
+    color: #ffffff;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    backdrop-filter: blur(10px);
+    z-index: 10;
+}
+
+/* 启用数统计徽章 */
+.enabled-count-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: rgba(64, 158, 255, 0.9);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    backdrop-filter: blur(10px);
+    z-index: 10;
+}
+
+/* 内容区域 - 不可滚动，作为容器 */
+.content-area {
+    width: 100%;
+    flex: 1; /* 占据剩余空间 */
+    overflow: hidden;
+    box-sizing: border-box;
+    background: transparent;
+    margin-top: 10px; /* 与上方 config-header 保持间隔 */
+
+    box-shadow: 0 15px 35px rgba(15, 255, 250, 0.3);
+    backdrop-filter: blur(20px);
+    border-radius: 24px;
+}
+
+/* 配置列表 - 可滚动 */
+.config-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: flex-start;
+    height: calc(100% - 30px); /* 减去上下边距的总和 */
+    overflow-y: auto;
+    padding: 15px 10px;
+    box-sizing: border-box;
+    max-width: 100%;
+
+    margin: 15px; /* 四周边距 */
+}
+
+/* 配置项卡片 */
+.config-item {
+    max-width: 300px;
+    background: linear-gradient(135deg, #b6b2b6, #91dcd6);
+    border: 1px solid #b9bcc6;
+    border-radius: 12px;
+    padding: 10px;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    /* 禁止超出框限制*/
+    overflow: visible; /* 禁止内容超出容器 */
+
+    display: flex;
+    flex-direction: column;
+
+    &:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        /*选中时 卡片变边框环绕亮色*/
+        border: 4px solid #409eff;
+    }
+
+    /* 配置标题 */
+    h3 {
+        margin-top: 0;
+        color: #333;
+        font-size: 1rem;
+    }
+}
+
+/* 配置按钮容器 - 均匀分布 */
+.config-btn {
+    display: flex;
+    justify-content: space-between; /* 横向均匀分布 */
+    align-items: center; /* 垂直居中对齐 */
+    gap: 12px; /* 元素间间距 */
+    margin-top: auto;
+    padding: 8px 0;
+
+    /* 确保按钮在容器中有合适的最小宽度 */
+    .btn {
+        flex: 1; /* 平均分配空间 */
+        min-width: 120px; /* 最小宽度 */
+        text-align: center; /* 文字居中 */
+    }
+}
+
+/* 删除按钮 */
+.remove-btn {
+    background-color: #f56c6c;
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    float: right;
+    transition: background-color 0.3s ease;
+
+    &:hover {
+        background-color: #ff4d4f;
+    }
+}
+
+/* 表单项通用样式 */
+.form-group {
+    margin-bottom: 8px;
+
+    &.switch {
+        display: flex;          /* 开启弹性布局，让子元素横向排列 */
+        align-items: center;    /* 垂直方向居中对齐 */
+        gap: 12px;              /* 子元素之间的间距，可根据设计调整 */
+    }
+
+    label {
+        font-size: 0.9rem; /* 从默认大小减小 */
+        color: #606266;
+    }
+
+    select,
+    input {
+        align-items: center;
+        width: 60%;
+        padding: 8px;
+        border: 1px solid #dcdfe6;
+        border-radius: 6px;
+        font-size: 1rem;
+        transition: border-color 0.3s ease;
+    }
+
+    input {
+        width: 40% !important;
+    }
+
+    select:focus,
+    input:focus {
+        border-color: #409eff;
+        outline: none;
+        box-shadow: 0 0 5px rgba(64, 158, 255, 0.5);
+    }
+}
+
+.days-display {
+    padding: 8px 12px;
+    border: 1px solid #dcdfe6;
+    border-radius: 6px;
+    background: #fff;
+    cursor: pointer;
+    min-height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: all 0.2s;
+
+    width: 80%;
+
+    &:hover {
+        border-color: #409eff;
+    }
+
+    &.has-selection {
+        color: #409eff;
+        font-weight: 500;
+    }
+}
+
+.checkbox-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 32px;
+    margin-bottom: 12px;
+}
+
+.checkbox-label {
+    min-width: 80px;
+}
+
+.leyLineOutcrop-section {
+    .checkbox-group {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr); /* 強制兩欄 */
+        gap: 16px 32px; /* 行距 16px，列距 32px 可調 */
+        margin: 16px 0 24px;
+        padding: 12px 0;
+        border-top: 1px dashed rgba(100, 100, 100, 0.15); /* 可選：加條分隔線好看 */
+
+        .el-checkbox {
+            /* 可選：讓文字靠左對齊 */
+            justify-self: start;
+        }
+    }
+}
+
+/* 结果展示区域 */
+.result-all {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.result-key {
+    background-color: #ffffff; /* 白色背景 */
+    color: #000000; /* 黑色文字 */
+    padding: 10px 15px; /* 内边距 */
+    border-radius: 8px; /* 圆角 */
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1); /* 添加阴影，模拟卡片效果 */
+    display: inline-block; /* 确保样式生效 */
+    font-weight: bold; /* 加粗文字 */
+    transition: all 0.3s ease; /* 平滑过渡效果 */
+
+    &:hover {
+        transform: translateY(-2px); /* 悬停时轻微上移 */
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); /* 悬停时增强阴影 */
+    }
+}
+
+.result {
+    flex: 1;
+    background: linear-gradient(135deg, #ffda47, #ffffff);
+    padding: 15px;
+    border-radius: 8px;
+    white-space: pre-wrap;
+    font-family: monospace;
+    font-size: 0.9rem;
+    color: #ff09c5;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+}
+
+.copy-btn {
+    background-color: #67c23a;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+
+    &:hover {
+        background-color: #85ce61;
+    }
+}
+
+.control-card {
+    max-height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
+    background-color: #85ce61; /* 白色背景 */
+    color: #000000; /* 黑色文字 */
+    padding: 4px 8px; /* 内边距 */
+    border-radius: 8px; /* 圆角 */
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1); /* 添加阴影，模拟卡片效果 */
+    border: none; /* 去除边框 */
+    font-weight: bold; /* 加粗文字 */
+    transition: all 0.3s ease; /* 平滑过渡效果 */
+
+    &:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        border-color: rgba(96, 165, 250, 0.4);
+    }
+}
+
+.sort-label {
+    color: #000000;
+    font-size: 0.95rem;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+}
+
+.control-card-sort {
+    background-color: #85ce61;
+    /*background: linear-gradient(135deg, #d6ab4e, #ea7a3e);*/
+    padding: 4px 8px;
+    border-radius: 8px; /* 圆角 */
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1); /* 添加阴影，模拟卡片效果 */
+    border: none; /* 去除边框 */
+    font-weight: bold; /* 加粗文字 */
+    transition: all 0.3s ease; /* 平滑过渡效果 */
+}
+
+.switch-select {
+    --el-switch-on-color: #787878;
+    --el-switch-off-color: #df2b97;
+}
+
+.switch-common {
+    --el-switch-on-color: #04f8e1;
+    --el-switch-off-color: #787878;
+}
+
+/* 讓 switch 看起來更精緻（可選） */
+:deep(.el-switch__core) {
+    border-color: rgba(96, 165, 250, 0.5) !important;
+}
+
+:deep(.el-switch.is-checked .el-switch__core) {
+    border-color: #60a5fa !important;
+    background-color: #3b82f6 !important;
+}
+
+.btn.btn-add {
+    background-color: #85ce61; /* 白色背景 */
+    color: #000000; /* 黑色文字 */
+    padding: 10px 20px; /* 内边距 */
+    border-radius: 8px; /* 圆角 */
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1); /* 添加阴影，模拟卡片效果 */
+    border: none; /* 去除边框 */
+    font-weight: bold; /* 加粗文字 */
+    transition: all 0.3s ease; /* 平滑过渡效果 */
+}
+
+.btn.btn-submit:hover {
+    transform: translateY(-2px); /* 悬停时轻微上移 */
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); /* 悬停时增强阴影 */
+}
+
+.btn.btn-submit {
+    background-color: #18c3e8; /* 白色背景 */
+    color: #000000; /* 黑色文字 */
+    padding: 10px 20px; /* 内边距 */
+    border-radius: 8px; /* 圆角 */
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1); /* 添加阴影，模拟卡片效果 */
+    border: none; /* 去除边框 */
+    font-weight: bold; /* 加粗文字 */
+    transition: all 0.3s ease; /* 平滑过渡效果 */
+}
+
+.btn.btn-add:hover {
+    transform: translateY(-2px); /* 悬停时轻微上移 */
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); /* 悬停时增强阴影 */
+}
+
+.btn.danger {
+    background-color: #e19025; /* 白色背景 */
+    color: #000000; /* 黑色文字 */
+    padding: 10px 20px; /* 内边距 */
+    border-radius: 8px; /* 圆角 */
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1); /* 添加阴影，模拟卡片效果 */
+    border: none; /* 去除边框 */
+    font-weight: bold; /* 加粗文字 */
+    transition: all 0.3s ease; /* 平滑过渡效果 */
+}
+
+.btn.danger:hover {
+    transform: translateY(-2px); /* 悬停时轻微上移 */
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); /* 悬停时增强阴影 */
+}
+
+.btn.danger:hover {
+    background: #c0392b;
+    transform: scale(1.05);
+}
+
+.limited-input {
+    /* width: 200px; !* 限制输入框宽度 *!*/
+    /* 禁止超出框限制*/
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.el-button.is-disabled {
+    background-color: #e0e0e0;
+    color: #999;
+    cursor: not-allowed;
+}
+
+
+.drag-handle {
+    cursor: move;
+    margin-right: 12px;
+    font-size: 1.2rem;
+    color: #999;
+}
+
+.draggable-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px;
+    background: #fff;
+    border: 1px solid #eee;
+    border-radius: 6px;
+    margin-bottom: 8px;
+}
+
+.actions {
+    text-align: right;
+    margin-top: 12px;
+}
+
+.physical-display {
+    padding: 8px 12px;
+    border: 1px solid #dcdfe6;
+    border-radius: 6px;
+    background: #f5f7fa;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: all 0.2s;
+    min-height: 36px;
+
+    &:hover {
+        border-color: #409eff;
+        background: #ecf5ff;
+    }
+}
+
+.draggable-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    background: #fff;
+    border: 1px solid #ebeef5;
+    border-radius: 6px;
+    margin-bottom: 8px;
+}
+
+.drag-handle {
+    cursor: move;
+    font-size: 1.3rem;
+    color: #909399;
+}
+
+.physical-name {
+    font-weight: 500;
+}
+
+/* 右侧固定触发按钮 */
+.fixed-trigger {
+    position: fixed;
+    right: 10px;
+    top: 80%;
+    transform: translateY(-50%);
+    z-index: 999;
+    width: 60px;
+    height: 200px;
+    background: rgba(64, 158, 255, 0.9);
+    color: white;
+    border-radius: 12px 0 0 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    box-shadow: -2px 0 12px rgba(0, 0, 0, 0.15);
+    transition: all 0.3s ease;
+
+    &:hover {
+        background: rgba(64, 158, 255, 1);
+        box-shadow: -4px 0 16px rgba(0, 0, 0, 0.2);
+    }
+
+    i {
+        font-size: 1.8rem;
+    }
+
+    span {
+        font-size: 0.9rem;
+        writing-mode: vertical-rl;
+        letter-spacing: 2px;
+    }
+}
+
+/* 抽屉自定义样式 */
+.result-drawer {
+    --el-drawer-bg-color: rgba(206, 33, 33, 0.96);
+    --el-drawer-border-color: #1b3e8f;
+    min-width: 80% !important;
+    background: #fadbd8;
+    backdrop-filter: blur(6px);
+}
+
+.drawer-content {
+    padding: 0 16px 24px;
+    height: 100%;
+    overflow-y: auto;
+    backdrop-filter: blur(6px);
+}
+
+.result-card {
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    backdrop-filter: blur(10px); /* 毛玻璃效果 */
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background: linear-gradient(135deg, #29cbc5, #cf12e3); /* 添加渐变背景 */
+    border-bottom: 1px solid #e9ecef;
+}
+
+.result-key {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #303133;
+}
+
+.code-block {
+    margin: 0;
+    padding: 16px;
+    background: linear-gradient(135deg, #ddb568, #ffffff); /* 添加渐变背景 */
+    color: rgb(230, 0, 103); /* 修改为你想要的颜色 */
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 0.94rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-all;
+    max-height: 45vh;
+    overflow-y: auto;
+}
+
+.external-pop-up-frame {
+    /* 讓彈窗有「浮在背景上」的氛圍 */
+    position: relative;
+    z-index: 2000; /* 確保蓋過其他內容 */
+
+    /* 對所有從這裡彈出的 el-dialog / el-drawer 生效 */
+    .el-dialog,
+    .el-drawer {
+        /*  --el-dialog-bg-color         : rgba(206, 210, 225, 0.88) !important;*/
+        /*background                   : linear-gradient(135deg, #5b818c, #38e0c2);*/
+        /*  --el-overlay-bg-color        : rgba(224, 208, 208, 0.65) !important;*/
+        max-width: 500px;
+        backdrop-filter: blur(12px) saturate(1.6);
+        border: 1px solid rgba(100, 160, 255, 0.25);
+        border-radius: 16px;
+        box-shadow: 0 12px 40px rgba(80, 76, 76, 0.5);
+        overflow: hidden;
+    }
+
+    /* 標題區域加強 */
+    .el-dialog__header,
+    .el-drawer__header {
+        color: #e4e8ea;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        padding: 16px 24px;
+    }
+
+    /* 內容區域 */
+    .el-dialog__body,
+    .el-drawer__body {
+        background: transparent;
+        /*  color                        : #e2e8f0;*/
+        padding: 20px 24px;
+    }
+
+    /* 按鈕區域（footer） */
+    .el-dialog__footer {
+        background: rgba(0, 0, 0, 0.2);
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        padding: 16px 24px;
+    }
+}
+
+/* 批量操作区域样式 */
+.batch-operation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+    border-radius: 8px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.select-all-container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.selected-count {
+    color: #409eff;
+    font-weight: 500;
+    font-size: 0.9rem;
+}
+
+/* 批量操作按钮区域美化 */
+.batch-buttons {
+    display: flex;
+    gap: 12px;
+    padding: 8px 16px;
+    background: linear-gradient(135deg, #667eea 0%, #d51999 100%);
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    transition: all 0.3s ease;
+    overflow: visible; /* 禁止内容超出容器 */
+
+    &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    /* 批量操作按钮美化 */
+    .btn {
+        position: relative;
+        overflow: hidden;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+
+        &::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        &:hover::before {
+            left: 100%;
+        }
+
+        &.danger {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+            color: white;
+
+            &:hover {
+                background: linear-gradient(135deg, #ff5252, #e53935);
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(255, 82, 82, 0.4);
+            }
+        }
+
+        &.btn-submit {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            color: white;
+
+            &:hover {
+                background: linear-gradient(135deg, #00c6ff, #0072ff);
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(0, 198, 255, 0.4);
+            }
+        }
+
+        /* 按钮图标动画 */
+        i {
+            margin-right: 8px;
+            transition: transform 0.3s ease;
+        }
+
+        &:hover i {
+            transform: scale(1.2) rotate(10deg);
+        }
+
+        /* 按钮按下效果 */
+        &:active {
+            transform: translateY(0) scale(0.98);
+            transition: all 0.1s ease;
+        }
+    }
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .batch-buttons {
+        flex-direction: column;
+        gap: 8px;
+
+        .btn {
+            width: 100%;
+            text-align: center;
+        }
+    }
+}
+
+.config-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.config-checkbox {
+    zoom: 1.2; /* 稍微放大复选框 */
+}
+
+.config-item {
+    position: relative;
+    border-left: 3px solid transparent;
+    transition: all 0.3s ease;
+
+    &:hover {
+        border-left-color: #409eff;
+    }
+
+    /* 当配置被选中时的样式 */
+    &:has(.config-checkbox:checked) {
+        background: rgba(64, 158, 255, 0.05);
+        border-left-color: #409eff;
+    }
+}
+
+.batch-drawer {
+    --el-drawer-bg-color: rgba(206, 33, 33, 0.96);
+    --el-drawer-border-color: #1b3e8f;
+    min-width: 60% !important;
+    background: #fadbd8;
+    backdrop-filter: blur(6px);
+}
+
+.batch-card {
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    background: #e8e8e8;
+    backdrop-filter: blur(10px); /* 毛玻璃效果 */
+}
+
+.batch-item {
+    margin-bottom: 4px;
+    padding: 16px;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+
+    label {
+        font-weight: 500;
+        color: #495057;
+        margin-bottom: 8px;
+        display: block;
+    }
+
+    .limited-input {
+        width: 20%;
+        padding: 10px 12px;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        transition: border-color 0.3s ease;
+
+        &:focus {
+            outline: none;
+            border-color: #409eff;
+            box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.2);
+        }
+    }
+
+    select {
+        width: 25%;
+        padding: 10px 12px;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        background-color: #fff;
+        transition: border-color 0.3s ease;
+        cursor: pointer;
+
+        &:focus {
+            outline: none;
+            border-color: #409eff;
+            box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.2);
+        }
+
+        &:hover {
+            border-color: #409eff;
+        }
+    }
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .home {
+        background-attachment: scroll;
+        background-position: center top;
+    }
+
+    .container {
+        width: 95%;
+        padding: 15px;
+    }
+
+    .title {
+        font-size: 28px;
+        margin-bottom: 15px;
+        padding: 15px 0;
+        border-radius: 18px;
+    }
+
+    .config-header {
+        gap: 15px;
+        padding: 12px 8px;
+        margin-bottom: 15px;
+    }
+
+    .content-area {
+        margin-top: 8px;
+        border-radius: 18px;
+    }
+
+    .selected-count-badge {
+        top: 8px;
+        left: 8px;
+        padding: 6px 12px;
+        font-size: 0.8rem;
+        border-radius: 16px;
+    }
+
+    .enabled-count-badge {
+        top: 8px;
+        right: 8px;
+        padding: 6px 12px;
+        font-size: 0.8rem;
+        border-radius: 16px;
+    }
+
+    .config-list {
+        gap: 15px;
+        padding: 12px 8px;
+        margin: 12px;
+    }
+
+    .config-item {
+        max-width: 100%;
+        padding: 8px;
+        border-radius: 10px;
+
+        h3 {
+            font-size: 0.9rem;
+        }
+    }
+
+    .config-btn {
+        gap: 8px;
+        margin-top: 12px;
+        padding: 6px 0;
+
+        .btn {
+            min-width: 100px;
+            font-size: 0.85rem;
+        }
+    }
+
+    .remove-btn {
+        padding: 4px 8px;
+        font-size: 0.85rem;
+    }
+
+    .form-group {
+        margin-bottom: 6px;
+
+        label {
+            font-size: 0.85rem;
+        }
+
+        select,
+        input {
+            width: 60%;
+            padding: 7px;
+            font-size: 0.9rem;
+            border-radius: 5px;
+        }
+
+        input {
+            width: 40% !important;
+        }
+    }
+
+    .days-display,
+    .physical-display {
+        padding: 7px 10px;
+        min-height: 30px;
+        font-size: 0.9rem;
+    }
+
+    .checkbox-group {
+        gap: 12px 20px;
+    }
+
+    .checkbox-label {
+        min-width: 70px;
+        font-size: 0.9rem;
+    }
+
+    .leyLineOutcrop-section .checkbox-group {
+        grid-template-columns: repeat(1, 1fr);
+        gap: 12px;
+        padding: 10px 0;
+    }
+
+    .result-all {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        margin-top: 16px;
+    }
+
+    .result-key {
+        padding: 8px 12px;
+        font-size: 0.9rem;
+    }
+
+    .result {
+        padding: 12px;
+        font-size: 0.85rem;
+    }
+
+    .copy-btn {
+        padding: 8px 12px;
+        font-size: 0.9rem;
+    }
+
+    .control-card {
+        max-height: 45px;
+        padding: 3px 6px;
+        gap: 8px;
+    }
+
+    .sort-label {
+        font-size: 0.85rem;
+    }
+
+    .btn.btn-add,
+    .btn.btn-submit,
+    .btn.danger {
+        padding: 8px 16px;
+        font-size: 0.9rem;
+        border-radius: 7px;
+    }
+
+    .draggable-item {
+        padding: 6px 10px;
+        gap: 8px;
+        margin-bottom: 6px;
+        border-radius: 5px;
+    }
+
+    .drag-handle {
+        font-size: 1.1rem;
+        margin-right: 8px;
+    }
+
+    .physical-name {
+        font-size: 0.9rem;
+    }
+
+    .actions {
+        margin-top: 10px;
+    }
+
+    .fixed-trigger {
+        right: 8px;
+        top: 75%;
+        width: 50px;
+        height: 160px;
+        border-radius: 10px 0 0 10px;
+        gap: 6px;
+
+        i {
+            font-size: 1.5rem;
+        }
+
+        span {
+            font-size: 0.8rem;
+        }
+    }
+
+    .result-drawer,
+    .batch-drawer {
+        min-width: 90% !important;
+    }
+
+    .result-card,
+    .batch-card {
+        border-radius: 8px;
+    }
+
+    .card-header {
+        padding: 10px 12px;
+    }
+
+    .result-key {
+        font-size: 1rem;
+    }
+
+    .code-block {
+        padding: 12px;
+        font-size: 0.85rem;
+        max-height: 40vh;
+    }
+
+    .external-pop-up-frame {
+        .el-dialog,
+        .el-drawer {
+            max-width: 95%;
+            border-radius: 12px;
+        }
+
+        .el-dialog__header,
+        .el-drawer__header {
+            padding: 14px 18px;
+        }
+
+        .el-dialog__body,
+        .el-drawer__body {
+            padding: 16px 18px;
+        }
+
+        .el-dialog__footer {
+            padding: 14px 18px;
+        }
+    }
+
+    .batch-operation {
+        flex-direction: column;
+        gap: 12px;
+        padding: 10px 12px;
+        margin-bottom: 16px;
+    }
+
+    .select-all-container {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .selected-count {
+        font-size: 0.85rem;
+    }
+
+    .batch-buttons {
+        width: 100%;
+        flex-direction: column;
+        gap: 8px;
+        padding: 6px 12px;
+        border-radius: 10px;
+
+        .btn {
+            width: 100%;
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            border-radius: 7px;
+        }
+    }
+
+    .config-checkbox {
+        zoom: 1.1;
+    }
+
+    .batch-item {
+        padding: 12px;
+        margin-bottom: 3px;
+        border-radius: 7px;
+
+        label {
+            font-size: 0.9rem;
+            margin-bottom: 6px;
+        }
+
+        .limited-input,
+        select {
+            width: 100%;
+            padding: 8px 10px;
+            font-size: 0.9rem;
+            border-radius: 5px;
+        }
+    }
+}
+
+@media (max-width: 480px) {
+    .home {
+        background-size: cover;
+        background-position: center 30%;
+    }
+
+    .container {
+        width: 100%;
+        padding: 12px;
+    }
+
+    .title {
+        font-size: 24px;
+        margin-bottom: 12px;
+        padding: 12px 0;
+        border-radius: 14px;
+
+        &:hover {
+            transform: scale(1.03);
+        }
+    }
+
+    .config-header {
+        gap: 12px;
+        padding: 10px 6px;
+        margin-bottom: 12px;
+    }
+
+    .content-area {
+        margin-top: 6px;
+        border-radius: 14px;
+    }
+
+    .selected-count-badge {
+        top: 6px;
+        left: 6px;
+        padding: 5px 10px;
+        font-size: 0.75rem;
+        border-radius: 14px;
+    }
+
+    .enabled-count-badge {
+        top: 6px;
+        right: 6px;
+        padding: 5px 10px;
+        font-size: 0.75rem;
+        border-radius: 14px;
+    }
+
+    .config-list {
+        gap: 12px;
+        padding: 10px 6px;
+        margin: 10px;
+    }
+
+    .config-item {
+        padding: 7px;
+        border-radius: 8px;
+        box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08);
+
+        &:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12);
+        }
+
+        h3 {
+            font-size: 0.85rem;
+        }
+    }
+
+    .config-btn {
+        gap: 6px;
+        margin-top: 10px;
+        padding: 5px 0;
+
+        .btn {
+            min-width: 85px;
+            font-size: 0.8rem;
+        }
+    }
+
+    .remove-btn {
+        padding: 3px 6px;
+        font-size: 0.8rem;
+        border-radius: 5px;
+    }
+
+    .form-group {
+        margin-bottom: 5px;
+
+        label {
+            font-size: 0.8rem;
+        }
+
+        select,
+        input {
+            width: 60%;
+            padding: 6px;
+            font-size: 0.85rem;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        input {
+            width: 40% !important;
+        }
+
+        select:focus,
+        input:focus {
+            box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.15);
+        }
+    }
+
+    .days-display,
+    .physical-display {
+        padding: 6px 9px;
+        min-height: 28px;
+        font-size: 0.85rem;
+        border-radius: 5px;
+
+        &:hover {
+            border-color: #409eff;
+        }
+    }
+
+    .checkbox-group {
+        gap: 10px 16px;
+    }
+
+    .checkbox-label {
+        min-width: 65px;
+        font-size: 0.85rem;
+    }
+
+    .leyLineOutcrop-section .checkbox-group {
+        gap: 10px;
+        padding: 8px 0;
+    }
+
+    .result-key {
+        padding: 7px 10px;
+        font-size: 0.85rem;
+        border-radius: 6px;
+    }
+
+    .result {
+        padding: 10px;
+        font-size: 0.8rem;
+        border-radius: 6px;
+    }
+
+    .copy-btn {
+        padding: 7px 10px;
+        font-size: 0.85rem;
+        border-radius: 5px;
+    }
+
+    .control-card {
+        max-height: 40px;
+        padding: 2px 5px;
+        gap: 6px;
+        border-radius: 6px;
+    }
+
+    .sort-label {
+        font-size: 0.8rem;
+    }
+
+    .btn.btn-add,
+    .btn.btn-submit,
+    .btn.danger {
+        padding: 7px 14px;
+        font-size: 0.85rem;
+        border-radius: 6px;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+
+        &:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+        }
+    }
+
+    .draggable-item {
+        padding: 5px 8px;
+        gap: 6px;
+        margin-bottom: 5px;
+        border-radius: 4px;
+        border-width: 0.5px;
+    }
+
+    .drag-handle {
+        font-size: 1rem;
+        margin-right: 6px;
+    }
+
+    .physical-name {
+        font-size: 0.85rem;
+    }
+
+    .fixed-trigger {
+        right: 6px;
+        top: 70%;
+        width: 45px;
+        height: 140px;
+        border-radius: 8px 0 0 8px;
+        gap: 5px;
+
+        &:hover {
+            box-shadow: -3px 0 12px rgba(0, 0, 0, 0.12);
+        }
+
+        i {
+            font-size: 1.3rem;
+        }
+
+        span {
+            font-size: 0.75rem;
+        }
+    }
+
+    .result-drawer,
+    .batch-drawer {
+        min-width: 95% !important;
+    }
+
+    .result-card,
+    .batch-card {
+        border-radius: 6px;
+        box-shadow: 0 1px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    .card-header {
+        padding: 8px 10px;
+    }
+
+    .result-key {
+        font-size: 0.95rem;
+    }
+
+    .code-block {
+        padding: 10px;
+        font-size: 0.8rem;
+        max-height: 35vh;
+        border-radius: 6px;
+    }
+
+    .external-pop-up-frame {
+        .el-dialog,
+        .el-drawer {
+            max-width: 98%;
+            border-radius: 10px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .el-dialog__header,
+        .el-drawer__header {
+            padding: 12px 16px;
+        }
+
+        .el-dialog__body,
+        .el-drawer__body {
+            padding: 14px 16px;
+        }
+
+        .el-dialog__footer {
+            padding: 12px 16px;
+        }
+    }
+
+    .batch-operation {
+        padding: 8px 10px;
+        margin-bottom: 14px;
+        border-radius: 7px;
+    }
+
+    .select-all-container {
+        gap: 8px;
+    }
+
+    .selected-count {
+        font-size: 0.8rem;
+    }
+
+    .batch-buttons {
+        padding: 5px 10px;
+        border-radius: 8px;
+        box-shadow: 0 3px 12px rgba(102, 126, 234, 0.25);
+
+        .btn {
+            padding: 7px 14px;
+            font-size: 0.85rem;
+            border-radius: 6px;
+
+            &.danger:hover {
+                box-shadow: 0 3px 10px rgba(255, 82, 82, 0.35);
+            }
+
+            &.btn-submit:hover {
+                box-shadow: 0 3px 10px rgba(0, 198, 255, 0.35);
+            }
+        }
+    }
+
+    .config-checkbox {
+        zoom: 1;
+    }
+
+    .batch-item {
+        padding: 10px;
+        margin-bottom: 2px;
+        border-radius: 6px;
+
+        label {
+            font-size: 0.85rem;
+            margin-bottom: 5px;
+        }
+
+        .limited-input,
+        select {
+            padding: 7px 9px;
+            font-size: 0.85rem;
+            border-radius: 4px;
+
+            &:focus {
+                box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.15);
+            }
+        }
+
+        select:hover {
+            border-color: #409eff;
+        }
+    }
+}
