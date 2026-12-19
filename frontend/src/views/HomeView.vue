@@ -227,6 +227,7 @@ async function loadUi() {
 
 const themeConfigKey = 'themeConfig'
 const loadThemeConfig = async () => {
+  if (!homeStyleTheme.value) return
   // console.log('loadThemeConfig')
   const data = await dbGetInfo(themeConfigKey)
   // console.log('loadThemeConfig data:' + data)
