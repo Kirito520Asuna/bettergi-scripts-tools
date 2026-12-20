@@ -135,12 +135,7 @@
       </el-card>
     </div>
 
-    <div class="fixed-back">
-      <button @click="goToBack" class="btn secondary">返回上一页</button>
-    </div>
-    <div class="fixed-footer">
-      <button @click="goToHome" class="btn secondary">🏠 返回主页</button>
-    </div>
+    <Fixed/>
   </div>
 </template>
 
@@ -152,7 +147,7 @@ import {goBack, toHomePage,} from "@api/web/web.js";
 import {getApplicationIds} from "@api/sys/sys.js";
 import {getFileNames, getLogAuthToken} from "@api/log/log.js";
 import {useRoute} from "vue-router";
-
+import Fixed from "@component/Fixed.vue";
 const route = useRoute()
 const selectedApplication = ref('')
 const selectedFile = ref('')
