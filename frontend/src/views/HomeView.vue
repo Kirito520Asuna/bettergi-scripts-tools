@@ -1,4 +1,5 @@
 <template>
+  <PageLoading v-if="isLoading" :loading="isLoading" text="页面加载中"/>
   <div class="home">
     <RestartOverlay ref="restartOverlayRef"/>
     <div class="welcome-card">
@@ -101,6 +102,7 @@ import {ShowConfirm} from "@utils/global.js";
 import MonitorCard from "./component/MonitorCard.vue";
 import RestartOverlay from "@component/RestartOverlay.vue";
 import {dbEdit, dbGetInfo} from "../api/db/db.js";
+import PageLoading from "./component/PageLoading.vue";
 // const switchTheme = ref(true)
 // const themeMeanExpand = ref(true)
 const themeConfig = ref({
@@ -250,9 +252,18 @@ const handleThemeMeanExpandChange = async () => {
   })
   await handleThemeConfig()
 }
+const isLoading = ref(false)
+
 onMounted(async () => {
-  await loadUi()
-  await loadThemeConfig()
+  try {
+    isLoading.value = true
+    await loadUi()
+    await loadThemeConfig()
+  } catch (error) {
+    console.error('页面加载失败:', error);
+  } finally {
+    isLoading.value = false
+  }
 })
 // 获取图标
 const getIcon = (item) => {
@@ -313,9 +324,12 @@ const togo = async (item) => {
   if (item?.isRote) {
     await ShowConfirm(`确定要访问${item.name}吗？`);
     try {
+      isLoading.value = true
       await router.push(item.value);
     } catch (error) {
       console.error('路由跳转失败:', error);
+    } finally {
+      isLoading.value = false
     }
   } else if (item?.isSwagger) {
     const basePath = import.meta.env.VITE_BASE_API_PATH || '/bgi/';
@@ -338,14 +352,28 @@ const toClick = async (item) => {
     localStorage.removeItem(token_name)
     router.push('/login')
   } else if (value === 'Settings') {
+    isLoading.value = true
     await ShowConfirm('确定要前往设置吗？');
-    router.push('/settings')
+    try {
+      await router.push('/settings')
+    } catch (error) {
+      console.error('路由跳转失败:', error);
+    } finally {
+      isLoading.value = false
+    }
   } else if (value === 'Restart') {
     // await restart(RestartClick)
     await restartOverlayRef.value?.start()
   } else {
     await ShowConfirm(`确定要前往${item.name}吗？`);
-    router.push(value)
+    isLoading.value = true
+    try {
+      await router.push(value)
+    } catch (error) {
+      console.error('路由跳转失败:', error);
+    } finally {
+      isLoading.value = false
+    }
   }
 }
 
