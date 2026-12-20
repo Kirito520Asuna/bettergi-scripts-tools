@@ -9,7 +9,9 @@ import {
 } from "@api/auto_plan/autoPlan.js";
 import {bossListDefault, countryListDefault} from "@utils/defaultdata.js";
 import Fixed from "@component/Fixed.vue";
+import PageLoading from "@component/PageLoading.vue";
 
+const isLoading = ref(false)
 const cache = ref({
   country: {
     list: [],
@@ -82,9 +84,14 @@ const constantsCategories = ref([
     },
     method: {
       async init() {
-        await this.getAll()
-        let value = cache.value;
-        cache.value = value
+        isLoading.value = true
+        try {
+          await this.getAll()
+          let value = cache.value;
+          cache.value = value
+        } finally {
+          isLoading.value = false
+        }
       },
       async getAll() {
         let list = []
@@ -155,7 +162,7 @@ const constantsCategories = ref([
         icon: '+',
         async click() {
           const category = currentSelectedCategory.value
-          let add={name: category.search.name.value, country: category.search.country.value}
+          let add = {name: category.search.name.value, country: category.search.country.value}
           await category?.method?.add(add)
         }
       },
@@ -180,10 +187,15 @@ const constantsCategories = ref([
     },
     method: {
       async init() {
-        await this.getCountryAll()
-        await this.getAll()
-        let value = cache.value
-        cache.value = value
+        isLoading.value = true
+        try {
+          await this.getCountryAll()
+          await this.getAll()
+          let value = cache.value
+          cache.value = value
+        } finally {
+          isLoading.value = false
+        }
       },
       async getAll() {
         let list = []
@@ -221,7 +233,7 @@ const constantsCategories = ref([
         cache.value.boss.countryList = uniqueList
         return uniqueList
       },
-      async delete(index,item) {
+      async delete(index, item) {
         const list = cache.value.boss?.list;
         // 删除去重
         const newList = list
@@ -232,7 +244,7 @@ const constantsCategories = ref([
             ElMessage.error('未找到要删除的项');
             return;
           }
-          index=targetIndex
+          index = targetIndex
         }
 
         newList.splice(index, 1);
@@ -344,7 +356,9 @@ const selectedCategory = computed(() => {
                     />
                   </el-select>
 
-                  <el-button :class="`search-clear-btn ${currentSelectedCategory.id}`" @click="currentSelectedCategory.search.clear()">清空筛选</el-button>
+                  <el-button :class="`search-clear-btn ${currentSelectedCategory.id}`"
+                             @click="currentSelectedCategory.search.clear()">清空筛选
+                  </el-button>
                 </div>
               </div>
               <div :class="`header-actions ${currentSelectedCategory.id}`">
@@ -368,8 +382,10 @@ const selectedCategory = computed(() => {
             </div>
 
             <div class="config-body">
+              <!-- 加载遮罩：覆盖整个配置面板（不含标题栏操作区） -->
+              <PageLoading :loading="isLoading" text="页面加载中"/>
               <!-- 国家配置器 -->
-              <div v-if="currentSelectedCategory.id === 'country'" class="configurator">
+              <div v-if="!isLoading && currentSelectedCategory.id === 'country'" class="configurator">
                 <!--  list for 国家卡片               -->
                 <div :class="`config-section ${currentSelectedCategory.id}`">
                   <!-- 国家卡片列表 -->
@@ -402,7 +418,7 @@ const selectedCategory = computed(() => {
                 </div>
               </div>
 
-              <div v-else-if="currentSelectedCategory.id === 'boss'" class="configurator">
+              <div v-else-if="!isLoading && currentSelectedCategory.id === 'boss'" class="configurator">
                 <!--  list for boss卡片 编辑/新增用点击弹出窗口              -->
                 <div :class="`config-section ${currentSelectedCategory.id}`">
                   <div v-if="cache?.boss?.list?.length>0" class="boss-list">
@@ -452,6 +468,8 @@ const selectedCategory = computed(() => {
                 </div>
               </div>
             </div>
+
+
           </div>
 
           <!-- 未选择时的提示 -->
@@ -813,6 +831,7 @@ const selectedCategory = computed(() => {
   margin-bottom: 16px;
   opacity: 0.7;
 }
+
 /* ═══════ BOSS 搜索行 ═══════ */
 .search-row {
   width: 400px;
@@ -825,7 +844,7 @@ const selectedCategory = computed(() => {
 /* BOSS 搜索输入框与选择框统一宽度 */
 .search-input.boss,
 .search-select.boss {
-  width: 200px;                /* 固定宽度，可根据需要调整 */
+  width: 200px; /* 固定宽度，可根据需要调整 */
 }
 
 /* 确保 el-select 内部触发器宽度撑满 */
@@ -835,7 +854,7 @@ const selectedCategory = computed(() => {
 
 /* 清空按钮微调 */
 .search-clear-btn.boss {
-  height: 40px;                /* 与 Element Plus 控件高度一致 */
+  height: 40px; /* 与 Element Plus 控件高度一致 */
   padding: 0 16px;
   border-radius: 10px;
   font-weight: 500;
@@ -861,6 +880,7 @@ const selectedCategory = computed(() => {
     box-shadow: 0 0 0 1px #3b82f6 inset;
   }
 }
+
 /* ---------- BOSS 列表与卡片 ---------- */
 .boss-list {
   display: flex;
