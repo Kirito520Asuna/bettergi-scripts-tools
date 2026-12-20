@@ -1,5 +1,6 @@
 package com.cloud_guest.mp.utils;
 
+import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.github.pagehelper.PageHelper;
@@ -67,13 +68,15 @@ public class PageUtils {
         // 检查Map是否为空
         if (ObjectUtil.isNotEmpty(map)) {
             // 将Map中的key转换为驼峰命名并合并到原Map中
-            map.putAll(toCamelCase(map));
+            toCamelCase(map);
             // 获取当前页码
             Object number = map.get(pageNumber);
             // 获取每页大小
             Object size = map.get(pageSize);
-            // 调用分页方法
-            startPage(number, size);
+            // 调用pagehelper分页插件开启分页，此处为分页终点，不可再回调startPage(Object,Object)，否则会无限递归
+            if (ObjectUtil.isNotEmpty(number) && ObjectUtil.isNotEmpty(size)) {
+                PageHelper.startPage(Convert.toInt(number), Convert.toInt(size));
+            }
         }
         return map;
     }
