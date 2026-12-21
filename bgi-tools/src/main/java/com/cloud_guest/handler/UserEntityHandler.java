@@ -42,11 +42,11 @@ public class UserEntityHandler implements AbsEntityHandler {
         return userId;
     }
     @Override
-    public List<AutoEntity> getAutoEntityList() {
-        List<AutoEntity> list = AbsEntityHandler.super.getAutoEntityList();
+    public List<AutoEntity<?>> getAutoEntityList() {
+        List<AutoEntity<?>> list = AbsEntityHandler.super.getAutoEntityList();
         String userId = getUserId();
-        list.add(new AutoEntity(BaseEntity.COL_CREATE_BY, userId, String.class, true, false));
-        list.add(new AutoEntity(BaseEntity.COL_UPDATE_BY, userId, String.class, true, true));
+        list.add(new AutoEntity<String>(BaseEntity.COL_CREATE_BY, userId, String.class, true, false));
+        list.add(new AutoEntity<String>(BaseEntity.COL_UPDATE_BY, userId, String.class, true, true));
         return list;
     }
 }

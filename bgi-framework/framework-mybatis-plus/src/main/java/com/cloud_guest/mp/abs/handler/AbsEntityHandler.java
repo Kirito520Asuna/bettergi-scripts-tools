@@ -26,15 +26,15 @@ public interface AbsEntityHandler extends MetaObjectHandler {
      *
      * @return 返回一个包含AutoEntity对象的列表，列表中至少包含创建时间和更新时间的实体
      */
-    default List<AutoEntity> getAutoEntityList() {
+    default List<AutoEntity<?>> getAutoEntityList() {
         // 创建一个新的ArrayList用于存储AutoEntity对象
-        List<AutoEntity> list = new ArrayList<>();
+        List<AutoEntity<?>> list = new ArrayList<>();
         // 获取当前系统时间
         LocalDateTime now = LocalDateTime.now();
         // 添加创建时间实体，字段名为COL_CREATE_TIME，值为当前时间，类型为LocalDateTime，为主键且不可更新
-        list.add(new AutoEntity(BaseEntity.COL_CREATE_TIME, now, LocalDateTime.class, true, false));
+        list.add(new AutoEntity<LocalDateTime>(BaseEntity.COL_CREATE_TIME, now, LocalDateTime.class, true, false));
         // 添加更新时间实体，字段名为COL_UPDATE_TIME，值为当前时间，类型为LocalDateTime，为主键且可更新
-        list.add(new AutoEntity(BaseEntity.COL_UPDATE_TIME, now, LocalDateTime.class, true, true));
+        list.add(new AutoEntity<LocalDateTime>(BaseEntity.COL_UPDATE_TIME, now, LocalDateTime.class, true, true));
         // 返回包含创建时间和更新时间实体的列表
         return list;
     }
