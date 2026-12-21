@@ -389,11 +389,11 @@ const selectedCategory = computed(() => {
                 <!--  list for 国家卡片               -->
                 <div :class="`config-section ${currentSelectedCategory.id}`">
                   <!-- 国家卡片列表 -->
-                  <div v-if="cache?.country?.list?.length>0" class="country-list">
+                  <div :class="`list ${currentSelectedCategory.id}`">
                     <div
                         v-for="(country, index) in cache.country.list"
                         :key="country + '-' + index"
-                        class="country-card"
+                        :class="`card ${currentSelectedCategory.id}`"
                     >
                       <!-- 展示模式 -->
                       <el-input v-model="cache.country.list[index]"/>
@@ -406,14 +406,13 @@ const selectedCategory = computed(() => {
                         </button>
                       </div>
                     </div>
-                  </div>
-
-                  <!-- 添加配置占位卡片 -->
-                  <div :class="`add-config-placeholder ${currentSelectedCategory.id}`"
-                       @click="currentSelectedCategory.method.add()">
-                    <div class="placeholder-icon">+</div>
-                    <div class="placeholder-text">添加新国家</div>
-                    <div class="placeholder-hint">点击创建新的国家</div>
+                    <!-- 添加配置占位卡片 -->
+                    <div :class="`add-config-placeholder ${currentSelectedCategory.id}`"
+                         @click="currentSelectedCategory.method.add()">
+                      <div class="placeholder-icon">+</div>
+                      <div class="placeholder-text">添加新国家</div>
+                      <div class="placeholder-hint">点击创建新的国家</div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -421,7 +420,7 @@ const selectedCategory = computed(() => {
               <div v-else-if="!isLoading && currentSelectedCategory.id === 'boss'" class="configurator">
                 <!--  list for boss卡片 编辑/新增用点击弹出窗口              -->
                 <div :class="`config-section ${currentSelectedCategory.id}`">
-                  <div v-if="cache?.boss?.list?.length>0" class="boss-list">
+                  <div :class="`list ${currentSelectedCategory.id}`">
                     <div v-for="(boss,index) in filteredList" :key="index"
                          :class="`card ${currentSelectedCategory.id}`">
                       <div :class="`form-group ${currentSelectedCategory.id}`">
@@ -456,14 +455,13 @@ const selectedCategory = computed(() => {
                         </button>
                       </div>
                     </div>
-                  </div>
-
-                  <!-- 添加配置占位卡片 -->
-                  <div :class="`add-config-placeholder ${currentSelectedCategory.id}`"
-                       @click="currentSelectedCategory.method.add({name:currentSelectedCategory.search.name.value,country:currentSelectedCategory.search.country.value})">
-                    <div class="placeholder-icon">+</div>
-                    <div class="placeholder-text">添加新boss</div>
-                    <div class="placeholder-hint">点击创建新的boss</div>
+                    <!-- 添加配置占位卡片 -->
+                    <div :class="`add-config-placeholder ${currentSelectedCategory.id}`"
+                         @click="currentSelectedCategory.method.add({name:currentSelectedCategory.search.name.value,country:currentSelectedCategory.search.country.value})">
+                      <div class="placeholder-icon">+</div>
+                      <div class="placeholder-text">添加新boss</div>
+                      <div class="placeholder-hint">点击创建新的boss</div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -881,17 +879,22 @@ const selectedCategory = computed(() => {
   }
 }
 
-/* ---------- BOSS 列表与卡片 ---------- */
-.boss-list {
+/* ---------- 列表基类（country / boss 共用） ---------- */
+.list {
   display: flex;
   flex-wrap: wrap;
   gap: 16px;
   margin-top: 10px;
+}
+
+/* ---------- BOSS 列表与卡片 ---------- */
+.list.boss {
 
   /* BOSS 卡片 */
   .card {
     flex: 0 0 200px; /* 固定宽度 200px，不伸缩 */
     max-width: 100%; /* 小屏自适应 */
+    height: 200px;
     background: #ffffff;
     border: 1px solid #e2e8f0;
     border-radius: 12px;
@@ -943,7 +946,7 @@ const selectedCategory = computed(() => {
 }
 
 /* 国家卡片 */
-.country-card {
+.card.country {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1016,16 +1019,12 @@ const selectedCategory = computed(() => {
   }
 }
 
-.country-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  margin-top: 10px;
-
-  .country-card {
-    flex: 0 0 200px; /* 固定宽度 280px，不伸缩 */
-    max-width: 100%; /* 小屏幕时仍能自适应缩小 */
-    margin-bottom: 0; /* 删除单独的外边距 */
+.list.country {
+  .card {
+    flex: 0 0 200px;
+    max-width: 100%;
+    height: 80px;
+    margin-bottom: 0;
   }
 }
 
@@ -1056,16 +1055,25 @@ const selectedCategory = computed(() => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 24px 20px;
-  margin-top: 16px;
+  gap: 6px;
+  width: 200px;
+  padding: 8px 12px;
   border: 2px dashed #cbd5e1;
-  border-radius: 16px;
+  border-radius: 12px;
   background: #f8fafc;
   cursor: pointer;
   transition: all 0.25s ease;
   text-align: center;
   user-select: none;
+  flex-shrink: 0;
+
+  &.country {
+    height: 80px;
+  }
+
+  &.boss {
+    height: 200px;
+  }
 
   &:hover {
     border-color: #3b82f6;
@@ -1080,15 +1088,16 @@ const selectedCategory = computed(() => {
 }
 
 .placeholder-icon {
-  font-size: 2.5rem;
+  font-size: 1.4rem;
   font-weight: 300;
   color: #94a3b8;
-  width: 56px;
-  height: 56px;
-  line-height: 56px;
+  width: 32px;
+  height: 32px;
+  line-height: 32px;
   border-radius: 50%;
   background: #e2e8f0;
   transition: all 0.25s ease;
+  flex-shrink: 0;
 }
 
 .add-config-placeholder:hover .placeholder-icon {
@@ -1098,14 +1107,13 @@ const selectedCategory = computed(() => {
 }
 
 .placeholder-text {
-  font-size: 1rem;
+  font-size: 0.85rem;
   font-weight: 600;
   color: #334155;
 }
 
 .placeholder-hint {
-  font-size: 0.8rem;
-  color: #94a3b8;
+  display: none;
 }
 
 /* 响应式调整 */
