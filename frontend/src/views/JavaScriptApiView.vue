@@ -1,12 +1,14 @@
 <script setup>
 import router from "@router/router.js";
 import {computed, onMounted, ref} from "vue";
-import {ElMessageBox} from "element-plus";
-import {CopyToClipboard} from "@utils/local.js";
+import {Search} from '@element-plus/icons-vue'
 import {getHostPrefix} from "@utils/ApiRequest.js";
 import {getTokenInfo} from "@api/auth/token.js";
 import Fixed from "@component/Fixed.vue";
+import ApiGroupCard from "@component/js-api/ApiGroupCard.vue";
+import ApiGroupDialog from "@component/js-api/ApiGroupDialog.vue";
 import {ShowConfirm} from "@utils/global.js";
+
 const currentRoute = ref(router.currentRoute)
 const hostPrefix = getHostPrefix();
 const JsApiList = ref([])
@@ -148,7 +150,7 @@ const handleExpandModeChange = (mode) => {
             <el-input
                 v-model="searchKeyword"
                 placeholder="搜索 API 分组名称..."
-                prefix-icon="Search"
+                :prefix-icon="Search"
                 clearable
                 class="search-input"
             />
@@ -164,61 +166,14 @@ const handleExpandModeChange = (mode) => {
       </div>
 
       <div class="api-groups">
-        <div v-for="(group, idx) in filteredGroups" :key="idx" class="api-group-card">
-          <div class="group-header" @click="toggleGroup(idx, group)">
-            <div class="group-icon">📡</div>
-            <h3 class="group-title">{{ group.name }}</h3>
-            <span v-if="expandMode === 'click'" class="expand-icon" :class="{ 'rotated': isExpanded(idx) }">▼</span>
-            <el-icon v-else class="view-icon"><View /></el-icon>
-          </div>
-
-          <transition v-if="expandMode === 'click'" name="expand">
-            <div v-if="isExpanded(idx)" class="api-list">
-              <div v-for="(item, index) in group.list" :key="index" class="api-item-card">
-                <div class="api-item-header">
-                  <div class="api-info">
-                    <span class="api-name">{{ item.name }}</span>
-                    <el-tag size="small" type="primary" effect="plain">API</el-tag>
-                  </div>
-                </div>
-
-                <div class="api-value-box">
-                  <code class="api-value">{{ item.value }}</code>
-                </div>
-
-                <div class="api-actions" >
-                  <el-tooltip v-if="item.to" :content="item.to.desc" placement="top">
-                    <el-button
-                        type="success"
-                        size="small"
-                        icon="Position"
-                        @click="item.to.click(item.to.value)"
-                        class="action-btn"
-                    >
-                      {{ item.to.text }}
-                    </el-button>
-                  </el-tooltip>
-
-                  <el-tooltip v-if="item.auth_copy" content="复制到剪贴板" placement="top">
-                    <el-button
-                        type="primary"
-                        size="small"
-                        icon="DocumentCopy"
-                        @click="CopyToClipboard(item.value)"
-                        class="action-btn"
-                    >
-                      复制
-                    </el-button>
-                  </el-tooltip>
-                </div>
-              </div>
-            </div>
-          </transition>
-
-          <div v-if="expandMode === 'click' && isExpanded(idx) && (!group.list || group.list.length === 0)" class="empty-state">
-            <el-empty description="暂无可用 API" :image-size="100"/>
-          </div>
-        </div>
+        <ApiGroupCard
+            v-for="(group, idx) in filteredGroups"
+            :key="idx"
+            :group="group"
+            :expand-mode="expandMode"
+            :expanded="isExpanded(idx)"
+            @toggle="toggleGroup(idx, group)"
+        />
 
         <div v-if="filteredGroups.length === 0" class="no-result">
           <el-empty description="未找到匹配的 API 分组" :image-size="120"/>
@@ -226,57 +181,7 @@ const handleExpandModeChange = (mode) => {
       </div>
     </div>
 
-    <el-dialog
-        v-model="dialogVisible"
-        :title="currentGroup?.name"
-        width="70%"
-        class="api-dialog"
-    >
-      <div v-if="currentGroup" class="dialog-content">
-        <div v-for="(item, index) in currentGroup.list" :key="index" class="api-item-card">
-          <div class="api-item-header">
-            <div class="api-info">
-              <span class="api-name">{{ item.name }}</span>
-              <el-tag size="small" type="primary" effect="plain">API</el-tag>
-            </div>
-          </div>
-
-          <div class="api-value-box">
-            <code class="api-value">{{ item.value }}</code>
-          </div>
-
-          <div class="api-actions">
-            <el-tooltip v-if="item.to" :content="item.to.desc" placement="top">
-              <el-button
-                  type="success"
-                  size="small"
-                  icon="Position"
-                  @click="item.to.click(item.to.value)"
-                  class="action-btn"
-              >
-                {{ item.to.text }}
-              </el-button>
-            </el-tooltip>
-
-            <el-tooltip v-if="item.auth_copy" content="复制到剪贴板" placement="top">
-              <el-button
-                  type="primary"
-                  size="small"
-                  icon="DocumentCopy"
-                  @click="CopyToClipboard(item.value)"
-                  class="action-btn"
-              >
-                复制
-              </el-button>
-            </el-tooltip>
-          </div>
-        </div>
-
-        <div v-if="!currentGroup.list || currentGroup.list.length === 0" class="empty-state">
-          <el-empty description="暂无可用 API" :image-size="100"/>
-        </div>
-      </div>
-    </el-dialog>
+    <ApiGroupDialog v-model="dialogVisible" :group="currentGroup"/>
     <Fixed/>
   </div>
 </template>
@@ -285,12 +190,13 @@ const handleExpandModeChange = (mode) => {
 .container {
   width: 80vw;
   height: 80vh;
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(20px);
+  background: rgba(16, 19, 26, 0.88);
+  backdrop-filter: blur(24px) saturate(1.4);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
   border-radius: 24px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3),
-  inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 24px 72px rgba(0, 0, 0, 0.4),
+  inset 0 0 0 1px rgba(255, 255, 255, 0.08);
   padding: 40px;
   overflow-y: auto;
   position: relative;
@@ -313,7 +219,7 @@ const handleExpandModeChange = (mode) => {
     background: linear-gradient(45deg, #fbfdfb, #959191, #00ccff, #faa76c);
     border-radius: 26px;
     z-index: -1;
-    opacity: 0.3;
+    opacity: 0.18;
     filter: blur(20px);
   }
 }
@@ -323,16 +229,10 @@ const handleExpandModeChange = (mode) => {
   margin-bottom: 30px;
 }
 
-.title {
-  color: white;
-  font-size: 2.5rem;
-  font-weight: 700;
-  margin-bottom: 10px;
-  text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.2);
-}
+/* 标题沿用全局 .title 渐变字（main.scss），此处不再覆盖 */
 
 .subtitle {
-  color: rgba(255, 255, 255, 0.9);
+  color: rgba(255, 255, 255, 0.75);
   font-size: 1.1rem;
   margin: 0 0 20px 0;
 }
@@ -353,24 +253,47 @@ const handleExpandModeChange = (mode) => {
 
 .search-input {
   :deep(.el-input__wrapper) {
-    background: rgba(255, 255, 255, 0.95);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+    background: rgba(255, 255, 255, 0.06);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15) inset;
     border-radius: 12px;
     padding: 12px 16px;
   }
 
   :deep(.el-input__inner) {
     font-size: 1rem;
+    color: #e5e7eb;
+
+    &::placeholder {
+      color: #6b7280;
+    }
+  }
+
+  :deep(.el-input__prefix .el-icon) {
+    color: #9ca3af;
   }
 }
 
 .mode-switch {
   flex-shrink: 0;
+
+  :deep(.el-radio-button__inner) {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.15);
+    color: #d1d5db;
+    box-shadow: -1px 0 0 0 rgba(255, 255, 255, 0.15);
+  }
+
+  :deep(.el-radio-button__original-radio:checked + .el-radio-button__inner) {
+    background: #409eff;
+    border-color: #409eff;
+    color: #fff;
+    box-shadow: -1px 0 0 0 #409eff;
+  }
 }
 
 .api-groups {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
   gap: 20px;
   max-height: calc(100% - 180px);
   overflow-y: auto;
@@ -383,183 +306,12 @@ const handleExpandModeChange = (mode) => {
   }
 }
 
-.api-group-card {
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(10px);
-  border-radius: 16px;
-  padding: 24px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-
-  &:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 48px rgba(0, 0, 0, 0.15);
-  }
-}
-
-.group-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 0;
-  padding: 16px;
-  border-radius: 12px;
-  cursor: pointer;
-  transition: background 0.3s ease;
-  user-select: none;
-
-  &:hover {
-    background: rgba(102, 126, 234, 0.1);
-  }
-}
-
-.group-icon {
-  font-size: 2rem;
-}
-
-.group-title {
-  margin: 0;
-  font-size: 1.5rem;
-  color: #333;
-  font-weight: 600;
-  flex: 1;
-}
-
-.expand-icon {
-  font-size: 1rem;
-  color: #999;
-  transition: transform 0.3s ease;
-
-  &.rotated {
-    transform: rotate(180deg);
-  }
-}
-
-.view-icon {
-  font-size: 1.3rem;
-  color: #667eea;
-}
-
-.api-list {
-  display: grid;
-  gap: 16px;
-  margin-top: 20px;
-  padding-top: 20px;
-  border-top: 2px solid #f0f0f0;
-}
-
-.api-item-card {
-  background: #fafafa;
-  border: 1px solid #e8e8e8;
-  border-radius: 12px;
-  padding: 20px;
-  transition: all 0.3s ease;
-
-  &:hover {
-    background: white;
-    border-color: #667eea;
-    box-shadow: 0 4px 16px rgba(102, 126, 234, 0.15);
-  }
-}
-
-.api-item-header {
-  margin-bottom: 12px;
-}
-
-.api-info {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.api-name {
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: #333;
-}
-
-.api-value-box {
-  background: #1e1e1e;
-  border-radius: 8px;
-  padding: 16px;
-  margin: 12px 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
-}
-
-.api-value {
-  color: #4ec9b0;
-  font-family: 'Consolas', 'Monaco', monospace;
-  font-size: 0.95rem;
-  line-height: 1.6;
-  word-break: break-all;
-}
-
-.api-actions {
-  display: flex;
-  gap: 12px;
-  margin-top: 16px;
-}
-
-.action-btn {
-  flex: 1;
-  border-radius: 8px;
-  font-weight: 500;
-  transition: all 0.3s ease;
-
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  }
-}
-
-.empty-state {
-  padding: 40px 0;
-}
-
 .no-result {
   padding: 60px 0;
   text-align: center;
-}
 
-.dialog-content {
-  max-height: 60vh;
-  overflow-y: auto;
-  padding-right: 10px;
-
-  &::-webkit-scrollbar {
-    width: 6px;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    background: rgba(102, 126, 234, 0.3);
-    border-radius: 3px;
+  :deep(.el-empty__description p) {
+    color: #9ca3af;
   }
 }
-
-.expand-enter-active,
-.expand-leave-active {
-  transition: all 0.3s ease;
-  overflow: hidden;
-}
-
-.expand-enter-from,
-.expand-leave-to {
-  opacity: 0;
-  max-height: 0;
-  margin-top: 0;
-  padding-top: 0;
-}
-
-.expand-enter-to,
-.expand-leave-from {
-  opacity: 1;
-  max-height: 2000px;
-}
-
 </style>
