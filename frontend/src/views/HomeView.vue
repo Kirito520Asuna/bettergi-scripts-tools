@@ -6,20 +6,11 @@
       <img class="logo" src="@assets/logo.svg" alt="Logo"/>
       <h2 class="title">{{ currentRoute.meta.title || 'HOME' }}</h2>
       <p class="subtitle">欢迎使用扩展工具</p>
-      <div style="display: flex; justify-content: flex-end;" v-if="homeStyleTheme">
-        <div v-if="!themeConfig.switch">
-          <span :style="{color: '#3498db'}">菜单默认{{ themeConfig.meanExpand ? '展开' : '收起' }}</span>
-          <el-tooltip :content="themeConfig.meanExpand?'收起':'展开'" placement="top">
-            <el-switch v-model="themeConfig.meanExpand" @change="handleThemeMeanExpandChange"/>
-          </el-tooltip>
-        </div>
-        <div>
-          <span :style="{color: '#3498db'}">切换展示样式</span>
-          <el-tooltip :content="themeConfig.switch?'切换卡片样式':'切换表格样式'" placement="top">
-            <el-switch v-model="themeConfig.switch" @change="handleThemeConfig"/>
-          </el-tooltip>
-        </div>
-      </div>
+      <el-tooltip v-if="homeStyleTheme" content="主题设置" placement="top">
+        <button class="theme-setting-btn" @click="themeDialogVisible = true">
+          <el-icon><Setting/></el-icon>
+        </button>
+      </el-tooltip>
       <!-- 外层结构遍历 -->
       <!--样式1-->
       <div v-if="themeConfig.switch" v-for="group in featureGroup" :key="group.title" class="feature-section">
@@ -89,17 +80,25 @@
       </div>
 
     </div>
+    <HomeThemeDialog
+        v-model="themeDialogVisible"
+        v-model:config="themeConfig"
+        @change="handleThemeConfig"
+        @expand-change="handleThemeMeanExpandChange"
+    />
     <router-view/>
   </div>
 </template>
 
 <script setup>
 import {ref, onMounted} from "vue";
+import {Setting} from '@element-plus/icons-vue'
 import router from "@router/router";
 import {iconAsMapDefault} from "@utils/defaultdata.js";
 import {ElMessage, ElMessageBox} from "element-plus";
 import {ShowConfirm} from "@utils/global.js";
 import MonitorCard from "./component/MonitorCard.vue";
+import HomeThemeDialog from "@component/home/HomeThemeDialog.vue";
 import RestartOverlay from "@component/RestartOverlay.vue";
 import {dbEdit, dbGetInfo} from "../api/db/db.js";
 import PageLoading from "./component/PageLoading.vue";
@@ -111,6 +110,7 @@ const themeConfig = ref({
   meanExpand: true
 })
 const homeStyleTheme = ref(import.meta.env.VITE_HOME_STYLE_THEME === 'true')
+const themeDialogVisible = ref(false)
 let iconAsMap = iconAsMapDefault()
 
 const currentRoute = ref(router.currentRoute)
@@ -380,6 +380,31 @@ const toClick = async (item) => {
 </script>
 <style scoped lang="scss">
 @use '@scss/home.scss';
+
+/* 主题设置入口：卡片右上角圆形图标按钮 */
+.theme-setting-btn {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid rgba(52, 152, 219, 0.35);
+  background: rgba(52, 152, 219, 0.12);
+  color: #3498db;
+  font-size: 18px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+
+  &:hover {
+    background: rgba(52, 152, 219, 0.22);
+    box-shadow: 0 4px 14px rgba(52, 152, 219, 0.35);
+    transform: rotate(45deg);
+  }
+}
 </style>
 
 
