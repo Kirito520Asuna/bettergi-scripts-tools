@@ -9,7 +9,6 @@ import {
   removeUidList,
   getAllUid, getBaseBossListJsonAll, getUidGlobalInfo, postUidGlobalInfo
 } from "@api/auto_plan/autoPlan";
-import {CopyToClipboard} from "@utils/local.js";
 import {
   bossListDefault,
   countryListDefault,
@@ -20,12 +19,21 @@ import {
   selectedAsDaysMap
 } from "@utils/defaultdata.js";
 import {ShowConfirm} from "@utils/global.js";
-import draggable from 'vuedraggable'
 import {debounce} from 'lodash-es';
 import {getTokenInfo} from "@api/auth/token.js";
 import router from "@router/router.js";
 import {getHostPrefix} from "@utils/ApiRequest.js";
 import Fixed from "@component/Fixed.vue";
+import ConfigToolbar from "@component/auto-plan/ConfigToolbar.vue";
+import ConfigCard from "@component/auto-plan/ConfigCard.vue";
+import ApiDialog from "@component/auto-plan/ApiDialog.vue";
+import MoreSettingsDialog from "@component/auto-plan/MoreSettingsDialog.vue";
+import DaysDialog from "@component/auto-plan/DaysDialog.vue";
+import PhysicalOrderDialog from "@component/auto-plan/PhysicalOrderDialog.vue";
+import GlobalInfoDialog from "@component/auto-plan/GlobalInfoDialog.vue";
+import ResultDrawer from "@component/auto-plan/ResultDrawer.vue";
+import BatchDrawer from "@component/auto-plan/BatchDrawer.vue";
+import {handleSundaySelection} from "@component/auto-plan/helpers.js";
 
 const cloud = ref({
   UidList: [],
@@ -34,26 +42,10 @@ const cloud = ref({
   // 設定冷卻時間（單位：毫秒），例如每 1 秒最多請求 1 次
   cooldownMs: 1000,
 })
-const cloudDialogVisible = ref(false)
 const handleCloud = async (action) => {
-  cloudDialogVisible.value = false
   if (action === 'sync') await submitConfigToBackend()
   else if (action === 'load') await findDomains()
   else if (action === 'remove') await removeConfigToBackend()
-}
-const boolOptions = [
-  { label: '启用', value: 'true' },
-  { label: '禁用', value: 'false' },
-]
-const hasActiveFilter = computed(() =>
-    Object.values(filters).some((arr) => arr && arr.length > 0)
-)
-const resetFilters = () => {
-  filters.execTypes = []
-  filters.execDays = []
-  filters.enablePlan = []
-  filters.recordPlan = []
-  filters.cultivatePlan = []
 }
 const filters = reactive({
   execTypes: [],// 执行类型 "地脉","幽境"...
@@ -62,10 +54,6 @@ const filters = reactive({
   recordPlan: [],// 记录计划 true, false
   cultivatePlan: [],// 培养计划 true, false
 })
-const filterDialogVisible = ref(false)
-const activeFilterCount = computed(() =>
-    Object.values(filters).reduce((n, arr) => n + (arr ? arr.length : 0), 0)
-)
 const isHidden = (config) => {
   const days = config.days ?? []
   if (filters.execTypes.length > 0) {
@@ -156,13 +144,6 @@ const handleApi = async () => {
   ApiList.value = list
   showDialogApi.value = true
 }
-const querySearchAsync = (queryString, cb) => {
-  if (queryString?.trim() === "" || !queryString) {
-    cb(cloud.value.UidList)
-  } else {
-    cb([])
-  }
-}
 const findAllUid = async () => {
   const res = await getAllUid()
   cloud.value.UidList = res
@@ -197,12 +178,7 @@ const loadCloudUidListIfNeeded = async () => {
     cloud.value.LoadingUidList = false
   }
 }
-// 计算属性：是否有云端数据
-const hasCloudUidList = computed(() => {
-  return cloud.value.UidList.length > 0
-})
-const handleUidSelect = (item) => {
-  uid.value = item?.uid ? item.uid : item
+const handleUidSelect = () => {
   ElMessage.success(`已选择云端 UID：${uid.value}`)
   findDomains()
 }
@@ -534,10 +510,6 @@ const removeConfigMultiple = () => {
     removeConfig(id)
   }
 }
-const filteredDomainsType = ((selectedType) => {
-  if (!selectedType) return [];
-  return domains.value.filter(d => d?.type === selectedType);
-});
 // 为每一条配置找到对应的秘境对象（用 Map 优化查找性能）
 const domainMap = computed(() => {
   const map = new Map()
@@ -561,28 +533,6 @@ const changSortConfigs = () => {
     };
   }
   configs.value = [...configs.value].sort(compareFn);
-}
-
-// 在 script setup 部分添加方法
-function getFilteredMaterials(config) {
-  if (!config || !config.selectedType) {
-    return materialsALL.value || [];
-  }
-  return materialsALL.value.filter(e => e?.type === config.selectedType);
-}
-
-function handleSundaySelection(config) {
-  const selectedItem = config.autoDomain.sundaySelectedDomain;
-  if (selectedItem) {
-    config.autoDomain.sundaySelectedName = selectedItem.name;
-    config.autoDomain.domainName = selectedItem.domain;
-    config.autoDomain.sundaySelectedValue = selectedItem.index;
-    config.autoDomain.sundaySelectedDomain = undefined
-  } else {
-    config.autoDomain.sundaySelectedName = undefined
-    config.autoDomain.domainName = undefined
-    config.autoDomain.sundaySelectedValue = undefined
-  }
 }
 
 function changShowDaysButton(config) {
@@ -919,10 +869,6 @@ const updatePhysicalOrder = (config) => {
     }
   }
 };
-const copyToClipboard = (text) => {
-  CopyToClipboard(text)
-};
-
 const handleDaysConfirm = (config) => {
   changShowDaysButton(config)
   config.showDaysDialog = false
@@ -1186,13 +1132,6 @@ const editPlanGlobalInfo = async (show = true) => {
   }
 }
 
-const dialogWidth = computed(() => {
-  if (typeof window !== 'undefined') {
-    return window.innerWidth <= 768 ? '90%' : '680px'
-  }
-  return '680px'
-})
-
 </script>
 
 <template>
@@ -1200,225 +1139,29 @@ const dialogWidth = computed(() => {
     <div class="container">
 
       <h2 class="title">自动体力计划配置列表</h2>
-      <div class="config-header">
-        <!-- template 部分保持基本相同，但增加 v-if 判断 -->
-        <div class="control-card">
-          <el-autocomplete
-              v-model="uid"
-              :fetch-suggestions="querySearchAsync"
-              placeholder="设置UID/点击云端配置"
-              :trigger-on-focus="hasCloudUidList"
-              :clearable="true"
-              :show-loading="cloud.LoadingUidList"
-              @select="handleUidSelect"
-              @focus="loadCloudUidListIfNeeded"
-              style="width: 180px;"
-          >
-            <template #default="{ item }">
-              <div class="uid-item">
-                <span class="uid-text">{{ item?.uid ? item.uid : item }}</span>
-                <span v-if="item.as" class="uid-as"> : {{ item.as }}</span>
-              </div>
-            </template>
-
-          </el-autocomplete>
-        </div>
-        <div class="toolbar-triggers">
-          <button class="btn btn-trigger" @click="filterDialogVisible = true">🔍 筛选{{ hasActiveFilter ? ` (${activeFilterCount})` : '' }}</button>
-          <button class="btn btn-trigger" @click="cloudDialogVisible = true">☁️ 云端配置</button>
-          <button class="btn btn-trigger" @click="handleApi" >查看JS及配置API</button>
-          <button class="btn btn-trigger" @click="editPlanGlobalInfo">查看全局配置</button>
-        </div>
-        <!-- 添加配置按钮 -->
-        <button @click="addConfig()" class="btn btn-add">➕ 添加一条配置</button>
-        <button @click="removeConfigAll" class="btn danger">🗑️清除全部</button>
-
-        <el-dialog
-            v-model="cloudDialogVisible"
-            title="云端配置"
-            width="420px"
-            append-to-body
-            class="cloud-dialog"
-        >
-          <div class="cloud-actions">
-            <button class="btn btn-submit" @click="handleCloud('sync')">
-              ☁️🚀 同步到云端
-            </button>
-            <button class="btn btn-submit" @click="handleCloud('load')">
-              ☁️🔄 加载云端配置
-            </button>
-            <button class="btn danger" @click="handleCloud('remove')">
-              ☁️🗑️ 移除云端配置
-            </button>
-          </div>
-          <p class="cloud-actions__hint">移除云端配置为危险操作,请谨慎执行</p>
-        </el-dialog>
-        <el-dialog
-            v-model="filterDialogVisible"
-            title="筛选配置"
-            width="420px"
-            append-to-body
-            class="filter-dialog"
-        >
-          <div class="filter-bar">
-            <div class="filter-field">
-              <span class="filter-field__label">执行类型</span>
-              <el-select
-                  v-model="filters.execTypes"
-                  placeholder="请选择执行类型"
-                  multiple
-                  collapse-tags
-                  collapse-tags-tooltip
-                  :max-collapse-tags="2"
-              >
-                <el-option
-                    v-for="item in runTypes"
-                    :key="item"
-                    :label="item"
-                    :value="item">
-                </el-option>
-              </el-select>
-            </div>
-
-            <div class="filter-field">
-              <span class="filter-field__label">执行日</span>
-              <el-select
-                  v-model="filters.execDays"
-                  multiple
-                  placeholder="请选择执行日"
-                  collapse-tags
-                  collapse-tags-tooltip
-                  :max-collapse-tags="2"
-              >
-                <el-option
-                    v-for="(item,index) in weekDays"
-                    :key="item"
-                    :label="item"
-                    :value="index">
-                </el-option>
-              </el-select>
-            </div>
-
-            <div class="filter-field">
-              <span class="filter-field__label">计划启用</span>
-              <el-select
-                  v-model="filters.enablePlan"
-                  multiple
-                  placeholder="计划启用"
-                  collapse-tags
-                  collapse-tags-tooltip
-                  :max-collapse-tags="1"
-              >
-                <el-option
-                    v-for="item in boolOptions"
-                    :key="item.value"
-                    :label="item.label"
-                    :value="item.value">
-                </el-option>
-              </el-select>
-            </div>
-
-            <div class="filter-field">
-              <span class="filter-field__label">记录计划</span>
-              <el-select
-                  v-model="filters.recordPlan"
-                  multiple
-                  placeholder="记录计划"
-                  collapse-tags
-                  collapse-tags-tooltip
-                  :max-collapse-tags="1"
-              >
-                <el-option
-                    v-for="item in boolOptions"
-                    :key="item.value"
-                    :label="item.label"
-                    :value="item.value">
-                </el-option>
-              </el-select>
-            </div>
-
-            <div class="filter-field">
-              <span class="filter-field__label">培养计划</span>
-              <el-select
-                  v-model="filters.cultivatePlan"
-                  multiple
-                  placeholder="培养计划"
-                  collapse-tags
-                  collapse-tags-tooltip
-                  :max-collapse-tags="1"
-              >
-                <el-option
-                    v-for="item in boolOptions"
-                    :key="item.value"
-                    :label="item.label"
-                    :value="item.value">
-                </el-option>
-              </el-select>
-            </div>
-          </div>
-
-          <template #footer>
-            <button class="btn" @click="resetFilters" :disabled="!hasActiveFilter">重置</button>
-            <button class="btn" @click="filterDialogVisible = false">完成</button>
-          </template>
-        </el-dialog>
-<!-- ... existing code ... -->
-
-        <div class="control-card-sort">
-          <el-tooltip
-              :content="orderSortConfigs ? '当前为降序 (大→小)|排序:培养->执行顺序' : '当前为升序 (小→大)|排序:日常->执行顺序'"
-              placement="top"
-          >
-            <el-switch
-                class="switch-select"
-                v-model="orderSortConfigs"
-                active-text="降序"
-                inactive-text="升序"
-                inline-prompt
-                @change="debouncedSort"
-            />
-          </el-tooltip>
-        </div>
-        <div class="control-card-sort" v-if="configs.length > 0">
-          <el-tooltip
-              :content="multiSelectEnabled ? '当前为多选' : '当前为单选'"
-              placement="top"
-          >
-            <el-switch
-                class="switch-select"
-                v-if="configs.length > 0"
-                v-model="multiSelectEnabled"
-                active-text="多选"
-                inactive-text="单选"
-                inline-prompt
-            />
-          </el-tooltip>
-        </div>
-        <div class="control-card-sort" v-if="configs.length > 0&&multiSelectEnabled">
-          <el-tooltip
-              :content="isAllSelectedComputed ? '全选' : '取消全选'"
-              placement="top"
-          >
-            <el-switch
-                class="switch-select"
-                v-if="configs.length > 0"
-                v-model="isAllSelectedComputed"
-                active-text="全选"
-                inactive-text="取消"
-                inline-prompt
-            />
-          </el-tooltip>
-        </div>
-
-        <button class="btn danger" v-if="configs.length > 0&&multiSelectEnabled" @click="removeConfigMultiple">🗑️ 批量删除
-        </button>
-        <button class="btn btn-submit" v-if="configs.length > 0&&multiSelectEnabled" @click="batchCopyConfigs">📋 批量复制
-        </button>
-        <button class="btn btn-submit" v-if="configs.length > 0&&multiSelectEnabled&&batchJson.selectedConfigs.size>0"
-                @click="batchJson.batch.show=true">📝
-          批量修改
-        </button>
-      </div>
+      <ConfigToolbar
+          v-model:uid="uid"
+          v-model:order-sort="orderSortConfigs"
+          v-model:multi-select="multiSelectEnabled"
+          v-model:all-selected="isAllSelectedComputed"
+          :cloud="cloud"
+          :filters="filters"
+          :run-types="runTypes"
+          :week-days="weekDays"
+          :configs-count="configs.length"
+          :selected-count="selectedCount"
+          @uid-select="handleUidSelect"
+          @load-uid-list="loadCloudUidListIfNeeded"
+          @cloud="handleCloud"
+          @show-api="handleApi"
+          @edit-global="editPlanGlobalInfo"
+          @add-config="addConfig()"
+          @remove-all="removeConfigAll"
+          @sort="debouncedSort"
+          @remove-multiple="removeConfigMultiple"
+          @batch-copy="batchCopyConfigs"
+          @batch-edit="batchJson.batch.show = true"
+      />
 
       <div class="content-area">
         <div class="selected-count-badge" v-if="multiSelectEnabled">
@@ -1428,457 +1171,34 @@ const dialogWidth = computed(() => {
           启用数：{{ enabledCount }} / {{ totalCount }}
         </div>
         <div class="config-list">
-          <div v-for="(config,index) in configs" :key="index" class="config-item"
-               v-show="!isHidden(config)"
-               :class="{ 'selected': isConfigSelected(config.id) }"
-               @click="handleConfigSelection(config.id, !isConfigSelected(config.id))"
-          >
-            <el-checkbox
-                :model-value="isConfigSelected(config.id)"
-                @update:model-value="(val) => handleConfigSelection(config.id, val)"
-                v-if="multiSelectEnabled"
-            ></el-checkbox>
-            <h3>#{{ index }} 配置</h3>
-            <hr/>
-            <div class="common-section">
-              <div class="form-group common">
-                <label>执行顺序：</label>
-                <el-tooltip
-                    :content="'数值高的优先执行'"
-                    placement="top"
-                >
-                  <input class="limited-input" @change="debouncedSort" v-model.number="config.order" type="number"
-                         min="1"
-                         max="99999999"
-                         placeholder="建议 1~10"/>
-                </el-tooltip>
-              </div>
-              <div class="form-group switch">
-                <el-tooltip
-                    :content="'是否启用计划'"
-                    placement="top"
-                >
-                  <el-switch
-                      class="switch-common"
-                      :content="config.enable ? '启用计划' : '忽略计划'"
-                      v-model="config.enable"
-                      active-text="启用计划"
-                      inactive-text="忽略计划"
-                      inline-prompt
-                  />
-                </el-tooltip>
-                <el-tooltip
-                    :content="'是否记录计划'"
-                    placement="top"
-                >
-                  <el-switch
-                      class="switch-common"
-                      :content="config.record ? '记录计划' : '忽略记录'"
-                      active-text="记录计划"
-                      inactive-text="忽略记录"
-                      inline-prompt
-                      placement="top"
-                      v-model="config.record"
-                  />
-                </el-tooltip>
-
-                <el-tooltip
-                    :content="'培养/日常计划'"
-                    placement="top"
-                >
-                  <el-switch
-                      class="switch-common"
-                      :content="config.cultivate ? '启用培养计划' : '忽略培养计划'"
-                      active-text="培养计划"
-                      inactive-text="日常计划"
-                      inline-prompt
-                      placement="top"
-                      v-model="config.cultivate"
-                  />
-                </el-tooltip>
-              </div>
-
-              <div class="form-group common">
-                <label>执行日：</label>
-                <div
-                    class="days-display"
-                    @click="handleCurrentConfig(config,'show-day')"
-                    :class="{ 'has-selection': config.days?.length > 0 }"
-                >
-                <span v-if="config.days?.length === 0">
-                  每天执行（点击指定执行日期）
-                </span>
-                  <span v-else>
-                  {{ config.dayName || '已选择 ' + config.days?.length || 0 + ' 天' }}
-                </span>
-                </div>
-              </div>
-              <div class="form-group common">
-                <label>执行类型：</label>
-                <el-select
-                    v-model="config.runType"
-                    placeholder="请选择执行类型"
-                    clearable style="width: 80%"
-                >
-                  <el-option
-                      v-for="type in runTypes"
-                      :key="type"
-                      :label="type"
-                      :value="type"
-                  />
-                </el-select>
-              </div>
-            </div>
-            <div class="domain-section" v-if="config.runType === runTypes[0]">
-              <div class="form-group domain"
-                   v-if="config.selectedType&&!excludeDomainTypes.includes(config.selectedType)">
-                <label>材料忽略限时开放：</label>
-                <el-button
-                    size="small"
-                    :disabled="!config.showDaysButton"
-                    @click="specifyDate(config)"
-                >
-                  {{ config.showDaysButton ? '启用' : '已启用' }}
-                </el-button>
-                <span style="color: red;">默认包含周日</span>
-              </div>
-              <!-- 秘境选择 -->
-              <!-- 新增 type 选择器 -->
-              <div class="form-group domain">
-                <label>秘境类型：</label>
-                <el-select
-                    v-model="config.selectedType"
-                    @change="handleSundaySelection(config)"
-                    placeholder="请选择秘境类型"
-                    clearable style="width: 80%"
-                >
-                  <el-option
-                      v-for="type in domainTypes"
-                      :key="type.value"
-                      :label="type.label"
-                      :value="type.value"
-                  />
-                </el-select>
-              </div>
-              <!-- 秘境选择（根据 selectedType 过滤） -->
-              <div class="form-group domain" v-if="!config.autoDomain.sundaySelectedDomain">
-                <label>秘境：</label>
-                <el-select
-                    v-model="config.autoDomain.domainName"
-                    placeholder="请选择或输入秘境"
-                    clearable
-                    filterable
-                    allow-create style="width: 80%"
-                >
-                  <el-option
-                      v-for="d in filteredDomainsType(config.selectedType)"
-                      :key="d.name"
-                      :label="'['+d?.name+']----'+d?.list?.join('/')"
-                      :value="d.name"
-                  />
-                </el-select>
-              </div>
-              <div class="form-group domain" v-else>
-                <label>秘境：</label>
-                <el-select
-                    v-model="config.autoDomain.domainName"
-                    placeholder="请选择或输入秘境"
-                    clearable
-                    filterable
-                    allow-create style="width: 80%"
-                >
-                  <el-option
-                      v-for="d in filteredDomainsType(config.selectedType)"
-                      :key="d.name"
-                      :label="'['+d?.name+']--'+d?.list?.join('/')"
-                      :value="d.name"
-                  />
-                </el-select>
-              </div>
-              <!-- 物品名称选择（根据 domainName 过滤） -->
-              <div class="form-group domain"
-                   v-if="config.autoDomain.domainName&&domainMap.get(config.autoDomain.domainName)?.hasOrder">
-                <label>周日/限时材料：</label>
-                <el-select
-                    v-model="config.autoDomain.sundaySelectedValue"
-                    placeholder="请选择材料"
-                    clearable style="width: 80%"
-                >
-                  <el-option
-                      v-for="(item,index) in domainMap.get(config.autoDomain.domainName)?.list || []"
-                      :key="item"
-                      :label="item"
-                      :value="index + 1"
-                  />
-                </el-select>
-              </div>
-              <div class="form-group domain"
-                   v-else-if="(!config.autoDomain.domainName)&&config.selectedType&&!excludeDomainTypes.includes(config.selectedType)">
-                <label>周日/限时材料：</label>
-                <el-select
-                    v-model="config.autoDomain.sundaySelectedDomain"
-                    @change="handleSundaySelection(config)"
-                    placeholder="请选择或输入材料"
-                    clearable
-                    filterable
-                    allow-create
-                    style="width: 80%"
-                >
-                  <el-option
-                      v-for="(item) in getFilteredMaterials(config)|| []"
-                      :key="item.name"
-                      :label="item.name"
-                      :value="item"
-                  />
-                </el-select>
-              </div>
-
-              <div
-                  v-else-if="excludeDomainTypes.includes(config.selectedType)&&(!domainMap.get(config.autoDomain.domainName)?.hasOrder)&&(domainMap.get(config.autoDomain.domainName)?.list?.length>0)"
-                  class="form-group domain">
-                <label>秘境圣遗物：</label>
-                <ul>
-                  <li v-for="item in domainMap.get(config.autoDomain.domainName)?.list" :key="item">
-                    {{ item }}
-                  </li>
-                </ul>
-              </div>
-
-              <div class="form-group domain">
-                <label>队伍名称（可选）：</label>
-                <input class="limited-input" v-model="config.autoDomain.partyName" placeholder="队伍1 / 主C+副C+辅助"/>
-              </div>
-              <div class="form-group domain">
-                <label>副本轮数：</label>
-                <input class="limited-input" v-model.number="config.autoDomain.domainRoundNum" type="number" min="1"
-                       max="99"
-                       placeholder="建议 1~10"/>
-              </div>
-              <!--          <hr/>-->
-              <div class="form-group domain">
-                <label>树脂使用顺序：</label>
-                <!-- 原 physical-display 改成 -->
-                <div
-                    class="physical-display"
-                    @click="handleCurrentConfig(config,'show-physical-domain')"
-                >
-                <span>
-                  {{
-                    config.autoDomain.physical
-                        .filter(p => p.open)
-                        .map(p => p.name)
-                        .join(' → ') || '未选择'
-                  }}
-                </span>
-                </div>
-              </div>
-            </div>
-
-            <div class="leyLineOutcrop-section" v-else-if="config.runType === runTypes[1]">
-              <div class="form-group leyLineOutcrop">
-                <label>地脉类型：</label>
-                <el-select
-                    v-model="config.autoLeyLineOutcrop.leyLineOutcropType"
-                    placeholder="请选择地脉类型"
-                    clearable style="width: 80%"
-                >
-                  <el-option
-                      v-for="item in leyLineOutcropTypes"
-                      :key="item.value"
-                      :label="item.name+'-'+item.value"
-                      :value="item.name"
-                  />
-                </el-select>
-              </div>
-              <div class="form-group leyLineOutcrop">
-                <label>国家/地区：</label>
-                <el-select
-                    v-model="config.autoLeyLineOutcrop.country"
-                    placeholder="请(选择/输入)国家/地区"
-                    clearable
-                    filterable
-                    allow-create
-                    style="width: 80%"
-                >
-                  <el-option
-                      v-for="item in countryList"
-                      :key="item"
-                      :label="item"
-                      :value="item"
-                  />
-                </el-select>
-              </div>
-              <div class="form-group leyLineOutcrop">
-                <label>刷取次数：</label>
-                <input
-                    class="limited-input"
-                    v-model.number="config.autoLeyLineOutcrop.count"
-                    type="number"
-                    default="1"
-                    min="0"
-                />
-              </div>
-
-              <div class="form-group leyLineOutcrop">
-                <label>使用队伍：</label>
-                <input
-                    class="limited-input"
-                    v-model="config.autoLeyLineOutcrop.team"
-                    placeholder="队伍ID / 队伍名称"
-                />
-              </div>
-
-              <div class="form-group leyLineOutcrop">
-                <label>好感队伍（可选）：</label>
-                <input
-                    class="limited-input"
-                    v-model="config.autoLeyLineOutcrop.friendshipTeam"
-                    placeholder="好感刷取队伍"
-                />
-              </div>
-
-              <div class="form-group leyLineOutcrop">
-                <label>更多配置：</label>
-                <el-button
-                    size="small"
-                    type="primary"
-                    @click="handleMoreSettings(config)"
-                >
-                  高级选项
-                </el-button>
-              </div>
-            </div>
-            <div class="stygianOnslaught-section" v-else-if="config.runType === runTypes[2]">
-              <div class="form-group stygianOnslaught">
-                <label>队伍名称（可选）：</label>
-                <input class="limited-input" v-model="config.autoStygianOnslaught.fightTeamName"
-                       placeholder="队伍1 / 主C+副C+辅助"/>
-              </div>
-              <div class="form-group stygianOnslaught">
-                <label>指定刷取战场（可选）：</label>
-                <el-select
-                    v-model="config.autoStygianOnslaught.bossNum"
-                    placeholder="请选择"
-                    clearable style="width: 80%"
-                >
-                  <el-option
-                      v-for="type in [{key:'战场一',value:1},{key:'战场二',value:2},{key:'战场三',value:3}]"
-                      :key="type.key"
-                      :label="type.key"
-                      :value="type.value"
-                  />
-                </el-select>
-              </div>
-
-              <div class="form-group switch">
-                <el-tooltip
-                    :content="'自定义树脂使用'"
-                    placement="top"
-                >
-                  <el-switch
-                      class="switch-common"
-                      v-model="config.autoStygianOnslaught.specifyResinUse"
-                      active-text="启用自定义树脂使用"
-                      inactive-text="忽略自定义树脂使用"
-                      inline-prompt
-                  />
-                </el-tooltip>
-              </div>
-
-              <!--          <hr/>-->
-              <div class="form-group stygianOnslaught">
-                <label>自定义树脂使用顺序：</label>
-                <!-- 原 physical-display 改成 -->
-                <div
-                    class="physical-display"
-                    @click="handleCurrentConfig(config,'show-physical-stygianOnslaught')"
-                >
-                <span>
-                  {{
-                    config.autoStygianOnslaught.physical
-                        .filter(p => p.open)
-                        .map(p => p.name + p.count + "次")
-                        .join(' → ') || '未选择'
-                  }}
-                </span>
-                </div>
-              </div>
-            </div>
-            <div class="boss-section" v-else-if="config.runType === runTypes[3]">
-              <div class="form-group boss">
-                <label>Boss 名称：</label>
-                <el-select
-                    v-model="config.autoBoss.bossName"
-                    placeholder="请选择或输入 Boss"
-                    allow-create
-                    filterable
-                    clearable
-                    style="width: 80%"
-                >
-                  <!-- 支持列表可通过 v-for 扩展，此处配合 allow-create 作为输入框 -->
-                  <el-option
-                      v-for="boss in bossList"
-                      :key="boss.name"
-                      :label="boss?.country?'['+boss?.country+']--'+boss.name:+boss.name"
-                      :value="boss.name"
-                  />
-                </el-select>
-              </div>
-
-              <div class="form-group boss">
-                <label>队伍名称：</label>
-                <input
-                    class="limited-input"
-                    v-model="config.autoBoss.teamName"
-                    placeholder="切换到的队伍名称"
-                />
-              </div>
-
-              <div class="form-group switch">
-                <el-tooltip
-                    :content="'指定讨伐次数,关闭后刷至原粹树脂耗尽'"
-                    placement="top"
-                >
-                  <el-switch
-                      class="switch-common"
-                      v-model="config.autoBoss.specifyRunCount"
-                      active-text="启用指定讨伐次数"
-                      inactive-text="忽略指定讨伐次数"
-                      inline-prompt
-                  />
-                </el-tooltip>
-              </div>
-
-              <template v-if="config.autoBoss.specifyRunCount">
-                <div class="form-group boss">
-                  <label>讨伐次数：</label>
-                  <el-input-number
-                      v-model="config.autoBoss.runCount"
-                      :min="1"
-                      :max="99"
-                      style="width: 120px"
-                  />
-                </div>
-
-              </template>
-
-              <div class="form-group boss">
-                <label>更多配置：</label>
-                <el-button
-                    size="small"
-                    type="primary"
-                    @click="handleMoreSettings(config)"
-                >
-                  高级选项
-                </el-button>
-              </div>
-            </div>
-            <div class="config-btn">
-              <!-- 删除按钮 -->
-              <button class="btn danger" @click="removeConfig(config.id)">🗑️ 删除</button>
-              <button class="btn btn-submit" @click="addConfig(config)">拷贝一份</button>
-            </div>
-          </div>
+          <ConfigCard
+              v-for="(config,index) in configs"
+              :key="index"
+              v-show="!isHidden(config)"
+              :class="{ 'selected': isConfigSelected(config.id) }"
+              @click="handleConfigSelection(config.id, !isConfigSelected(config.id))"
+              :config="config"
+              :index="index"
+              :run-types="runTypes"
+              :multi-select-enabled="multiSelectEnabled"
+              :selected="isConfigSelected(config.id)"
+              :domain-types="domainTypes"
+              :exclude-domain-types="excludeDomainTypes"
+              :domains="domains"
+              :materials="materialsALL"
+              :ley-line-outcrop-types="leyLineOutcropTypes"
+              :country-list="countryList || []"
+              :boss-list="bossList"
+              @select="(val) => handleConfigSelection(config.id, val)"
+              @remove="removeConfig(config.id)"
+              @copy="addConfig(config)"
+              @sort="debouncedSort"
+              @open-days="handleCurrentConfig(config,'show-day')"
+              @open-physical-domain="handleCurrentConfig(config,'show-physical-domain')"
+              @open-physical-stygian="handleCurrentConfig(config,'show-physical-stygianOnslaught')"
+              @open-more-settings="handleMoreSettings(config)"
+              @specify-date="specifyDate(config)"
+          />
 
           <!-- 添加配置占位卡片 -->
           <div class="add-config-placeholder" @click="addConfig()">
@@ -1896,492 +1216,58 @@ const dialogWidth = computed(() => {
 
       <div class="external-pop-up-frame">
         <!-- 弹窗 -->
-        <el-dialog
-            v-if="showDialogApi"
-            v-model="showDialogApi"
-            :width="dialogWidth"
-            :close-on-click-modal="false"
-            append-to-body
-            class="api-config-dialog"
-        >
-          <template #header>
-            <div class="dialog-header">
-              <el-icon>
-                <Connection/>
-              </el-icon>
-              <span>JS 及配置 API</span>
-            </div>
-          </template>
-          <div class="api-dialog-content">
-            <div class="api-grid">
-              <div class="api-item" v-for="(item,index) in ApiList" :key="index">
-                <div class="api-item-header">
-                  <span class="api-name">{{ item.name }}</span>
-                  <el-tag size="small" type="info" effect="plain">API {{ index + 1 }}</el-tag>
-                </div>
-                <div class="api-value-container">
-                  <code class="api-value">{{ item.value }}</code>
-                </div>
-                <div class="api-actions" v-if="item.to || item.auth_copy">
-                  <el-tooltip v-if="item.to" :content="item.to.desc" placement="top">
-                    <el-button
-                        type="primary"
-                        size="small"
-                        icon="Link"
-                        @click="item.to.click(item.to.value)"
-                    >
-                      {{ item.to.text }}
-                    </el-button>
-                  </el-tooltip>
-                  <el-tooltip v-if="item.auth_copy" content="复制到剪贴板" placement="top">
-                    <el-button
-                        type="success"
-                        size="small"
-                        icon="DocumentCopy"
-                        @click="copyToClipboard(item.value)"
-                    >
-                      复制
-                    </el-button>
-                  </el-tooltip>
-                </div>
-              </div>
-            </div>
-            <div v-if="!ApiList || ApiList.length === 0" class="empty-state">
-              <el-empty description="暂无可用 API" :image-size="80"/>
-            </div>
-          </div>
-          <template #footer>
-            <div class="dialog-footer">
-              <el-button @click="showDialogApi = false">关闭</el-button>
-            </div>
-          </template>
-        </el-dialog>
+        <ApiDialog v-model="showDialogApi" :api-list="ApiList"/>
 
-        <el-dialog
+        <MoreSettingsDialog
             v-if="currentConfig"
             v-model="currentConfig.showMoreSettingsDialog"
-            :title="currentConfig.runType === runTypes[1] ? '地脉高级配置' : currentConfig.runType === runTypes[3] ? 'Boss高级配置' : '高级配置'"
-            width="480px"
-            :close-on-click-modal="false"
-            append-to-body
-        >
-          <div class="dialog-content">
-            <!-- 地脉高级选项 -->
-            <template v-if="currentConfig.runType === runTypes[1]">
-              <div class="form-group" style="margin-bottom: 24px;">
-                <label style="display: block; margin-bottom: 8px; font-weight: 600;">战斗超时时间（秒）：</label>
-                <input
-                    class="limited-input"
-                    v-model.number="currentConfig.autoLeyLineOutcrop.timeout"
-                    type="number"
-                    min="0"
-                    default="120"
-                    placeholder="0 = 不限制"
-                    style="width: 100%; max-width: 300px;"
-                />
-              </div>
+            :config="currentConfig"
+            :run-types="runTypes"
+        />
 
-              <div style="margin-bottom: 12px; font-weight: 600; color: var(--el-text-color-primary);">
-                功能选项：
-              </div>
-
-              <div class="checkbox-grid">
-                <div class="checkbox-grid-item">
-                  <el-checkbox v-model="currentConfig.autoLeyLineOutcrop.useFragileResin">
-                    使用脆弱树脂
-                  </el-checkbox>
-                </div>
-                <div class="checkbox-grid-item">
-                  <el-checkbox v-model="currentConfig.autoLeyLineOutcrop.useTransientResin">
-                    使用须臾树脂
-                  </el-checkbox>
-                </div>
-                <div class="checkbox-grid-item">
-                  <el-checkbox v-model="currentConfig.autoLeyLineOutcrop.isGoToSynthesizer">
-                    合成浓缩树脂
-                  </el-checkbox>
-                </div>
-              </div>
-            </template>
-
-            <!-- Boss 高级选项 -->
-            <template v-else-if="currentConfig.runType === runTypes[3]">
-              <div class="form-group" style="margin-bottom: 16px;">
-                <label style="display: block; margin-bottom: 4px; font-weight: 600;">战斗策略名称：</label>
-                <input
-                    class="limited-input"
-                    v-model="currentConfig.autoBoss.strategyName"
-                    placeholder="UI 选择的策略名称"
-                />
-              </div>
-
-              <div class="form-group" style="margin-bottom: 16px;">
-                <label style="display: block; margin-bottom: 4px; font-weight: 600;">自动战斗脚本路径（可选）：</label>
-                <input
-                    class="limited-input"
-                    v-model="currentConfig.autoBoss.combatStrategyPath"
-                    placeholder="直接指定路径以覆盖 UI 选择"
-                />
-              </div>
-
-              <div class="form-group" style="margin-bottom: 16px;">
-                <label style="display: block; margin-bottom: 4px; font-weight: 600;">复活重试次数：</label>
-                <el-input-number
-                    v-model="currentConfig.autoBoss.reviveRetryCount"
-                    :default-value="3"
-                    :min="0"
-                    :max="10"
-                    style="width: 120px"
-                />
-                <span style="color: red; margin-left: 8px;">
-      角色死亡后回神像恢复并重试
-    </span>
-              </div>
-
-              <div class="form-group" style="margin-bottom: 16px;">
-                <label style="display: block; margin-bottom: 4px; font-weight: 600;">战斗超时(秒)：</label>
-                <el-input-number
-                    v-model="currentConfig.autoBoss.timeout"
-                    :default-value="240"
-                    :min="0"
-                    style="width: 120px"
-                />
-              </div>
-
-              <div class="form-group switch">
-                <el-tooltip
-                    :content="'每轮后返回神像'"
-                    placement="top"
-                >
-                  <el-switch
-                      class="switch-common"
-                      v-model="currentConfig.autoBoss.returnToStatueAfterEachRound"
-                      active-text="启用每轮后返回神像"
-                      inactive-text="忽略每轮后返回神像"
-                      inline-prompt
-                  />
-                </el-tooltip>
-
-                <el-tooltip
-                    :content="'奖励名称识别'"
-                    placement="top"
-                >
-                  <el-switch
-                      class="switch-common"
-                      v-model="currentConfig.autoBoss.rewardRecognitionEnabled"
-                      active-text="启用奖励名称识别"
-                      inactive-text="忽略奖励名称识别"
-                      inline-prompt
-                  />
-                </el-tooltip>
-              </div>
-
-              <!-- 树脂补充选项（仅在指定讨伐次数模式下显示） -->
-              <template v-if="currentConfig.autoBoss.specifyRunCount">
-                <div class="form-group" style="margin-bottom: 16px;">
-                  <label style="display: block; margin-bottom: 4px; font-weight: 600;">树脂补充选项：</label>
-                  <div style="display: flex; gap: 16px;">
-                    <el-checkbox v-model="currentConfig.autoBoss.useTransientResin">
-                      允许使用须臾树脂
-                    </el-checkbox>
-                    <el-checkbox v-model="currentConfig.autoBoss.useFragileResin">
-                      允许使用脆弱树脂
-                    </el-checkbox>
-                  </div>
-                </div>
-              </template>
-            </template>
-
-            <div class="dialog-actions" style="margin-top: 28px; text-align: right;">
-              <el-button @click="currentConfig.showMoreSettingsDialog = false">关闭</el-button>
-            </div>
-          </div>
-        </el-dialog>
-
-        <el-dialog
+        <DaysDialog
             v-if="currentConfig"
             v-model="currentConfig.showDaysDialog"
-            title="选择执行日期"
-            width="480px"
-            :close-on-click-modal="false"
-            append-to-body
-        >
+            :config="currentConfig"
+            :week-days="weekDays"
+            @confirm="handleDaysConfirm(currentConfig)"
+            @clear="clearDays(currentConfig)"
+        />
 
-          <div class="dialog-content">
-            <div class="checkbox-group">
-              <label v-for="(dayName, idx) in weekDays" :key="idx" class="checkbox-label">
-                <el-checkbox :label="idx" v-model="currentConfig.days">
-                  {{ dayName }}
-                </el-checkbox>
-              </label>
-            </div>
-
-            <div class="dialog-actions">
-              <el-button @click="currentConfig.showDaysDialog = false">取消</el-button>
-              <el-button type="primary" @click="handleDaysConfirm(currentConfig)">确定</el-button>
-              <el-button type="danger" plain size="small" @click="clearDays(currentConfig)">清空</el-button>
-            </div>
-          </div>
-        </el-dialog>
-
-        <el-dialog
+        <PhysicalOrderDialog
             v-if="currentConfig"
             v-model="currentConfig.showPhysicalDialogFromDomain"
-            title="调整树脂使用顺序与启用状态"
-            width="520px"
-            direction="rtl"
-            :close-on-click-modal="false"
-        >
-          <div class="dialog-content">
-            <div class="selector-title">拖拽调整顺序</div>
-            <draggable
-                v-if="currentConfig"
-                v-model="currentConfig.autoDomain.physical"
-                item-key="name"
-                handle=".draggable-item"
-                @end="updatePhysicalOrder(currentConfig)"
-            >
-              <template #item="{ element }">
-                <div class="draggable-item">
-                  <span class="drag-handle">☰</span>
-                  <span class="physical-name">{{ element.name }}</span>
-                  <el-switch class="switch-common"
-                             v-model="element.open"
-                             @change="updatePhysicalOrder(currentConfig)"
-                  />
-                </div>
-              </template>
-            </draggable>
+            :physical="currentConfig.autoDomain.physical"
+            show-drag-title
+            @update-order="updatePhysicalOrder(currentConfig)"
+        />
 
-            <div class="dialog-actions" style="margin-top: 24px; text-align: right;">
-              <el-button @click="currentConfig.showPhysicalDialogFromDomain = false">关闭</el-button>
-            </div>
-          </div>
-        </el-dialog>
-
-        <el-dialog
+        <GlobalInfoDialog
             v-if="PlanGlobal.showPlanUidGlobalInfo"
             v-model="PlanGlobal.showPlanUidGlobalInfo"
-            title="全局配置"
-            width="520px"
-            :close-on-click-modal="false"
-        >
-          <div class="dialog-content" v-if="planUidGlobalInfo">
-            <div class="form-group">
-              <label>UID:</label>
-              <span>{{ planUidGlobalInfo.uid }}</span>
-            </div>
-            <div class="form-group switch">
-              <el-tooltip content="启用培养计划" placement="top">
-                <el-switch
-                    class="switch-common"
-                    v-model="planUidGlobalInfo.cultivate"
-                    active-text="启用培养计划"
-                    inactive-text="关闭培养计划"
-                    inline-prompt
-                />
-              </el-tooltip>
-            </div>
-          </div>
-          <template #footer>
-    <span class="dialog-footer">
-      <el-button @click="PlanGlobal.showPlanUidGlobalInfo = false">取消</el-button>
-      <el-button type="primary" @click="handleGlobalUid(planUidGlobalInfo); PlanGlobal.showPlanUidGlobalInfo = false">
-        确定
-      </el-button>
-    </span>
-          </template>
-        </el-dialog>
+            :info="planUidGlobalInfo"
+            @confirm="handleGlobalUid(planUidGlobalInfo); PlanGlobal.showPlanUidGlobalInfo = false"
+        />
 
-        <el-dialog
+        <PhysicalOrderDialog
             v-if="currentConfig"
             v-model="currentConfig.showPhysicalDialogFromStygianOnslaught"
-            title="调整树脂使用顺序与启用状态"
-            width="520px"
-            direction="rtl"
-            :close-on-click-modal="false"
-        >
-          <div class="dialog-content">
-            <draggable
-                v-if="currentConfig"
-                v-model="currentConfig.autoStygianOnslaught.physical"
-                item-key="name"
-                handle=".draggable-item"
-                @end="updatePhysicalOrder(currentConfig)"
-            >
-              <template #item="{ element }">
-                <div class="draggable-item">
-                  <span class="drag-handle">☰</span>
-                  <span class="physical-name">{{ element.name }}</span>
-                  <div class="physical-count">
-                    <span class="physical-count-label">运行次数:</span>
-                    <el-input-number class="physical-count-number" width="10px" v-model="element.count" min="0"
-                                     placeholder="运行次数" style="width: 100px;"></el-input-number>
-                  </div>
-                  <el-switch class="switch-common"
+            :physical="currentConfig.autoStygianOnslaught.physical"
+            show-count
+            @update-order="updatePhysicalOrder(currentConfig)"
+        />
 
-                             v-model="element.open"
-                             @change="updatePhysicalOrder(currentConfig)"
-                  />
-                </div>
-              </template>
-            </draggable>
-
-            <div class="dialog-actions" style="margin-top: 24px; text-align: right;">
-              <el-button @click="currentConfig.showPhysicalDialogFromStygianOnslaught = false">关闭</el-button>
-            </div>
-          </div>
-        </el-dialog>
         <!-- 主内容区保持原样，只在最外层加一个抽屉 -->
-        <el-drawer
+        <ResultDrawer
             v-model="showResultDrawer"
-            direction="rtl"
-            :with-header="true"
-            :close-on-press-escape="true"
-            :modal="true"
-            class="result-drawer"
-        >
-          <template #header>
-            <span style="font-weight: bold; color: #409eff;">配置结果预览</span>
-          </template>
-
-          <div class="drawer-content">
-            <!-- Json 配置卡片 -->
-            <div class="result-card">
-              <div class="card-header">
-                <label class="result-key">Json配置</label>
-                <el-tooltip content="复制到剪贴板" placement="top">
-                  <el-button
-                      type="primary"
-                      size="small"
-                      icon="DocumentCopy"
-                      @click="copyToClipboard(getFinalConfigsMapShow())"
-                  >
-                    复制
-                  </el-button>
-                </el-tooltip>
-              </div>
-              <pre class="result code-block">{{ getFinalConfigsMapShow() || '暂无返回数据' }}</pre>
-            </div>
-
-            <!-- 语法 key 卡片 -->
-            <div class="result-card" style="margin-top: 24px;">
-              <div class="card-header">
-                <label class="result-key">语法key</label>
-                <el-tooltip content="复制到剪贴板" placement="top">
-                  <el-button
-                      type="success"
-                      size="small"
-                      icon="DocumentCopy"
-                      @click="copyToClipboard(getFinalConfigsToKey())"
-                  >
-                    复制
-                  </el-button>
-                </el-tooltip>
-              </div>
-              <pre class="result code-block">{{ getFinalConfigsToKey() || '暂无返回数据' }}</pre>
-            </div>
-          </div>
-
-          <!-- 可选：底部操作 -->
-          <template #footer>
-            <div style="text-align: right;">
-              <el-button @click="showResultDrawer = false">关闭</el-button>
-            </div>
-          </template>
-        </el-drawer>
-        <el-drawer
+            :get-json="getFinalConfigsMapShow"
+            :get-key="getFinalConfigsToKey"
+        />
+        <BatchDrawer
             v-model="batchJson.batch.show"
-            direction="rtl"
-
-            :with-header="true"
-            :close-on-press-escape="true"
-            :modal="true"
-            class="batch-drawer"
-        >
-          <template #header>
-            <span style="font-weight: bold; color: #409eff;">批量配置</span>
-          </template>
-          <div class="drawer-content">
-            <div class="batch-card" style="margin-top: 24px;">
-              <div class="card-header">
-                <label class="result-key">通用配置</label>
-              </div>
-              <div class="batch-item">
-                <div class="form-group switch">
-                  <el-tooltip
-                      :content="'是否启用计划'"
-                      placement="top"
-                  >
-                    <el-switch
-                        class="switch-common"
-                        v-model="batchJson.batch.common.enable"
-                        active-text="启用计划"
-                        inactive-text="忽略计划"
-                        inline-prompt
-                    />
-                  </el-tooltip>
-                </div>
-              </div>
-            </div>
-            <div class="batch-card" style="margin-top: 24px;">
-              <div class="card-header">
-                <label class="result-key">秘境配置</label>
-              </div>
-              <div class="batch-item">
-                <label>队伍名称（可选）：</label>
-                <input class="limited-input" v-model="batchJson.batch.autoDomain.partyName"
-                       placeholder="队伍1 / 主C+副C+辅助"/>
-              </div>
-            </div>
-
-            <div class="batch-card" style="margin-top: 24px;">
-              <div class="card-header">
-                <label class="result-key">地脉配置</label>
-              </div>
-              <div class="batch-item">
-                <label>队伍名称（可选）：</label>
-                <input class="limited-input" v-model="batchJson.batch.autoLeyLineOutcrop.team"
-                       placeholder="队伍1 / 主C+副C+辅助"/>
-              </div>
-              <div class="batch-item">
-                <label>好感队伍名称（可选）：</label>
-                <input class="limited-input" v-model="batchJson.batch.autoLeyLineOutcrop.friendshipTeam"
-                       placeholder="队伍1"/>
-              </div>
-            </div>
-            <div class="batch-card" style="margin-top: 24px;">
-              <div class="card-header">
-                <label class="result-key">幽境配置</label>
-              </div>
-              <div class="batch-item">
-                <label>队伍名称（可选）：</label>
-                <input class="limited-input" v-model="batchJson.batch.autoStygianOnslaught.fightTeamName"
-                       placeholder="队伍1 / 主C+副C+辅助"/>
-              </div>
-              <div class="batch-item">
-                <label>指定刷取战场（可选）：</label>
-                <select v-model="batchJson.batch.autoStygianOnslaught.bossNum">
-                  <option :value="undefined">请选择</option>
-                  <option
-                      v-for="type in [{key:'战场一',value:1},{key:'战场二',value:2},{key:'战场三',value:3}] "
-                      :key="type.key"
-                      :value="type.value"
-                  >
-                    {{ type.key }}
-                  </option>
-                </select>
-              </div>
-            </div>
-          </div>
-
-          <!-- 可选：底部操作 -->
-          <template #footer>
-            <div style="text-align: right;">
-              <el-button @click="batchUpdate">📝批量修改</el-button>
-            </div>
-          </template>
-        </el-drawer>
+            :batch="batchJson.batch"
+            @submit="batchUpdate"
+        />
       </div>
     </div>
     <!-- 在 template 最后添加 -->
