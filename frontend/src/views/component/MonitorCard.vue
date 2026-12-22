@@ -23,7 +23,6 @@
               :key="item.key"
               class="action-btn"
               :class="{ 'is-disabled': item.disabled }"
-              :style="{ backgroundColor: lightColors[index % lightColors.length] }"
               @click="item.click()"
           >
             <span v-if="item.icon" v-html="getIcon(item)" class="icon"/>
@@ -92,14 +91,6 @@ const handleToggle = () => {
   emit('update:expand', !props.expand)
 }
 let iconAsMap = iconAsMapDefault()
-const lightColors = [
-  '#f8d7da',
-  '#d1ecf1',
-  'rgba(116,181,181,0.56)',
-  '#e1c7ba',
-  'rgba(255,141,195,0.54)',
-  '#ced4da',
-];
 // 获取图标
 const getIcon = (item) => {
   // 优先使用 meta.icon，没有则根据类型给默认 emoji
@@ -143,10 +134,12 @@ const getIcon = (item) => {
 </script>
 <style scoped lang="scss">
 .monitor-card {
-  background-color: #ffffff;
-  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
   padding: 14px;
-  box-shadow: 0 3px 14px rgba(110, 255, 233, 0.16);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
   box-sizing: border-box;
 }
 
@@ -163,22 +156,23 @@ const getIcon = (item) => {
     gap: 10px;
 
     .icon {
-      font-size: 26px;
+      font-size: 22px;
+      color: #e5e7eb;
     }
     .main-title {
-      font-size: 26px;
-      color: #3498db;
+      font-size: 22px;
+      color: #f3f4f6;
       font-weight: bold;
     }
     .sub-title {
-      font-size: 28px;
-      color: #ff8833;
+      font-size: 16px;
+      color: #9ca3af;
     }
   }
 
   .toggle-text {
-    font-size: 22px;
-    color: #3498db;
+    font-size: 14px;
+    color: #7dd3fc;
   }
 }
 
@@ -198,10 +192,12 @@ const getIcon = (item) => {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  color: #222831;
-  padding: 20px 0;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #e5e7eb;
+  padding: 14px 0;
   border-radius: 999px;
-  font-size: 24px;
+  font-size: 16px;
   font-weight: bold;
   cursor: pointer;
   transition: all 0.22s ease;
@@ -209,12 +205,13 @@ const getIcon = (item) => {
   .action-btn-label {
     border: none;
     background: transparent;
-    color: #3498db;
+    color: #7dd3fc;
     cursor: pointer;
     font-weight: 500;
   }
   &:hover {
-    filter: brightness(1.08);
+    background: rgba(64, 158, 255, 0.15);
+    border-color: rgba(64, 158, 255, 0.4);
     transform: translateY(-2px);
   }
 
@@ -225,22 +222,29 @@ const getIcon = (item) => {
     filter: none;
   }
   .icon {
-    font-size: 22px;
-    color: #222831;
+    font-size: 18px;
+    color: #e5e7eb;
+
+    /* v-html 内容不带 scope id，需 :deep */
+    :deep(svg) {
+      width: 1em;
+      height: 1em;
+      fill: currentColor;
+    }
   }
-  .icon-png {
-    height: 24px;
+  :deep(.icon-png) {
+    height: 20px;
     vertical-align: middle;
   }
 }
 
-.slide-enter-active,
-.slide-leave-active {
+.fade-enter-active,
+.fade-leave-active {
   transition: max-height 0.3s ease, opacity 0.3s ease;
   overflow: hidden;
 }
-.slide-enter-from,
-.slide-leave-to {
+.fade-enter-from,
+.fade-leave-to {
   max-height: 0;
   opacity: 0;
   margin-top: 0;

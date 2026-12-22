@@ -11,74 +11,28 @@
           <el-icon><Setting/></el-icon>
         </button>
       </el-tooltip>
-      <!-- 外层结构遍历 -->
-      <!--样式1-->
-      <div v-if="themeConfig.switch" v-for="group in featureGroup" :key="group.title" class="feature-section">
-        <h3 class="section-title" v-if="group.children.length > 0">{{ group.title }}</h3>
-        <div class="feature-container">
-          <!-- 左侧功能列表 -->
-          <div class="feature-column">
-            <div
-                v-for="item in getItemsByPosition(group.children, 'left')"
-                :key="item.id"
-                :style="{ backgroundColor: buttonBackgrounds[item.id] }"
-                :class="['feature-item', getItemClass(item)]"
-            >
-              <!--              <span class="icon">{{ getIcon(item) }}</span>-->
-              <span v-html="getIcon(item)" class="icon"></span>
-              <button class="name" v-if="item.isUi" @click="togo(item)"
-              >
-                {{ item.name }}
-              </button>
-              <button class="name" v-else @click="toClick(item)"
-              >{{ item.name }}
-              </button>
-            </div>
-          </div>
 
-          <!-- 右侧功能列表 -->
-          <div class="feature-column">
-            <div
-                v-for="item in getItemsByPosition(group.children, 'right')"
-                :key="item.id"
-                :style="{ backgroundColor: buttonBackgrounds[item.id] }"
-                :class="['feature-item', getItemClass(item)]"
-            >
-              <!--              <span class="icon">{{ getIcon(item) }}</span>-->
-              <span v-html="getIcon(item)" class="icon"></span>
-              <button class="name" v-if="item.isUi" @click="togo(item)"
-              >{{ item.name }}
-              </button>
-              <button class="name" v-else @click="toClick(item)"
-              >{{ item.name }}
-              </button>
-            </div>
-          </div>
+      <!--样式1：卡片分组-->
+      <template v-if="themeConfig.switch">
+        <FeatureSection
+            v-for="group in featureGroup"
+            :key="group.title"
+            :group="group"
+            @activate="handleActivate"
+        />
+      </template>
+      <!--样式2：表格分组-->
+      <template v-else>
+        <div v-for="entry in tableGroups" :key="entry.group.title" class="table-section">
+          <MonitorCard
+              v-if="entry.group.children.length > 0"
+              v-model:expand="entry.group.expand"
+              :main-title="entry.group.title"
+              :column="2"
+              :button-list="entry.buttons"
+          />
         </div>
-      </div>
-      <!--样式2-->
-      <div v-else v-for="group in featureGroup" style="margin: 10px">
-        <MonitorCard v-if="group.children.length > 0" v-model:expand="group.expand" :main-title="group.title"
-                     :column="2" :button-list="group.children.map((item,index) =>{
-            let data={
-                name: item.name,
-                isUi: item.isUi,
-                isRote: item.isRote,
-                isLink: item.isLink,
-                isSwagger: item.isSwagger,
-                value: item.value
-              }
-             function handleClick() { data.isUi ? togo(data) :toClick(data) }
-          return {
-              key: `btn${index}`,
-              disabled: false,
-              label: item.name,
-              icon: item.icon,
-              click: () =>  handleClick()
-            }
-        }).filter(Boolean)"/>
-      </div>
-
+      </template>
     </div>
     <HomeThemeDialog
         v-model="themeDialogVisible"
@@ -91,19 +45,18 @@
 </template>
 
 <script setup>
-import {ref, onMounted} from "vue";
+import {ref, computed, onMounted} from "vue";
 import {Setting} from '@element-plus/icons-vue'
 import router from "@router/router";
 import {iconAsMapDefault} from "@utils/defaultdata.js";
-import {ElMessage, ElMessageBox} from "element-plus";
 import {ShowConfirm} from "@utils/global.js";
-import MonitorCard from "./component/MonitorCard.vue";
+import MonitorCard from "@component/MonitorCard.vue";
+import FeatureSection from "@component/home/FeatureSection.vue";
 import HomeThemeDialog from "@component/home/HomeThemeDialog.vue";
 import RestartOverlay from "@component/RestartOverlay.vue";
-import {dbEdit, dbGetInfo} from "../api/db/db.js";
-import PageLoading from "./component/PageLoading.vue";
-// const switchTheme = ref(true)
-// const themeMeanExpand = ref(true)
+import PageLoading from "@component/PageLoading.vue";
+import {dbEdit, dbGetInfo} from "@api/db/db.js";
+
 const themeConfig = ref({
   id: null,
   switch: true,
@@ -116,24 +69,6 @@ let iconAsMap = iconAsMapDefault()
 const currentRoute = ref(router.currentRoute)
 // 统一管理所有功能项
 const featureGroup = ref([]);
-// 存储每个按钮的随机背景色
-const buttonBackgrounds = ref({});
-
-// 生成随机浅色函数
-const getRandomLightColor = () => {
-  const r = Math.floor(Math.random() * 106) + 150; // 150-255
-  const g = Math.floor(Math.random() * 106) + 150; // 150-255
-  const b = Math.floor(Math.random() * 106) + 150; // 150-255
-  return `rgb(${r}, ${g}, ${b})`;
-};
-const lightColors = [
-  '#f8d7da',
-  '#d1ecf1',
-  'rgba(116,181,181,0.56)',
-  '#e1c7ba',
-  'rgba(255,141,195,0.54)',
-  '#ced4da',
-];
 
 async function loadUi() {
   const env_all = ['prod', 'dev'];
@@ -148,14 +83,10 @@ async function loadUi() {
   const group_list = new Array();
   let index = 1
   const list = [
-    // {isLink: true, name: 'API 调试链接', value: 'API 调试链接'},
     {isSwagger: true, group: "系统", name: 'Swagger 文档入口', value: 'doc.html'},
     {isLink: true, group: "系统", name: 'BGI 仓库', value: 'https://bgi.sh'},
-    // {isRote: true, name: '路由管理面板', value: '路由管理面板'},
     {name: '退出登录', group: "系统", value: 'Logout'},
     {name: '重启', group: "系统", value: 'Restart'},
-    // {name: '设置', group: "系统", value: 'Settings'},
-    // {name: '日志', group: "系统", value: 'Logs'},
   ]
 
   list.forEach(item => {
@@ -182,7 +113,6 @@ async function loadUi() {
       value: route.path
     });
   });
-  // console.log('group_list:'+JSON.stringify(group_list))
 
   const group = [...new Set(group_list.map(item => item?.group).filter(item => item))].sort((a, b) => {
     return (order_group_map_json.get(a).order || 999) - (order_group_map_json.get(b).order || 999)
@@ -213,31 +143,36 @@ async function loadUi() {
     featureGroup.value.push(groupJson);
   })
 
-
-  // 初始化按钮背景色
-  let colorIndex = 0;
-
+  // 分组默认展开状态跟随主题配置
   featureGroup.value.forEach((group) => {
     if (group.expand !== undefined) {
       group.expand = themeConfig.value.meanExpand
     }
-    group.children.forEach((item) => {
-      buttonBackgrounds.value[item.id] = lightColors[colorIndex % lightColors.length];
-      colorIndex++;
-    });
   });
 }
+
+// 表格样式的按钮映射（保留原 group 引用以支持 expand 双向绑定）
+const tableGroups = computed(() => featureGroup.value.map(group => ({
+  group,
+  buttons: group.children.map((item, index) => ({
+    key: `btn${index}`,
+    disabled: false,
+    label: item.name,
+    icon: item.icon,
+    click: () => handleActivate(item),
+  })),
+})))
+
+// 功能项点击入口：UI 类跳转 / 动作类执行
+const handleActivate = (item) => item.isUi ? togo(item) : toClick(item)
 
 const themeConfigKey = 'themeConfig'
 const loadThemeConfig = async () => {
   if (!homeStyleTheme.value) return
-  // console.log('loadThemeConfig')
   const data = await dbGetInfo(themeConfigKey)
-  // console.log('loadThemeConfig data:' + data)
   themeConfig.value = data ? JSON.parse(data.json) : {id: null, switch: true, meanExpand: true}
 }
 const handleThemeConfig = async () => {
-  // console.log('handleThemeConfig')
   const {id} = await dbEdit({
     id: themeConfig.value.id,
     key: themeConfigKey,
@@ -265,59 +200,6 @@ onMounted(async () => {
     isLoading.value = false
   }
 })
-// 获取图标
-const getIcon = (item) => {
-  // 优先使用 meta.icon，没有则根据类型给默认 emoji
-  let rawIcon = item?.icon;
-  if (rawIcon) {
-    // 字符串处理
-    if (typeof rawIcon === "string") {
-      const trimmed = rawIcon.trim();
-      // 如果是 img 字符串
-      if (trimmed.trim().startsWith('<img')) {
-        return trimmed.trim() // 直接返回字符串
-      }
-      // 如果是 PNG 图片路径或 Base64 数据
-      if (trimmed.endsWith('.png') || trimmed.endsWith('.jpg') || trimmed.startsWith('data:image/png')) {
-        return `<img src="${trimmed}" class="icon-png" />`;
-      }
-      // 如果是 SVG 字符串
-      if (trimmed.trim().startsWith('<svg')) {
-        return trimmed.trim() // 直接返回字符串
-      }
-      // 优先级 2：从 iconMap 中根据别名查找（新加的部分）
-      const alias = item?.icon; // 假设别名放在 meta.iconAlias，或用 key/name
-      if (alias && iconAsMap.has(trimmed)) {
-        const svgOrEmoji = iconAsMap.get(trimmed);
-
-        // 如果是 SVG 字符串
-        if (typeof svgOrEmoji === "string" && svgOrEmoji.trim().startsWith("<svg")) {
-          return svgOrEmoji.trim() // 直接返回字符串
-        }
-        // 如果是 emoji 或其他字符串
-        return svgOrEmoji;
-      }
-    }
-    return rawIcon;
-  }
-  rawIcon = item.isLink ? "🔗" : item.isSwagger ? "📖" : item.isRote ? "🚀" : "";
-  // 其他情况兜底（比如传了奇怪的东西）
-  return rawIcon;
-};
-// 获取样式类
-const getItemClass = (item) => {
-  return {
-    "link-item": item.isLink,
-    "swagger-item": item.isSwagger,
-    "routes-item": item.isRote,
-  };
-};
-// 根据 position 分组
-const getItemsByPosition = (featureGroup, position) => {
-  return featureGroup.filter((item) => item.position === position);
-};
-
-
 
 // 点击跳转
 const togo = async (item) => {
@@ -333,16 +215,13 @@ const togo = async (item) => {
     }
   } else if (item?.isSwagger) {
     const basePath = import.meta.env.VITE_BASE_API_PATH || '/bgi/';
-
     await ShowConfirm(`确定要访问文档吗？`);
-
     window.open(`${basePath}${item.value}`, '_blank');
   } else if (item?.isLink) {
     await ShowConfirm(`确定要访问[${item.name}]:${item.value}吗？`);
     window.open(item.value, '_blank');
   }
 };
-// const RestartClick = ref(false)
 const restartOverlayRef = ref()
 const toClick = async (item) => {
   const value = item.value;
@@ -362,7 +241,6 @@ const toClick = async (item) => {
       isLoading.value = false
     }
   } else if (value === 'Restart') {
-    // await restart(RestartClick)
     await restartOverlayRef.value?.start()
   } else {
     await ShowConfirm(`确定要前往${item.name}吗？`);
@@ -376,8 +254,8 @@ const toClick = async (item) => {
     }
   }
 }
-
 </script>
+
 <style scoped lang="scss">
 @use '@scss/home.scss';
 
@@ -392,19 +270,21 @@ const toClick = async (item) => {
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  border: 1px solid rgba(52, 152, 219, 0.35);
-  background: rgba(52, 152, 219, 0.12);
-  color: #3498db;
+  border: 1px solid rgba(125, 211, 252, 0.35);
+  background: rgba(64, 158, 255, 0.12);
+  color: #7dd3fc;
   font-size: 18px;
   cursor: pointer;
   transition: all 0.3s ease;
 
   &:hover {
-    background: rgba(52, 152, 219, 0.22);
-    box-shadow: 0 4px 14px rgba(52, 152, 219, 0.35);
+    background: rgba(64, 158, 255, 0.22);
+    box-shadow: 0 4px 14px rgba(64, 158, 255, 0.35);
     transform: rotate(45deg);
   }
 }
+
+.table-section {
+  margin: 10px;
+}
 </style>
-
-
