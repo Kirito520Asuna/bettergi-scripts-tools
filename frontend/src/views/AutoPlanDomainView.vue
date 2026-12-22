@@ -10,138 +10,39 @@
 
     <div class="layout">
       <!-- 左侧固定区域：仅展示 type -->
-      <div class="sidebar">
-        <div v-for="(items, type) in groupedData" :key="type" class="type-group">
-          <div class="type-header" @click="selectType(type)">
-            {{ type }}
-          </div>
-        </div>
-      </div>
+      <DomainSidebar :grouped-data="groupedData" @select="selectType"/>
 
       <!-- 右侧主内容区域 -->
-      <div class="main-content">
-        <div v-if="selectedTypeItems.length > 0" class="card-list">
-          <div v-for="(item, index) in selectedTypeItems" :key="index" class="card" @click="editSingleCard(index)">
-            <div class="card-header">
-              <h3>{{ item.name }}</h3>
-            </div>
-            <div class="card-body">
-              <ul class="card-list-items">
-                <li v-for="(entry, idx) in item.list" :key="idx">{{ entry }}</li>
-              </ul>
-            </div>
-          </div>
-
-          <!-- 新增占位卡片 -->
-          <div class="card add-placeholder" @click="openAddDialog">
-            <div class="add-icon">+</div>
-            <div class="add-text">新增{{ selectedType || '秘境' }}</div>
-          </div>
-        </div>
-
-        <div v-else class="empty-tip">
-          请选择一个类型以查看内容。
-        </div>
-      </div>
+      <DomainCardList
+          :items="selectedTypeItems"
+          :selected-type="selectedType"
+          @edit="editSingleCard"
+          @add="openAddDialog"
+      />
     </div>
 
     <!-- 编辑弹窗 -->
-    <div v-if="showEditDialog" class="dialog-overlay" @click.self="closeEditDialog">
-      <div class="dialog-content">
-        <div class="dialog-header">
-          <h2>编辑秘境</h2>
-          <button class="close-btn" @click="closeEditDialog">×</button>
-        </div>
-        <div class="dialog-body">
-          <div class="form-group">
-            <label>秘境名称</label>
-            <input v-model="editingItem.name" class="field-input" placeholder="秘境名称"/>
-          </div>
-          <div class="form-group">
-            <label>类型</label>
-<!--            <input v-model="editingItem.type" class="field-input" placeholder="类型(天赋/武器/圣遗物)"
-                   @change="handleEditTypeChange"/>-->
-
-            <el-select v-model="editingItem.type" class="field-select" @change="handleTypeChange" placeholder="请选择类型">
-              <el-option
-                  v-for="type in [
-                      '天赋',
-                      '武器',
-                      '圣遗物',
-                  ]"
-                  :key="type"
-                  :label="type"
-                  :value="type"
-              />
-            </el-select>
-          </div>
-          <div class="form-group">
-            <label>刷取物品列表（最多{{ getMaxListLength(editingItem.type) }}个）</label>
-            <div class="list-inputs">
-              <input
-                  v-for="(item, index) in editingItem.list"
-                  :key="index"
-                  v-model="editingItem.list[index]"
-                  class="field-input list-item-input"
-                  :placeholder="`物品${index + 1}`"
-              />
-            </div>
-          </div>
-        </div>
-        <div class="dialog-footer">
-          <button @click="deleteCurrentItem" class="btn danger">删除</button>
-          <button @click="closeEditDialog" class="btn secondary">取消</button>
-          <button @click="saveCurrentItem" class="btn success">保存</button>
-        </div>
-      </div>
-    </div>
+    <DomainFormDialog
+        v-if="showEditDialog"
+        :item="editingItem"
+        title="编辑秘境"
+        mode="edit"
+        @close="closeEditDialog"
+        @save="saveCurrentItem"
+        @delete="deleteCurrentItem"
+        @type-change="handleTypeChange"
+    />
 
     <!-- 新增弹窗 -->
-    <div v-if="showAddDialog" class="dialog-overlay" @click.self="showAddDialog = false">
-      <div class="dialog-content">
-        <div class="dialog-header">
-          <h2>新增秘境</h2>
-          <button class="close-btn" @click="showAddDialog = false">×</button>
-        </div>
-        <div class="dialog-body">
-          <div class="form-group">
-            <label>秘境名称</label>
-            <input v-model="newItem.name" class="field-input" placeholder="秘境名称"/>
-          </div>
-          <div class="form-group">
-            <label>类型</label>
-            <el-select v-model="newItem.type" class="field-select" @change="handleTypeChange" placeholder="请选择类型">
-              <el-option
-                  v-for="type in [
-                      '天赋',
-                      '武器',
-                      '圣遗物',
-                  ]"
-                  :key="type"
-                  :label="type"
-                  :value="type"
-              />
-            </el-select>
-          </div>
-          <div class="form-group">
-            <label>刷取物品列表（最多{{ getMaxListLength(newItem.type) }}个）</label>
-            <div class="list-inputs">
-              <input
-                  v-for="(item, index) in newItem.list"
-                  :key="index"
-                  v-model="newItem.list[index]"
-                  class="field-input list-item-input"
-                  :placeholder="`物品${index + 1} ${newItem.type!=='圣遗物'?'<请严格按照游戏顺序填写>':''}`"
-              />
-            </div>
-          </div>
-        </div>
-        <div class="dialog-footer">
-          <button @click="showAddDialog = false" class="btn secondary">取消</button>
-          <button @click="confirmAddItem" class="btn success">添加</button>
-        </div>
-      </div>
-    </div>
+    <DomainFormDialog
+        v-if="showAddDialog"
+        :item="newItem"
+        title="新增秘境"
+        mode="add"
+        @close="showAddDialog = false"
+        @save="confirmAddItem"
+        @type-change="handleTypeChange"
+    />
     <Fixed/>
   </div>
 </template>
@@ -152,6 +53,10 @@ import {domainsDefault} from "@utils/defaultdata.js";
 import {getBaseJsonAll, saveBaseJsonAll} from "@api/auto_plan/autoPlan.js";
 import {ElMessage} from "element-plus";
 import Fixed from "@component/Fixed.vue";
+import DomainSidebar from "@component/auto-plan-domain/DomainSidebar.vue";
+import DomainCardList from "@component/auto-plan-domain/DomainCardList.vue";
+import DomainFormDialog from "@component/auto-plan-domain/DomainFormDialog.vue";
+import {getMaxListLength, createDefaultList} from "@component/auto-plan-domain/helpers.js";
 
 const domainData = ref([]);
 const selectedTypeItems = ref([]);
@@ -185,17 +90,6 @@ const groupedData = computed(() => {
 const selectType = (type) => {
   selectedType.value = type;
   selectedTypeItems.value = groupedData.value[type] || [];
-};
-
-// 获取最大 list 长度
-const getMaxListLength = (type) => {
-  return type === '圣遗物' ? 2 : 3;
-};
-
-// 创建默认 list 数组
-const createDefaultList = (type) => {
-  const length = getMaxListLength(type);
-  return Array(length).fill(undefined);
 };
 
 // 打开新增弹窗
@@ -365,188 +259,47 @@ onMounted(() => {
 </script>
 
 <style scoped lang="scss">
-@use "@scss/auto_plan_domain.scss";
+.home {
+  width: 100vw;
+  height: 100vh !important;
+}
 
-/* 新增占位卡片样式 */
-.add-placeholder {
+.layout {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 150px;
-  border: 2px dashed #91dcd6;
-  background: transparent;
-  cursor: pointer;
-  transition: all 0.3s ease;
+  width: 100vw;
+  height: 100vh;
 }
 
-.add-placeholder:hover {
-  border-color: #00ffff;
-  background: rgba(0, 255, 255, 0.1);
-}
-
-.add-icon {
-  font-size: 48px;
-  color: #91dcd6;
-  margin-bottom: 8px;
-}
-
-.add-text {
-  font-size: 16px;
-  color: #91dcd6;
-  font-weight: 600;
-}
-
-/* 弹窗样式 */
-.dialog-overlay {
+.header-fixed {
+  width: 20%;
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-  padding: 20px;
-}
-
-.dialog-content {
-  background: linear-gradient(135deg, #b6b2b6, #91dcd6);
+  top: 10px;
+  left: 300px; /* 与左侧 sidebar 宽度对齐 */
+  right: 300px;
+  padding: 16px 40px;
   border-radius: 12px;
-  padding: 24px;
-  width: 90%;
-  max-width: 600px;
-  max-height: 90vh;
-  overflow: hidden;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-  display: flex;
-  flex-direction: column;
+  z-index: 10;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(10px); /* 毛玻璃效果 */
+  gap: 20px;
+
+  h1 {
+    font-size: 26px;
+    font-weight: 700;
+    color: #4195ff;
+    margin-bottom: 4px;
+  }
+
+  h2 {
+    font-size: 16px;
+    color: #e6a327;
+    font-weight: 500;
+    margin-bottom: 20px;
+    margin-top: 0;
+  }
 }
 
-.dialog-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-  flex-shrink: 0;
-}
-
-.dialog-header h2 {
-  color: #4195ff;
-  font-size: 20px;
-  margin: 0;
-}
-
-.close-btn {
-  background: none;
-  border: none;
-  font-size: 24px;
-  color: #94a3b8;
-  cursor: pointer;
-  padding: 0 8px;
-}
-
-.close-btn:hover {
-  color: #ef4444;
-}
-
-.dialog-body {
-  flex: 1;
-  overflow-y: auto;
-  margin-bottom: 20px;
-  min-height: 0;
-}
-
-.form-group {
-  margin-bottom: 16px;
-}
-
-.form-group label {
-  display: block;
-  margin-bottom: 8px;
-  color: #615959;
-  font-weight: 600;
-  font-size: 14px;
-}
-
-.field-input {
-  width: 100%;
-  padding: 10px 14px;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  font-size: 14px;
-  background: rgba(255, 255, 255, 0.9);
-  box-sizing: border-box;
-}
-
-.field-input:focus {
-  outline: none;
-  border-color: #00ffff;
-  box-shadow: 0 0 0 3px rgba(0, 255, 255, 0.1);
-}
-
-/* Select 美化样式 - 圆角 */
-.field-select {
-  width: 100%;
-}
-
-.field-select :deep(.el-input__wrapper) {
-  border-radius: 8px;
-  border: 1px solid #e2e8f0;
-  background: rgba(255, 255, 255, 0.9);
-  transition: all 0.3s ease;
-  color: black;
-}
-
-.field-select :deep(.el-input__wrapper:hover) {
-  border-color: #00ffff;
-}
-
-.field-select :deep(.el-input__wrapper.is-focus) {
-  border-color: #00ffff;
-  box-shadow: 0 0 0 3px rgba(0, 255, 255, 0.2);
-}
-
-.field-select :deep(.el-select-dropdown) {
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.field-select :deep(.el-select-dropdown__item) {
-  border-radius: 4px;
-  margin: 2px 8px;
-}
-
-.field-select :deep(.el-select-dropdown__item:hover) {
-  background: linear-gradient(135deg, #4195ff, #00ffff);
-  color: white;
-}
-
-.field-select :deep(.el-select-dropdown__item.is-selected) {
-  background: linear-gradient(135deg, #4195ff, #00ffff);
-  color: white;
-  font-weight: 600;
-}
-
-.list-inputs {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.list-item-input {
-  width: 100%;
-}
-
-.dialog-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-  flex-shrink: 0;
-}
-
+/* 头部工具栏按钮 */
 .btn {
   padding: 10px 20px;
   border: none;
@@ -562,32 +315,8 @@ onMounted(() => {
   color: white;
 }
 
-.btn.success {
-  background: linear-gradient(135deg, #10b981, #059669);
-  color: white;
-}
-
-.btn.danger {
-  background: linear-gradient(135deg, #ef4444, #dc2626);
-  color: white;
-}
-
-.btn.secondary {
-  background: #6b7280;
-  color: white;
-}
-
 .btn:hover {
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-}
-
-/* 响应式 */
-@media (max-width: 768px) {
-  .dialog-content {
-    width: 95%;
-    max-height: 95vh;
-    padding: 16px;
-  }
 }
 </style>
