@@ -1,0 +1,43 @@
+/**
+ * 配置编辑链路弹窗浅色外壳 mixin：卡片同款青绿渐变 + 浅色分隔线
+ * 供各弹窗组件在非 scoped 样式中引用（外壳 teleport 到 body，scoped 无法命中）
+ * 全局暗色排除靠组件上的 config-edit-dialog / config-edit-sub-dialog 标记类（global-popup.scss）
+ */
+@mixin config-edit-shell {
+  background: linear-gradient(135deg, #b6b2b6, #b5e8e3);
+  border: 1px solid #b9bcc6;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+
+  .el-dialog__header {
+    padding: 16px 24px;
+    margin: 0;
+    border-bottom: 1px solid #ebeef5;
+  }
+
+  .el-dialog__title {
+    color: #303133;
+    font-weight: 600;
+  }
+
+  .el-dialog__headerbtn .el-dialog__close {
+    color: #909399;
+
+    &:hover {
+      color: #409eff;
+    }
+  }
+
+  .el-dialog__body {
+    padding: 16px 24px;
+    color: #606266;
+  }
+
+  .el-dialog__footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 24px;
+    border-top: 1px solid #ebeef5;
+  }
+}

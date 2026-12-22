@@ -5,7 +5,7 @@
       width="480px"
       :close-on-click-modal="false"
       append-to-body
-      class="days-dialog"
+      class="days-dialog config-edit-sub-dialog"
   >
     <div class="dialog-content">
       <div class="checkbox-group">
@@ -60,6 +60,28 @@ const visible = defineModel({type: Boolean, default: false})
   min-width: 80px;
 }
 
+/* 星期药丸：浅色 pill，选中蓝色高亮 */
+.checkbox-group .checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border: 1px solid #dcdfe6;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #606266;
+
+  &:hover {
+    background: #ecf5ff;
+    border-color: #c6e2ff;
+  }
+
+  &:has(input:checked) {
+    background: #ecf5ff;
+    border-color: #409eff;
+    color: #409eff;
+  }
+}
+
 .el-button.is-disabled {
   background-color: #e0e0e0;
   color: #999;
@@ -86,6 +108,28 @@ const visible = defineModel({type: Boolean, default: false})
   .checkbox-label {
     min-width: 65px;
     font-size: 0.85rem;
+  }
+}
+</style>
+
+<style lang="scss">
+@use "@scss/config-edit-light.scss" as *;
+
+/* 浅色外壳：全局暗色已按 config-edit-sub-dialog 标记排除（global-popup） */
+.el-dialog.days-dialog {
+  @include config-edit-shell;
+}
+
+/* 弹窗响应宽度 */
+@media (max-width: 768px) {
+  .el-dialog.days-dialog {
+    width: 90% !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .el-dialog.days-dialog {
+    width: 95% !important;
   }
 }
 </style>

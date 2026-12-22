@@ -7,7 +7,7 @@
     </div>
     <div class="form-group stygianOnslaught">
       <label>指定刷取战场（可选）：</label>
-      <el-select
+      <el-select popper-class="config-edit-popper"
           v-model="config.autoStygianOnslaught.bossNum"
           placeholder="请选择"
           clearable style="width: 80%"

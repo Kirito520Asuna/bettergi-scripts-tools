@@ -74,7 +74,7 @@
     </div>
     <div class="form-group common">
       <label>执行类型：</label>
-      <el-select
+      <el-select popper-class="config-edit-popper"
           v-model="config.runType"
           placeholder="请选择执行类型"
           clearable style="width: 80%"

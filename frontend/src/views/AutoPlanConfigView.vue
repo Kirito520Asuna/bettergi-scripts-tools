@@ -26,6 +26,7 @@ import {getHostPrefix} from "@utils/ApiRequest.js";
 import Fixed from "@component/Fixed.vue";
 import ConfigToolbar from "@component/auto-plan/ConfigToolbar.vue";
 import ConfigCard from "@component/auto-plan/ConfigCard.vue";
+import ConfigEditDialog from "@component/auto-plan/ConfigEditDialog.vue";
 import ApiDialog from "@component/auto-plan/ApiDialog.vue";
 import MoreSettingsDialog from "@component/auto-plan/MoreSettingsDialog.vue";
 import DaysDialog from "@component/auto-plan/DaysDialog.vue";
@@ -474,6 +475,71 @@ const addConfig = (config = undefined) => {
   // console.log("addConfig", JSON.stringify(newConfig))
   changSortConfigs()
   // 强制更新状态
+  nextTick(() => {
+    updateSelectAllState()
+  })
+}
+// 编辑/新增弹窗：草稿深拷贝生成，保存才回写原配置/入列，取消直接丢弃
+const showConfigEditDialog = ref(false)
+const editingConfig = ref(null)
+const editingTarget = ref(null)
+const editingIsNew = ref(false)
+const editingIndex = ref(0)
+/**
+ * 打开编辑弹窗（生成草稿）
+ * @param {Object} config 原配置
+ * @param {number} index 列表下标
+ * @returns {void}
+ */
+const openConfigEdit = (config, index) => {
+  editingTarget.value = config
+  editingIsNew.value = false
+  editingIndex.value = index
+  editingConfig.value = JSON.parse(JSON.stringify(config))
+  showConfigEditDialog.value = true
+}
+/**
+ * 打开新增弹窗（默认配置草稿）
+ * @returns {void}
+ */
+const openConfigAdd = () => {
+  editingTarget.value = null
+  editingIsNew.value = true
+  editingIndex.value = configs.value.length
+  editingConfig.value = JSON.parse(JSON.stringify(defaultConfig))
+  showConfigEditDialog.value = true
+}
+/**
+ * 草稿回写原配置：嵌套对象逐层合并保留响应式引用
+ * @param {Object} target 原配置
+ * @param {Object} draft 草稿
+ * @returns {void}
+ */
+const applyDraft = (target, draft) => {
+  Object.keys(draft).forEach(key => {
+    const val = draft[key]
+    if (val && typeof val === 'object' && !Array.isArray(val)
+        && target[key] && typeof target[key] === 'object' && !Array.isArray(target[key])) {
+      Object.assign(target[key], val)
+    } else {
+      target[key] = val
+    }
+  })
+}
+/**
+ * 保存：新增入列/编辑回写，随后重排序
+ * @returns {void}
+ */
+const saveConfigEdit = () => {
+  const draft = editingConfig.value
+  if (!draft) return
+  if (editingIsNew.value) {
+    configs.value.push(draft)
+    initConfigsId()
+  } else if (editingTarget.value) {
+    applyDraft(editingTarget.value, draft)
+  }
+  changSortConfigs()
   nextTick(() => {
     updateSelectAllState()
   })
@@ -1063,12 +1129,11 @@ const handleConfigSelection = (configId, isSelected) => {
   }
 }
 
-// 卡片空白区点击切换选中；内部控件（输入框/开关/按钮/复选框等）的点击不触发，
-// 避免与控件自身事件双重切换互相抵消（复选框点了没反应的根因）
-const handleCardClick = (configId, event) => {
-  if (!multiSelectEnabled.value) return
+// 卡片空白区点击打开编辑弹窗；内部控件（输入框/开关/按钮/复选框等）的点击不触发，
+// 避免与控件自身事件双重触发互相抵消；多选勾选走复选框/全选
+const handleCardClick = (config, index, event) => {
   if (event.target.closest('input, select, textarea, button, label, a, .el-checkbox, .el-switch, .el-select, .el-input, .el-autocomplete, .config-btn')) return
-  handleConfigSelection(configId, !isConfigSelected(configId))
+  openConfigEdit(config, index)
 }
 
 const batchUpdate = () => {
@@ -1181,7 +1246,7 @@ const editPlanGlobalInfo = async (show = true) => {
           @cloud="handleCloud"
           @show-api="handleApi"
           @edit-global="editPlanGlobalInfo"
-          @add-config="addConfig()"
+          @add-config="openConfigAdd()"
           @remove-all="removeConfigAll"
           @sort="debouncedSort"
           @remove-multiple="removeConfigMultiple"
@@ -1202,32 +1267,19 @@ const editPlanGlobalInfo = async (show = true) => {
               :key="index"
               v-show="!isHidden(config)"
               :class="{ 'selected': isConfigSelected(config.id) }"
-              @click="handleCardClick(config.id, $event)"
+              @click="handleCardClick(config, index, $event)"
               :config="config"
               :index="index"
               :run-types="runTypes"
               :multi-select-enabled="multiSelectEnabled"
               :selected="isConfigSelected(config.id)"
-              :domain-types="domainTypes"
-              :exclude-domain-types="excludeDomainTypes"
-              :domains="domains"
-              :materials="materialsALL"
-              :ley-line-outcrop-types="leyLineOutcropTypes"
-              :country-list="countryList || []"
-              :boss-list="bossList"
               @select="(val) => handleConfigSelection(config.id, val)"
               @remove="removeConfig(config.id)"
               @copy="addConfig(config)"
-              @sort="debouncedSort"
-              @open-days="handleCurrentConfig(config,'show-day')"
-              @open-physical-domain="handleCurrentConfig(config,'show-physical-domain')"
-              @open-physical-stygian="handleCurrentConfig(config,'show-physical-stygianOnslaught')"
-              @open-more-settings="handleMoreSettings(config)"
-              @specify-date="specifyDate(config)"
           />
 
           <!-- 添加配置占位卡片 -->
-          <div class="add-config-placeholder" @click="addConfig()">
+          <div class="add-config-placeholder" @click="openConfigAdd()">
             <div class="placeholder-icon">+</div>
             <div class="placeholder-text">添加新配置</div>
             <div class="placeholder-hint">点击创建新的执行计划</div>
@@ -1281,6 +1333,30 @@ const editPlanGlobalInfo = async (show = true) => {
             :physical="currentConfig.autoStygianOnslaught.physical"
             show-count
             @update-order="updatePhysicalOrder(currentConfig)"
+        />
+
+        <!-- 编辑/新增弹窗：表单编辑草稿，子弹窗（执行日/树脂/高级）作用于草稿 -->
+        <ConfigEditDialog
+            v-if="editingConfig"
+            v-model="showConfigEditDialog"
+            :config="editingConfig"
+            :is-new="editingIsNew"
+            :index="editingIndex"
+            :run-types="runTypes"
+            :domain-types="domainTypes"
+            :exclude-domain-types="excludeDomainTypes"
+            :domains="domains"
+            :materials="materialsALL"
+            :ley-line-outcrop-types="leyLineOutcropTypes"
+            :country-list="countryList || []"
+            :boss-list="bossList"
+            @save="saveConfigEdit"
+            @sort="debouncedSort"
+            @open-days="handleCurrentConfig(editingConfig,'show-day')"
+            @open-physical-domain="handleCurrentConfig(editingConfig,'show-physical-domain')"
+            @open-physical-stygian="handleCurrentConfig(editingConfig,'show-physical-stygianOnslaught')"
+            @open-more-settings="handleMoreSettings(editingConfig)"
+            @specify-date="specifyDate(editingConfig)"
         />
 
         <!-- 主内容区保持原样，只在最外层加一个抽屉 -->

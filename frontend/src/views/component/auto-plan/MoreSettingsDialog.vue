@@ -5,7 +5,7 @@
       width="480px"
       :close-on-click-modal="false"
       append-to-body
-      class="more-settings-dialog"
+      class="more-settings-dialog config-edit-sub-dialog"
   >
     <div class="dialog-content">
       <!-- 地脉高级选项 -->
@@ -23,7 +23,7 @@
           />
         </div>
 
-        <div style="margin-bottom: 12px; font-weight: 600; color: #d1d5db;">
+        <div style="margin-bottom: 12px; font-weight: 600; color: #606266;">
           功能选项：
         </div>
 
@@ -75,7 +75,7 @@
               :max="10"
               style="width: 120px"
           />
-          <span style="color: #f87171; margin-left: 8px;">
+          <span style="color: #f56c6c; margin-left: 8px;">
       角色死亡后回神像恢复并重试
     </span>
         </div>
@@ -278,6 +278,28 @@ const visible = defineModel({type: Boolean, default: false})
     input:focus {
       box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.15);
     }
+  }
+}
+</style>
+
+<style lang="scss">
+@use "@scss/config-edit-light.scss" as *;
+
+/* 浅色外壳：全局暗色已按 config-edit-sub-dialog 标记排除（global-popup） */
+.el-dialog.more-settings-dialog {
+  @include config-edit-shell;
+}
+
+/* 弹窗响应宽度 */
+@media (max-width: 768px) {
+  .el-dialog.more-settings-dialog {
+    width: 90% !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .el-dialog.more-settings-dialog {
+    width: 95% !important;
   }
 }
 </style>

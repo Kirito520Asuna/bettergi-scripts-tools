@@ -2,7 +2,7 @@
   <div class="boss-section">
     <div class="form-group boss">
       <label>Boss 名称：</label>
-      <el-select
+      <el-select popper-class="config-edit-popper"
           v-model="config.autoBoss.bossName"
           placeholder="请选择或输入 Boss"
           allow-create

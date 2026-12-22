@@ -16,7 +16,7 @@
     <!-- 新增 type 选择器 -->
     <div class="form-group domain">
       <label>秘境类型：</label>
-      <el-select
+      <el-select popper-class="config-edit-popper"
           v-model="config.selectedType"
           @change="handleSundaySelection(config)"
           placeholder="请选择秘境类型"
@@ -33,7 +33,7 @@
     <!-- 秘境选择（根据 selectedType 过滤） -->
     <div class="form-group domain" v-if="!config.autoDomain.sundaySelectedDomain">
       <label>秘境：</label>
-      <el-select
+      <el-select popper-class="config-edit-popper"
           v-model="config.autoDomain.domainName"
           placeholder="请选择或输入秘境"
           clearable
@@ -50,7 +50,7 @@
     </div>
     <div class="form-group domain" v-else>
       <label>秘境：</label>
-      <el-select
+      <el-select popper-class="config-edit-popper"
           v-model="config.autoDomain.domainName"
           placeholder="请选择或输入秘境"
           clearable
@@ -69,7 +69,7 @@
     <div class="form-group domain"
          v-if="config.autoDomain.domainName&&domainMap.get(config.autoDomain.domainName)?.hasOrder">
       <label>周日/限时材料：</label>
-      <el-select
+      <el-select popper-class="config-edit-popper"
           v-model="config.autoDomain.sundaySelectedValue"
           placeholder="请选择材料"
           clearable style="width: 80%"
@@ -85,7 +85,7 @@
     <div class="form-group domain"
          v-else-if="(!config.autoDomain.domainName)&&config.selectedType&&!excludeDomainTypes.includes(config.selectedType)">
       <label>周日/限时材料：</label>
-      <el-select
+      <el-select popper-class="config-edit-popper"
           v-model="config.autoDomain.sundaySelectedDomain"
           @change="handleSundaySelection(config)"
           placeholder="请选择或输入材料"

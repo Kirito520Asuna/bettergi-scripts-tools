@@ -2,7 +2,7 @@
   <div class="leyLineOutcrop-section">
     <div class="form-group leyLineOutcrop">
       <label>地脉类型：</label>
-      <el-select
+      <el-select popper-class="config-edit-popper"
           v-model="config.autoLeyLineOutcrop.leyLineOutcropType"
           placeholder="请选择地脉类型"
           clearable style="width: 80%"
@@ -17,7 +17,7 @@
     </div>
     <div class="form-group leyLineOutcrop">
       <label>国家/地区：</label>
-      <el-select
+      <el-select popper-class="config-edit-popper"
           v-model="config.autoLeyLineOutcrop.country"
           placeholder="请(选择/输入)国家/地区"
           clearable

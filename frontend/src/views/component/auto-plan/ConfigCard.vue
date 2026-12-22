@@ -7,44 +7,111 @@
     ></el-checkbox>
     <h3>#{{ index }} 配置</h3>
     <hr/>
-    <CommonSection
-        :config="config"
-        :run-types="runTypes"
-        @sort="emit('sort')"
-        @open-days="emit('open-days')"
-    />
 
-    <DomainSection
-        v-if="config.runType === runTypes[0]"
-        :config="config"
-        :domain-types="domainTypes"
-        :exclude-domain-types="excludeDomainTypes"
-        :domains="domains"
-        :materials="materials"
-        @specify-date="emit('specify-date')"
-        @open-physical="emit('open-physical-domain')"
-    />
-    <LeyLineSection
-        v-else-if="config.runType === runTypes[1]"
-        :config="config"
-        :ley-line-outcrop-types="leyLineOutcropTypes"
-        :country-list="countryList"
-        @more-settings="emit('open-more-settings')"
-    />
-    <StygianSection
-        v-else-if="config.runType === runTypes[2]"
-        :config="config"
-        @open-physical="emit('open-physical-stygian')"
-    />
-    <BossSection
-        v-else-if="config.runType === runTypes[3]"
-        :config="config"
-        :boss-list="bossList"
-        @more-settings="emit('open-more-settings')"
-    />
+    <!-- 展示态：只读摘要，编辑走弹窗 -->
+    <div class="view-group">
+      <label>执行顺序：</label>
+      <div class="view-value narrow">{{ config.order }}</div>
+    </div>
+    <div class="view-badges">
+      <span class="view-badge" :class="{ on: config.enable }">{{ config.enable ? '启用计划' : '忽略计划' }}</span>
+      <span class="view-badge" :class="{ on: config.record }">{{ config.record ? '记录计划' : '忽略记录' }}</span>
+      <span class="view-badge" :class="{ on: config.cultivate }">{{ config.cultivate ? '培养计划' : '日常计划' }}</span>
+    </div>
+    <div class="view-group">
+      <label>执行日：</label>
+      <div class="view-value">
+        {{ config.days?.length > 0 ? (config.dayName || '已选择 ' + config.days.length + ' 天') : '每天执行' }}
+      </div>
+    </div>
+    <div class="view-group">
+      <label>执行类型：</label>
+      <div class="view-value">{{ config.runType || '未选择' }}</div>
+    </div>
+
+    <!-- 秘境摘要 -->
+    <template v-if="config.runType === runTypes[0]">
+      <div class="view-group">
+        <label>秘境类型：</label>
+        <div class="view-value">{{ config.selectedType || '未选择' }}</div>
+      </div>
+      <div class="view-group">
+        <label>秘境：</label>
+        <div class="view-value">{{ config.autoDomain?.domainName || '未选择' }}</div>
+      </div>
+      <div class="view-group">
+        <label>队伍名称：</label>
+        <div class="view-value">{{ config.autoDomain?.partyName || '默认队伍' }}</div>
+      </div>
+      <div class="view-group">
+        <label>副本轮数：</label>
+        <div class="view-value narrow">{{ config.autoDomain?.domainRoundNum ?? 1 }}</div>
+      </div>
+      <div class="view-group">
+        <label>树脂使用顺序：</label>
+        <div class="view-value">{{ domainPhysicalText }}</div>
+      </div>
+    </template>
+
+    <!-- 地脉摘要 -->
+    <template v-else-if="config.runType === runTypes[1]">
+      <div class="view-group">
+        <label>地脉类型：</label>
+        <div class="view-value">{{ config.autoLeyLineOutcrop?.leyLineOutcropType || '未选择' }}</div>
+      </div>
+      <div class="view-group">
+        <label>国家/地区：</label>
+        <div class="view-value">{{ config.autoLeyLineOutcrop?.country || '未选择' }}</div>
+      </div>
+      <div class="view-group">
+        <label>刷取次数：</label>
+        <div class="view-value narrow">{{ config.autoLeyLineOutcrop?.count ?? 1 }}</div>
+      </div>
+      <div class="view-group">
+        <label>使用队伍：</label>
+        <div class="view-value">{{ config.autoLeyLineOutcrop?.team || '默认队伍' }}</div>
+      </div>
+      <div class="view-group" v-if="config.autoLeyLineOutcrop?.friendshipTeam">
+        <label>好感队伍：</label>
+        <div class="view-value">{{ config.autoLeyLineOutcrop.friendshipTeam }}</div>
+      </div>
+    </template>
+
+    <!-- 幽境摘要 -->
+    <template v-else-if="config.runType === runTypes[2]">
+      <div class="view-group">
+        <label>队伍名称：</label>
+        <div class="view-value">{{ config.autoStygianOnslaught?.fightTeamName || '默认队伍' }}</div>
+      </div>
+      <div class="view-group">
+        <label>刷取战场：</label>
+        <div class="view-value">{{ bossNumText }}</div>
+      </div>
+      <div class="view-group" v-if="config.autoStygianOnslaught?.specifyResinUse">
+        <label>树脂使用顺序：</label>
+        <div class="view-value">{{ stygianPhysicalText }}</div>
+      </div>
+    </template>
+
+    <!-- Boss 摘要 -->
+    <template v-else-if="config.runType === runTypes[3]">
+      <div class="view-group">
+        <label>Boss 名称：</label>
+        <div class="view-value">{{ config.autoBoss?.bossName || '未选择' }}</div>
+      </div>
+      <div class="view-group">
+        <label>队伍名称：</label>
+        <div class="view-value">{{ config.autoBoss?.teamName || '默认队伍' }}</div>
+      </div>
+      <div class="view-group">
+        <label>讨伐次数：</label>
+        <div class="view-value">
+          {{ config.autoBoss?.specifyRunCount ? (config.autoBoss?.runCount ?? 1) + ' 次' : '刷至树脂耗尽' }}
+        </div>
+      </div>
+    </template>
 
     <div class="config-btn">
-      <!-- 删除按钮 -->
       <button class="btn danger" @click="emit('remove')">🗑️ 删除</button>
       <button class="btn btn-submit" @click="emit('copy')">拷贝一份</button>
     </div>
@@ -52,14 +119,10 @@
 </template>
 
 <script setup>
-import CommonSection from "@component/auto-plan/CommonSection.vue";
-import DomainSection from "@component/auto-plan/DomainSection.vue";
-import LeyLineSection from "@component/auto-plan/LeyLineSection.vue";
-import StygianSection from "@component/auto-plan/StygianSection.vue";
-import BossSection from "@component/auto-plan/BossSection.vue";
+import {computed} from 'vue'
 
-defineProps({
-  /** 单条计划配置（reactive 对象，直接修改字段） */
+const props = defineProps({
+  /** 单条计划配置（reactive 对象，展示态只读） */
   config: {type: Object, required: true},
   /** 列表下标（仅展示用） */
   index: {type: Number, default: 0},
@@ -69,26 +132,21 @@ defineProps({
   multiSelectEnabled: {type: Boolean, default: false},
   /** 当前配置是否被选中 */
   selected: {type: Boolean, default: false},
-  /** 秘境类型选项列表 */
-  domainTypes: {type: Array, default: () => []},
-  /** 排除限时材料逻辑的秘境类型 */
-  excludeDomainTypes: {type: Array, default: () => []},
-  /** 全部秘境数据 */
-  domains: {type: Array, default: () => []},
-  /** 全部限时/周日材料数据 */
-  materials: {type: Array, default: () => []},
-  /** 地脉类型选项列表 */
-  leyLineOutcropTypes: {type: Array, default: () => []},
-  /** 国家/地区列表 */
-  countryList: {type: Array, default: () => []},
-  /** Boss 列表 */
-  bossList: {type: Array, default: () => []},
 })
-const emit = defineEmits([
-  'select', 'remove', 'copy', 'sort',
-  'open-days', 'open-physical-domain', 'open-physical-stygian',
-  'open-more-settings', 'specify-date',
-])
+const emit = defineEmits(['select', 'remove', 'copy'])
+
+/** 秘境树脂使用顺序摘要 */
+const domainPhysicalText = computed(() =>
+    props.config.autoDomain?.physical?.filter(p => p.open).map(p => p.name).join(' → ') || '未选择'
+)
+/** 幽境自定义树脂使用顺序摘要 */
+const stygianPhysicalText = computed(() =>
+    props.config.autoStygianOnslaught?.physical?.filter(p => p.open).map(p => p.name + p.count + '次').join(' → ') || '未选择'
+)
+/** 幽境战场编号文案 */
+const bossNumText = computed(() =>
+    ({1: '战场一', 2: '战场二', 3: '战场三'})[props.config.autoStygianOnslaught?.bossNum] || '未指定'
+)
 </script>
 
 <style scoped lang="scss">
@@ -104,9 +162,10 @@ const emit = defineEmits([
   height: 0 !important;
 }
 
-/* 配置项卡片 */
+/* 配置项卡片：点击空白区进入编辑弹窗 */
 .config-item {
   max-width: 300px;
+  cursor: pointer;
   background: linear-gradient(135deg, #b6b2b6, #91dcd6);
   border: 1px solid #b9bcc6;
   border-radius: 12px;
@@ -145,16 +204,68 @@ const emit = defineEmits([
   }
 }
 
+/* 展示态只读行：label + 白色值盒（沿用编辑态输入框观感） */
+.view-group {
+  margin-bottom: 8px;
+
+  label {
+    display: block;
+    font-size: 0.9rem;
+    color: #606266;
+    margin-bottom: 4px;
+  }
+
+  .view-value {
+    padding: 8px 12px;
+    border: 1px solid #dcdfe6;
+    border-radius: 6px;
+    background: #fff;
+    color: #333;
+    font-size: 1rem;
+    min-height: 32px;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &.narrow {
+      width: 40%;
+    }
+  }
+}
+
+/* 状态徽章：沿用开关药丸观感的静态 chip */
+.view-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+
+  .view-badge {
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: #787878;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+
+    &.on {
+      background: #3b82f6;
+    }
+  }
+}
+
 /* 配置按钮容器 - 均匀分布 */
 .config-btn {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   margin-top: auto;
   padding: 8px 0;
 
-  /* 确保按钮在容器中有合适的最小宽度 */
+  /* 两按钮均分卡片宽度 */
   .btn {
     flex: 1;
     min-width: 120px;
@@ -201,72 +312,31 @@ const emit = defineEmits([
 
 /* 响应式设计 */
 @media (max-width: 768px) {
-  .config-item {
-    max-width: 100%;
-    padding: 8px;
-    border-radius: 10px;
+  .view-group {
+    margin-bottom: 6px;
 
-    h3 {
-      font-size: 0.9rem;
-    }
-  }
-
-  .config-btn {
-    gap: 8px;
-    margin-top: 12px;
-    padding: 6px 0;
-
-    .btn {
-      min-width: 100px;
+    label {
       font-size: 0.85rem;
     }
-  }
 
-  .btn.btn-submit,
-  .btn.danger {
-    padding: 8px 16px;
-    font-size: 0.9rem;
-    border-radius: 7px;
+    .view-value {
+      padding: 7px 10px;
+      font-size: 0.9rem;
+    }
   }
 }
 
 @media (max-width: 480px) {
-  .config-item {
-    padding: 7px;
-    border-radius: 8px;
-    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08);
+  .view-group {
+    margin-bottom: 5px;
 
-    &:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12);
-    }
-
-    h3 {
-      font-size: 0.85rem;
-    }
-  }
-
-  .config-btn {
-    gap: 6px;
-    margin-top: 10px;
-    padding: 5px 0;
-
-    .btn {
-      min-width: 85px;
+    label {
       font-size: 0.8rem;
     }
-  }
 
-  .btn.btn-submit,
-  .btn.danger {
-    padding: 7px 14px;
-    font-size: 0.85rem;
-    border-radius: 6px;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
-
-    &:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+    .view-value {
+      padding: 6px 9px;
+      font-size: 0.85rem;
     }
   }
 }

@@ -6,7 +6,7 @@
       direction="rtl"
       :close-on-click-modal="false"
       append-to-body
-      class="physical-order-dialog"
+      class="physical-order-dialog config-edit-sub-dialog"
   >
     <div class="dialog-content">
       <div class="selector-title" v-if="showDragTitle">拖拽调整顺序</div>
@@ -163,6 +163,28 @@ const visible = defineModel({type: Boolean, default: false})
 
   .physical-name {
     font-size: 0.85rem;
+  }
+}
+</style>
+
+<style lang="scss">
+@use "@scss/config-edit-light.scss" as *;
+
+/* 浅色外壳：全局暗色已按 config-edit-sub-dialog 标记排除（global-popup） */
+.el-dialog.physical-order-dialog {
+  @include config-edit-shell;
+}
+
+/* 弹窗响应宽度 */
+@media (max-width: 768px) {
+  .el-dialog.physical-order-dialog {
+    width: 90% !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .el-dialog.physical-order-dialog {
+    width: 95% !important;
   }
 }
 </style>
