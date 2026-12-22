@@ -67,6 +67,10 @@
   }
 
   .el-dialog__footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
     border-top: 1px solid rgba(255, 255, 255, 0.08);
     padding: 14px 24px;
   }
