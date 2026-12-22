@@ -5,6 +5,7 @@
       :with-header="true"
       :close-on-press-escape="true"
       :modal="true"
+      append-to-body
       class="batch-drawer"
   >
     <template #header>
@@ -116,11 +117,7 @@ const visible = defineModel({type: Boolean, default: false})
 
 /* 抽屉自定义样式 */
 .batch-drawer {
-  --el-drawer-bg-color: rgba(206, 33, 33, 0.96);
-  --el-drawer-border-color: #1b3e8f;
   min-width: 60% !important;
-  background: #fadbd8;
-  backdrop-filter: blur(6px);
 }
 
 .drawer-content {
@@ -423,4 +420,10 @@ const visible = defineModel({type: Boolean, default: false})
     }
   }
 }
+</style>
+
+<style lang="scss">
+@use '@scss/auto-plan-dark-glass.scss' as glass;
+
+@include glass.popup('.batch-drawer', true);
 </style>

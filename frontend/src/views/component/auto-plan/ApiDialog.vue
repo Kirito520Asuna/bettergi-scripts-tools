@@ -88,3 +88,72 @@ const copyToClipboard = (text) => {
   CopyToClipboard(text)
 };
 </script>
+
+<style lang="scss">
+@use '@scss/auto-plan-dark-glass.scss' as glass;
+
+/* 黑色毛玻璃弹窗（append-to-body teleport 到 body，需非 scoped） */
+@include glass.popup('.api-config-dialog');
+
+/* API 卡片专属暗色 */
+.api-config-dialog {
+  .el-dialog__body {
+    padding: 20px 24px;
+  }
+
+  .dialog-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #f3f4f6;
+    font-weight: 600;
+
+    .el-icon {
+      color: #7dd3fc;
+    }
+  }
+
+  .api-item {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-left: 3px solid #409eff;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-left-color: #7dd3fc;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  .api-name {
+    color: #e5e7eb;
+  }
+
+  .api-value-container {
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .api-value {
+    color: #7dd3fc;
+  }
+
+  .api-dialog-content {
+    &::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.35);
+      }
+    }
+  }
+
+  .empty-state {
+    color: #9ca3af;
+  }
+}
+</style>

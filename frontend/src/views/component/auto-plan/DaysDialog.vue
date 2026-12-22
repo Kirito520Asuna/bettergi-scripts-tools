@@ -5,6 +5,7 @@
       width="480px"
       :close-on-click-modal="false"
       append-to-body
+      class="days-dialog"
   >
     <div class="dialog-content">
       <div class="checkbox-group">
@@ -87,4 +88,10 @@ const visible = defineModel({type: Boolean, default: false})
     font-size: 0.85rem;
   }
 }
+</style>
+
+<style lang="scss">
+@use '@scss/auto-plan-dark-glass.scss' as glass;
+
+@include glass.popup('.days-dialog');
 </style>

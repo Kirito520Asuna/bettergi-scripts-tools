@@ -5,6 +5,7 @@
       width="480px"
       :close-on-click-modal="false"
       append-to-body
+      class="more-settings-dialog"
   >
     <div class="dialog-content">
       <!-- 地脉高级选项 -->
@@ -22,7 +23,7 @@
           />
         </div>
 
-        <div style="margin-bottom: 12px; font-weight: 600; color: var(--el-text-color-primary);">
+        <div style="margin-bottom: 12px; font-weight: 600; color: #d1d5db;">
           功能选项：
         </div>
 
@@ -74,7 +75,7 @@
               :max="10"
               style="width: 120px"
           />
-          <span style="color: red; margin-left: 8px;">
+          <span style="color: #f87171; margin-left: 8px;">
       角色死亡后回神像恢复并重试
     </span>
         </div>
@@ -279,4 +280,10 @@ const visible = defineModel({type: Boolean, default: false})
     }
   }
 }
+</style>
+
+<style lang="scss">
+@use '@scss/auto-plan-dark-glass.scss' as glass;
+
+@include glass.popup('.more-settings-dialog');
 </style>

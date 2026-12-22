@@ -5,6 +5,8 @@
       width="520px"
       direction="rtl"
       :close-on-click-modal="false"
+      append-to-body
+      class="physical-order-dialog"
   >
     <div class="dialog-content">
       <div class="selector-title" v-if="showDragTitle">拖拽调整顺序</div>
@@ -163,4 +165,10 @@ const visible = defineModel({type: Boolean, default: false})
     font-size: 0.85rem;
   }
 }
+</style>
+
+<style lang="scss">
+@use '@scss/auto-plan-dark-glass.scss' as glass;
+
+@include glass.popup('.physical-order-dialog');
 </style>

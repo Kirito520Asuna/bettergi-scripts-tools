@@ -5,6 +5,7 @@
       :with-header="true"
       :close-on-press-escape="true"
       :modal="true"
+      append-to-body
       class="result-drawer"
   >
     <template #header>
@@ -94,11 +95,7 @@ const copyToClipboard = (text) => {
 
 /* 抽屉自定义样式 */
 .result-drawer {
-  --el-drawer-bg-color: rgba(206, 33, 33, 0.96);
-  --el-drawer-border-color: #1b3e8f;
   min-width: 80% !important;
-  background: #fadbd8;
-  backdrop-filter: blur(6px);
 }
 
 .drawer-content {
@@ -251,4 +248,10 @@ const copyToClipboard = (text) => {
     font-size: 0.95rem;
   }
 }
+</style>
+
+<style lang="scss">
+@use '@scss/auto-plan-dark-glass.scss' as glass;
+
+@include glass.popup('.result-drawer', true);
 </style>

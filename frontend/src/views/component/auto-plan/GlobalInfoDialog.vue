@@ -4,6 +4,8 @@
       title="全局配置"
       width="520px"
       :close-on-click-modal="false"
+      append-to-body
+      class="global-info-dialog"
   >
     <div class="dialog-content" v-if="info">
       <div class="form-group">
@@ -164,4 +166,10 @@ const visible = defineModel({type: Boolean, default: false})
     }
   }
 }
+</style>
+
+<style lang="scss">
+@use '@scss/auto-plan-dark-glass.scss' as glass;
+
+@include glass.popup('.global-info-dialog');
 </style>
