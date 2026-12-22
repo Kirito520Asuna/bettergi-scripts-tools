@@ -10,6 +10,8 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.IService;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.Serializable;
+
 /**
  * @Author yan
  * @Date 2026/9/2 11:09:03
@@ -55,7 +57,7 @@ public interface IServicePlus<T> extends IService<T> {
     @Transactional(rollbackFor = Exception.class)
     default  T saveOrUpdateById(T entity) {
         Object id = getIdValue(entity);
-        if (ObjectUtils.isNotNull(id)) updateById(entity);
+        if (ObjectUtils.isNotNull(id)&&getById((Serializable) id)!=null) updateById(entity);
         else save(entity);
         return entity;
     }

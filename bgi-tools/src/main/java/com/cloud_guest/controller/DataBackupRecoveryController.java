@@ -73,11 +73,7 @@ public class DataBackupRecoveryController implements AbsPage {
     public Result backupPage(@RequestParam Long pageNumber, @RequestParam Long pageSize) {
         PageUtils.startPage(pageNumber, pageSize);
         List<BackupInfo> list = dataBackupRecoveryService.list();
-        ResultPage<BackupInfo> data = listToPage(list);
-        List<BackUp> backUpList = data.getList().stream()
-                .map(info-> ClassConvert.convert(BackupInfo.class, BackUp.class, info))
-                .toList();
-        return Result.ok(pageToVoPage(data, backUpList));
+        return Result.ok(listToPage(list, info-> ClassConvert.convert(BackupInfo.class, BackUp.class, info)));
     }
     @SneakyThrows
     @SysLog
