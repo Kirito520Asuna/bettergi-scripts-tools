@@ -1050,7 +1050,7 @@ const isConfigSelected = (configId) => {
 
 // 处理选中状态变化
 const handleConfigSelection = (configId, isSelected) => {
-  if (multiSelectEnabled) {
+  if (multiSelectEnabled.value) {
     if (isSelected) {
       batchJson.value.selectedConfigs.add(configId)
     } else {
@@ -1061,6 +1061,14 @@ const handleConfigSelection = (configId, isSelected) => {
       updateSelectAllState()
     })
   }
+}
+
+// 卡片空白区点击切换选中；内部控件（输入框/开关/按钮/复选框等）的点击不触发，
+// 避免与控件自身事件双重切换互相抵消（复选框点了没反应的根因）
+const handleCardClick = (configId, event) => {
+  if (!multiSelectEnabled.value) return
+  if (event.target.closest('input, select, textarea, button, label, a, .el-checkbox, .el-switch, .el-select, .el-input, .el-autocomplete, .config-btn')) return
+  handleConfigSelection(configId, !isConfigSelected(configId))
 }
 
 const batchUpdate = () => {
@@ -1194,7 +1202,7 @@ const editPlanGlobalInfo = async (show = true) => {
               :key="index"
               v-show="!isHidden(config)"
               :class="{ 'selected': isConfigSelected(config.id) }"
-              @click="handleConfigSelection(config.id, !isConfigSelected(config.id))"
+              @click="handleCardClick(config.id, $event)"
               :config="config"
               :index="index"
               :run-types="runTypes"
