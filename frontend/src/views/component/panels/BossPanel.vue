@@ -237,33 +237,6 @@ $line: #eef1f5;
 $ink: #0f172a;
 $muted: #94a3b8;
 
-.panel-shell {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  padding: 20px 24px 0;
-  box-sizing: border-box;
-  overflow: hidden;
-}
-
-.panel-scroll {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  padding: 16px 0 24px;
-  scrollbar-width: thin;
-  scrollbar-color: #cbd5e1 transparent;
-
-  &::-webkit-scrollbar {
-    width: 5px;
-  }
-  &::-webkit-scrollbar-thumb {
-    background: #cbd5e1;
-    border-radius: 4px;
-  }
-}
-
 /* ═══════ 吸顶工具栏 ═══════ */
 .boss-toolbar {
   position: sticky;

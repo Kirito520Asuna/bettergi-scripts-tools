@@ -1,5 +1,33 @@
 /* ═══════ 面板共享样式：从 ConstantsView.vue 迁移 ═══════ */
 
+/* 面板外壳：标题栏固定 + 内容区自滚 */
+.panel-shell {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 24px 0;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.panel-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 0 24px;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+
+  &::-webkit-scrollbar {
+    width: 5px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+  }
+}
+
 /* 按钮基础样式（原挂在 .constants-container 下，子组件需自带） */
 .btn {
   display: inline-flex;
