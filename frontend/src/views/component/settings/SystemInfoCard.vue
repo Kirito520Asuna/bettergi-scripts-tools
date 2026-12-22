@@ -96,14 +96,20 @@ const systemInfo = ref(null)
 const autoRefresh = ref(false)
 const systemInfoList = ref([])
 const activeHostIndex = ref(0)
+const loading = ref(false)
 
 const loadSystemInfo = async () => {
+  // 防重叠：自动刷新间隔与慢加载并发时会叠加请求循环
+  if (loading.value) return
+  loading.value = true
   try {
     const response = await getAllSystemInfo()
     systemInfoList.value = response
     systemInfo.value = systemInfoList.value[activeHostIndex.value];
   } catch (error) {
     console.error('获取系统信息失败:', error);
+  } finally {
+    loading.value = false
   }
 }
 

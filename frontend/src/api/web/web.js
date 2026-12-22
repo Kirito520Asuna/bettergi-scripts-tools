@@ -52,6 +52,8 @@ export async function restart(restartClickRef, applicationIds, restartTimeout = 
             } else {
                 // ElMessage.error('重启指令发送失败');
             }
+            // 间隔轮询，避免零间隔死循环刷请求
+            await new Promise(resolve => setTimeout(resolve, 1000));
         }
         //等10s
         await new Promise(resolve => setTimeout(resolve, 10 * 1000));
@@ -76,6 +78,8 @@ export async function restart(restartClickRef, applicationIds, restartTimeout = 
             } catch (e) {
                 //忽略异常，继续执行
             }
+            // 间隔轮询，避免零间隔死循环刷请求
+            await new Promise(resolve => setTimeout(resolve, 1000));
         }
         ElMessage.success('重启成功');
     } catch (error) {
@@ -112,6 +116,7 @@ export async function getAllSystemInfo(applicationIds, restartTimeout = 3 * 60 *
 
     let ids = [...list]; // 复制应用程序ID列表
     const startTime = Date.now(); // 记录开始时间
+    let emptyCount = 0; // 连续空响应计数
     // 循环获取系统信息，直到所有应用程序ID都被处理
     while (ids.length > 0) {
         // 检查是否超时
@@ -125,9 +130,15 @@ export async function getAllSystemInfo(applicationIds, restartTimeout = 3 * 60 *
         }
         const key = ids.join(",")
         const systemInfo = await getSystemInfo(key); // 获取系统信息
-        if (systemInfo) {
+        if (systemInfo && ids.includes(systemInfo.applicationId)) {
             ids = ids.filter(id => id !== systemInfo.applicationId)
             systemInfoList.push(systemInfo); // 添加系统信息到列表
+            emptyCount = 0
+        } else {
+            // 响应节点不在剩余列表（或无数据）：间隔等待轮询到其他节点；
+            // 连续空响应超限则带已有结果退出，避免零间隔死循环刷请求
+            if (++emptyCount >= 10) break;
+            await new Promise(resolve => setTimeout(resolve, 500));
         }
     }
 
