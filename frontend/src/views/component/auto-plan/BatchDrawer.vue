@@ -9,10 +9,17 @@
       class="batch-drawer"
   >
     <template #header>
-      <span style="font-weight: bold; color: #409eff;">批量配置</span>
+      <div class="drawer-title">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+             stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3"/>
+          <path d="M1 14h6M9 8h6M17 16h6"/>
+        </svg>
+        <span>批量配置</span>
+      </div>
     </template>
     <div class="drawer-content">
-      <div class="batch-card" style="margin-top: 24px;">
+      <div class="batch-card">
         <div class="card-header">
           <label class="result-key">通用配置</label>
         </div>
@@ -33,7 +40,7 @@
           </div>
         </div>
       </div>
-      <div class="batch-card" style="margin-top: 24px;">
+      <div class="batch-card">
         <div class="card-header">
           <label class="result-key">秘境配置</label>
         </div>
@@ -44,7 +51,7 @@
         </div>
       </div>
 
-      <div class="batch-card" style="margin-top: 24px;">
+      <div class="batch-card">
         <div class="card-header">
           <label class="result-key">地脉配置</label>
         </div>
@@ -59,7 +66,7 @@
                  placeholder="队伍1"/>
         </div>
       </div>
-      <div class="batch-card" style="margin-top: 24px;">
+      <div class="batch-card">
         <div class="card-header">
           <label class="result-key">幽境配置</label>
         </div>
@@ -82,12 +89,68 @@
           </select>
         </div>
       </div>
+      <div class="batch-card">
+        <div class="card-header">
+          <label class="result-key">BOSS配置</label>
+        </div>
+        <div class="batch-item">
+          <label>Boss 名称（可选）：</label>
+          <el-select
+              v-model="batch.autoBoss.bossName"
+              class="boss-select"
+              placeholder="请选择或输入 Boss"
+              allow-create
+              filterable
+              clearable
+          >
+            <el-option
+                v-for="boss in bossList"
+                :key="boss.name"
+                :label="boss?.country ? '[' + boss.country + ']--' + boss.name : boss.name"
+                :value="boss.name"
+            />
+          </el-select>
+        </div>
+        <div class="batch-item">
+          <label>队伍名称（可选）：</label>
+          <input class="limited-input" v-model="batch.autoBoss.teamName"
+                 placeholder="切换到的队伍名称"/>
+        </div>
+        <div class="batch-item">
+          <div class="form-group switch">
+            <el-tooltip
+                :content="'指定讨伐次数,关闭后刷至原粹树脂耗尽；未切换过则不修改'"
+                placement="top"
+            >
+              <el-switch
+                  class="switch-common"
+                  v-model="batch.autoBoss.specifyRunCount"
+                  active-text="启用指定讨伐次数"
+                  inactive-text="忽略指定讨伐次数"
+                  inline-prompt
+              />
+            </el-tooltip>
+          </div>
+        </div>
+        <div class="batch-item" v-if="batch.autoBoss.specifyRunCount === true">
+          <label>讨伐次数（可选）：</label>
+          <input class="limited-input count-input" type="number" min="1" max="99"
+                 v-model.number="batch.autoBoss.runCount" placeholder="1-99"/>
+        </div>
+      </div>
     </div>
 
     <!-- 可选：底部操作 -->
     <template #footer>
-      <div style="text-align: right;">
-        <el-button @click="emit('submit')">📝批量修改</el-button>
+      <div class="drawer-footer">
+        <el-button type="primary" class="drawer-submit-btn" @click="emit('submit')">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"/>
+            <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+          </svg>
+          批量修改
+        </el-button>
       </div>
     </template>
   </el-drawer>
@@ -97,6 +160,8 @@
 defineProps({
   /** 批量修改表单数据（reactive 对象，直接修改字段） */
   batch: {type: Object, required: true},
+  /** Boss 列表：供 Boss 名称下拉选择 */
+  bossList: {type: Array, default: () => []},
 })
 const emit = defineEmits(['submit'])
 const visible = defineModel({type: Boolean, default: false})
@@ -115,104 +180,104 @@ const visible = defineModel({type: Boolean, default: false})
   height: 0 !important;
 }
 
-/* 抽屉自定义样式 */
-.batch-drawer {
-  min-width: 60% !important;
+/* 抽屉标题：渐变文字 + 发光图标 */
+.drawer-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+
+  svg {
+    color: #22d3ee;
+    filter: drop-shadow(0 0 6px rgba(34, 211, 238, 0.6));
+  }
+
+  span {
+    background: linear-gradient(90deg, #22d3ee, #818cf8 55%, #e879f9);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
 }
 
 .drawer-content {
-  padding: 0 16px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 4px 20px 24px;
   height: 100%;
   overflow-y: auto;
-  backdrop-filter: blur(6px);
 }
 
 .batch-card {
-  border-radius: 10px;
+  flex-shrink: 0;
   overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-  background: #e8e8e8;
-  backdrop-filter: blur(10px); /* 毛玻璃效果 */
 }
 
+/* 卡片头：青→蓝→紫渐变带 */
 .card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 12px 16px;
-  background: linear-gradient(135deg, #29cbc5, #cf12e3);
-  border-bottom: 1px solid #e9ecef;
-}
-
-.result-key {
-  background-color: #ffffff;
-  color: #000000;
-  padding: 10px 15px;
-  border-radius: 8px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-  display: inline-block;
-  font-weight: bold;
-  transition: all 0.3s ease;
-
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  }
-}
-
-.result-key {
-  margin: 0;
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: #303133;
+  background: linear-gradient(120deg, #06b6d4, #3b82f6 52%, #a21caf);
 }
 
 .batch-item {
-  margin-bottom: 4px;
-  padding: 16px;
-  border-radius: 8px;
-  transition: all 0.3s ease;
+  padding: 12px 16px;
+
+  & + .batch-item {
+    padding-top: 0;
+  }
 
   label {
-    font-weight: 500;
-    color: #495057;
-    margin-bottom: 8px;
     display: block;
+    margin-bottom: 8px;
+    font-weight: 500;
   }
 
   .limited-input {
     width: 20%;
     padding: 10px 12px;
-    border: 1px solid #ced4da;
-    border-radius: 4px;
-    transition: border-color 0.3s ease;
+    border-radius: 10px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 
     &:focus {
       outline: none;
-      border-color: #409eff;
-      box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.2);
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
     }
+  }
+
+  .count-input {
+    width: 120px;
   }
 
   select {
     width: 25%;
     padding: 10px 12px;
-    border: 1px solid #ced4da;
-    border-radius: 4px;
-    background-color: #fff;
-    transition: border-color 0.3s ease;
+    border-radius: 10px;
     cursor: pointer;
+    color-scheme: dark;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 
     &:focus {
       outline: none;
-      border-color: #409eff;
-      box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.2);
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
     }
 
     &:hover {
-      border-color: #409eff;
+      border-color: #38bdf8;
     }
   }
+}
+
+/* Boss 名称下拉：与输入框同宽比例 */
+.boss-select {
+  width: 40%;
 }
 
 /* 表单项通用样式 */
@@ -223,22 +288,20 @@ const visible = defineModel({type: Boolean, default: false})
     display: flex;
     align-items: center;
     gap: 12px;
+    margin-bottom: 0;
   }
 
   label {
     font-size: 0.9rem;
-    color: #606266;
   }
 
   select,
   input {
-    align-items: center;
     width: 60%;
-    padding: 8px;
-    border: 1px solid #dcdfe6;
-    border-radius: 6px;
+    padding: 8px 10px;
+    border-radius: 8px;
     font-size: 1rem;
-    transition: border-color 0.3s ease;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
   }
 
   input {
@@ -247,9 +310,9 @@ const visible = defineModel({type: Boolean, default: false})
 
   select:focus,
   input:focus {
-    border-color: #409eff;
     outline: none;
-    box-shadow: 0 0 5px rgba(64, 158, 255, 0.5);
+    border-color: #38bdf8;
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
   }
 }
 
@@ -275,149 +338,86 @@ const visible = defineModel({type: Boolean, default: false})
   background-color: #3b82f6 !important;
 }
 
-.el-button.is-disabled {
-  background-color: #e0e0e0;
-  color: #999;
-  cursor: not-allowed;
+/* 底部提交：蓝渐变胶囊，醒目 */
+.drawer-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 8px 8px;
+}
+
+.drawer-submit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: auto;
+  border: none;
+  border-radius: 999px;
+  padding: 10px 28px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+  transition: all 0.2s ease;
+
+  &:hover {
+    transform: translateY(-1px);
+    background: linear-gradient(135deg, #60a5fa, #3b82f6);
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.55);
+  }
 }
 
 /* 响应式设计 */
 @media (max-width: 768px) {
-  .batch-drawer {
-    min-width: 90% !important;
-  }
-
-  .batch-card {
-    border-radius: 8px;
+  .drawer-content {
+    padding: 4px 12px 16px;
+    gap: 14px;
   }
 
   .card-header {
     padding: 10px 12px;
   }
 
-  .result-key {
-    padding: 8px 12px;
-    font-size: 0.9rem;
-  }
-
-  .result-key {
-    font-size: 1rem;
-  }
-
-  .form-group {
-    margin-bottom: 6px;
-
-    label {
-      font-size: 0.85rem;
-    }
-
-    select,
-    input {
-      width: 60%;
-      padding: 7px;
-      font-size: 0.9rem;
-      border-radius: 5px;
-    }
-
-    input {
-      width: 40% !important;
-    }
-  }
-
   .batch-item {
-    padding: 12px;
-    margin-bottom: 3px;
-    border-radius: 7px;
-
-    label {
-      font-size: 0.9rem;
-      margin-bottom: 6px;
-    }
+    padding: 10px 12px;
 
     .limited-input,
     select {
       width: 100%;
       padding: 8px 10px;
       font-size: 0.9rem;
-      border-radius: 5px;
     }
   }
-}
 
-@media (max-width: 480px) {
-  .batch-drawer {
-    min-width: 95% !important;
-  }
-
-  .batch-card {
-    border-radius: 6px;
-    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.05);
-  }
-
-  .card-header {
-    padding: 8px 10px;
-  }
-
-  .result-key {
-    padding: 7px 10px;
-    font-size: 0.85rem;
-    border-radius: 6px;
-  }
-
-  .result-key {
-    font-size: 0.95rem;
+  .boss-select {
+    width: 100%;
   }
 
   .form-group {
-    margin-bottom: 5px;
-
-    label {
-      font-size: 0.8rem;
-    }
-
     select,
     input {
       width: 60%;
-      padding: 6px;
-      font-size: 0.85rem;
-      border-radius: 4px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      padding: 7px;
+      font-size: 0.9rem;
     }
 
     input {
       width: 40% !important;
     }
-
-    select:focus,
-    input:focus {
-      box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.15);
-    }
   }
+}
 
+@media (max-width: 480px) {
   .batch-item {
-    padding: 10px;
-    margin-bottom: 2px;
-    border-radius: 6px;
-
-    label {
-      font-size: 0.85rem;
-      margin-bottom: 5px;
-    }
-
     .limited-input,
     select {
       padding: 7px 9px;
       font-size: 0.85rem;
-      border-radius: 4px;
-
-      &:focus {
-        box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.15);
-      }
     }
+  }
 
-    select:hover {
-      border-color: #409eff;
-    }
+  .drawer-submit-btn {
+    padding: 9px 22px;
   }
 }
 </style>

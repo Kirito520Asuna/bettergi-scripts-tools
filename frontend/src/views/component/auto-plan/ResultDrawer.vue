@@ -9,7 +9,14 @@
       class="result-drawer"
   >
     <template #header>
-      <span style="font-weight: bold; color: #409eff;">配置结果预览</span>
+      <div class="drawer-title">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+             stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 6l-6 6 6 6"/>
+          <path d="M16 6l6 6-6 6"/>
+        </svg>
+        <span>配置结果预览</span>
+      </div>
     </template>
 
     <div class="drawer-content">
@@ -21,39 +28,47 @@
             <el-button
                 type="primary"
                 size="small"
-                icon="DocumentCopy"
                 @click="copyToClipboard(getJson())"
             >
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor"
+                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="12" height="12" rx="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
               复制
             </el-button>
           </el-tooltip>
         </div>
-        <pre class="result code-block">{{ getJson() || '暂无返回数据' }}</pre>
+        <pre class="result code-block"><span v-if="!getJson()" class="empty-tip">暂无返回数据</span><template v-else>{{ getJson() }}</template></pre>
       </div>
 
       <!-- 语法 key 卡片 -->
-      <div class="result-card" style="margin-top: 24px;">
+      <div class="result-card">
         <div class="card-header">
           <label class="result-key">语法key</label>
           <el-tooltip content="复制到剪贴板" placement="top">
             <el-button
                 type="success"
                 size="small"
-                icon="DocumentCopy"
                 @click="copyToClipboard(getKey())"
             >
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor"
+                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="12" height="12" rx="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
               复制
             </el-button>
           </el-tooltip>
         </div>
-        <pre class="result code-block">{{ getKey() || '暂无返回数据' }}</pre>
+        <pre class="result code-block"><span v-if="!getKey()" class="empty-tip">暂无返回数据</span><template v-else>{{ getKey() }}</template></pre>
       </div>
     </div>
 
     <!-- 可选：底部操作 -->
     <template #footer>
-      <div style="text-align: right;">
-        <el-button @click="visible = false">关闭</el-button>
+      <div class="drawer-footer">
+        <el-button type="primary" class="drawer-close-btn" @click="visible = false">关闭</el-button>
       </div>
     </template>
   </el-drawer>
@@ -93,111 +108,145 @@ const copyToClipboard = (text) => {
   height: 0 !important;
 }
 
-/* 抽屉自定义样式 */
-.result-drawer {
-  min-width: 80% !important;
+/* 抽屉标题：渐变文字 + 发光代码图标 */
+.drawer-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+
+  svg {
+    color: #22d3ee;
+    filter: drop-shadow(0 0 6px rgba(34, 211, 238, 0.6));
+  }
+
+  span {
+    background: linear-gradient(90deg, #22d3ee, #818cf8 55%, #e879f9);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
 }
 
 .drawer-content {
-  padding: 0 16px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 4px 20px 24px;
   height: 100%;
   overflow-y: auto;
-  backdrop-filter: blur(6px);
 }
 
 .result-card {
-  border-radius: 10px;
+  flex-shrink: 0;
   overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-  backdrop-filter: blur(10px); /* 毛玻璃效果 */
 }
 
+/* 卡片头：青→蓝→紫渐变带 */
 .card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 12px 16px;
-  background: linear-gradient(135deg, #29cbc5, #cf12e3);
-  border-bottom: 1px solid #e9ecef;
+  background: linear-gradient(120deg, #06b6d4, #3b82f6 52%, #a21caf);
 }
 
-.result-key {
-  background-color: #ffffff;
-  color: #000000;
-  padding: 10px 15px;
-  border-radius: 8px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-  display: inline-block;
-  font-weight: bold;
-  transition: all 0.3s ease;
+/* 复制按钮：渐变胶囊 + 光晕 */
+.card-header .el-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: none;
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  transition: all 0.2s ease;
 
   &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    transform: translateY(-1px);
   }
 }
 
-.result-key {
-  margin: 0;
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: #303133;
+.card-header .el-button--primary {
+  background: linear-gradient(135deg, #38bdf8, #2563eb);
+  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.45);
+
+  &:hover {
+    background: linear-gradient(135deg, #38bdf8, #2563eb);
+    box-shadow: 0 5px 14px rgba(37, 99, 235, 0.6);
+  }
 }
 
-.result {
-  flex: 1;
-  background: linear-gradient(135deg, #ffda47, #ffffff);
-  padding: 15px;
-  border-radius: 8px;
-  white-space: pre-wrap;
-  font-family: monospace;
-  font-size: 0.9rem;
-  color: #ff09c5;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+.card-header .el-button--success {
+  background: linear-gradient(135deg, #4ade80, #16a34a);
+  box-shadow: 0 3px 10px rgba(22, 163, 74, 0.45);
+
+  &:hover {
+    background: linear-gradient(135deg, #4ade80, #16a34a);
+    box-shadow: 0 5px 14px rgba(22, 163, 74, 0.6);
+  }
 }
 
 .code-block {
   margin: 0;
-  padding: 16px;
-  background: linear-gradient(135deg, #ddb568, #ffffff);
-  color: rgb(230, 0, 103);
+  padding: 16px 18px;
   font-family: 'Consolas', 'Courier New', monospace;
   font-size: 0.94rem;
-  line-height: 1.5;
+  line-height: 1.6;
   white-space: pre-wrap;
   word-break: break-all;
   max-height: 45vh;
   overflow-y: auto;
 }
 
-.el-button.is-disabled {
-  background-color: #e0e0e0;
-  color: #999;
-  cursor: not-allowed;
+/* 空数据占位 */
+.empty-tip {
+  display: block;
+  padding: 10px 0;
+  text-align: center;
+  color: #6b7280;
+  font-style: italic;
+  letter-spacing: 1px;
+}
+
+/* 底部关闭：蓝渐变胶囊，醒目 */
+.drawer-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 8px 8px;
+}
+
+.drawer-close-btn {
+  height: auto;
+  border: none;
+  border-radius: 999px;
+  padding: 10px 32px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 2px;
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+  transition: all 0.2s ease;
+
+  &:hover {
+    transform: translateY(-1px);
+    background: linear-gradient(135deg, #60a5fa, #3b82f6);
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.55);
+  }
 }
 
 /* 响应式设计 */
 @media (max-width: 768px) {
-  .result-drawer {
-    min-width: 90% !important;
-  }
-
-  .result-card {
-    border-radius: 8px;
+  .drawer-content {
+    padding: 4px 12px 16px;
+    gap: 14px;
   }
 
   .card-header {
     padding: 10px 12px;
-  }
-
-  .result-key {
-    padding: 8px 12px;
-    font-size: 0.9rem;
-  }
-
-  .result {
-    padding: 12px;
-    font-size: 0.85rem;
   }
 
   .code-block {
@@ -205,47 +254,17 @@ const copyToClipboard = (text) => {
     font-size: 0.85rem;
     max-height: 40vh;
   }
-
-  .result-key {
-    font-size: 1rem;
-  }
 }
 
 @media (max-width: 480px) {
-  .result-drawer {
-    min-width: 95% !important;
-  }
-
-  .result-card {
-    border-radius: 6px;
-    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.05);
-  }
-
-  .card-header {
-    padding: 8px 10px;
-  }
-
-  .result-key {
-    padding: 7px 10px;
-    font-size: 0.85rem;
-    border-radius: 6px;
-  }
-
-  .result {
-    padding: 10px;
-    font-size: 0.8rem;
-    border-radius: 6px;
-  }
-
   .code-block {
     padding: 10px;
     font-size: 0.8rem;
     max-height: 35vh;
-    border-radius: 6px;
   }
 
-  .result-key {
-    font-size: 0.95rem;
+  .drawer-close-btn {
+    padding: 9px 24px;
   }
 }
 </style>

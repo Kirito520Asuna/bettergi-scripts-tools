@@ -315,18 +315,28 @@
   .result-card,
   .batch-card {
     background: rgba(255, 255, 255, 0.05);
-    border-color: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 
     .card-header {
-      border-bottom-color: rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 
       h3 {
         color: #f3f4f6;
       }
 
+      /* 标题胶囊：磨砂玻璃药丸 */
       .result-key {
+        padding: 6px 14px;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        border-radius: 999px;
         background: rgba(0, 0, 0, 0.35);
-        color: #f3f4f6;
+        backdrop-filter: blur(6px);
+        color: #ffffff;
+        font-size: 0.95rem;
+        font-weight: 700;
+        letter-spacing: 0.5px;
         box-shadow: none;
       }
     }
@@ -337,9 +347,10 @@
     }
 
     .code-block {
-      background: rgba(0, 0, 0, 0.35);
-      border-color: rgba(255, 255, 255, 0.08);
+      background: rgba(0, 0, 0, 0.45);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
       color: #7dd3fc;
+      text-shadow: 0 0 8px rgba(125, 211, 252, 0.25);
     }
   }
 

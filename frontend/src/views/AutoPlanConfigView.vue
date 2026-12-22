@@ -932,6 +932,12 @@ const batchJson = ref({
     autoStygianOnslaught: {
       bossNum: undefined,
       fightTeamName: undefined,
+    },
+    autoBoss: {
+      bossName: undefined,
+      teamName: undefined,
+      specifyRunCount: undefined,
+      runCount: undefined,
     }
   }
 })
@@ -1062,6 +1068,7 @@ const batchUpdate = () => {
   const autoLeyLineOutcrop = batch.autoLeyLineOutcrop;
   const autoStygianOnslaught = batch.autoStygianOnslaught;
   const autoDomain = batch.autoDomain;
+  const autoBoss = batch.autoBoss;
   configs.value.forEach(config => {
     if (batchJson.value.selectedConfigs.has(config.id)) {
       if (config?.runType === runTypesDefault()[0]) {
@@ -1079,6 +1086,16 @@ const batchUpdate = () => {
           config.autoStygianOnslaught.fightTeamName = autoStygianOnslaught.fightTeamName
         if (autoLeyLineOutcrop.bossNum)
           config.autoStygianOnslaught.bossNum = autoStygianOnslaught.bossNum
+      } else if (config?.runType === runTypesDefault()[3]) {
+        //Boss
+        if (autoBoss.bossName)
+          config.autoBoss.bossName = autoBoss.bossName
+        if (autoBoss.teamName)
+          config.autoBoss.teamName = autoBoss.teamName
+        if (autoBoss.specifyRunCount !== undefined)
+          config.autoBoss.specifyRunCount = autoBoss.specifyRunCount
+        if (autoBoss.runCount)
+          config.autoBoss.runCount = Math.min(99, Math.max(1, autoBoss.runCount))
       }
       if (batch.common.enable !== undefined)
         config.enable = batch.common.enable
@@ -1267,6 +1284,7 @@ const editPlanGlobalInfo = async (show = true) => {
         <BatchDrawer
             v-model="batchJson.batch.show"
             :batch="batchJson.batch"
+            :boss-list="bossList"
             @submit="batchUpdate"
         />
       </div>
@@ -1663,21 +1681,14 @@ h2 {
 }
 </style>
 <style lang="scss">
-/* 抽屉自定义样式 */
+/* 抽屉自定义样式：外壳跟随全局黑色毛玻璃（global-popup.scss），此处仅保留宽度 */
 .result-drawer {
   width: 80% !important;
-  background: #fadbd8 !important;
-  backdrop-filter: blur(6px) !important;
-  border-left: 2px solid rgba(100, 160, 255, 0.3) !important;
-  box-shadow: -4px 0 20px rgba(0, 0, 0, 0.15) !important;
 }
 
+/* 批量抽屉：外壳跟随全局黑色毛玻璃（global-popup.scss），此处仅保留宽度 */
 .batch-drawer {
   min-width: 60% !important;
-  background: #e8f4f8 !important;
-  backdrop-filter: blur(6px) !important;
-  border-left: 2px solid rgba(100, 160, 255, 0.3) !important;
-  box-shadow: -4px 0 20px rgba(0, 0, 0, 0.15) !important;
 }
 
 /* ... existing code ... */
@@ -1904,6 +1915,14 @@ h2 {
 
 /* 响应式设计 */
 @media (max-width: 768px) {
+  .result-drawer {
+    width: 90% !important;
+  }
+
+  .batch-drawer {
+    min-width: 90% !important;
+  }
+
   .add-config-placeholder {
     min-width: 100%;
     min-height: 200px;
@@ -1939,6 +1958,14 @@ h2 {
 }
 
 @media (max-width: 480px) {
+  .result-drawer {
+    width: 95% !important;
+  }
+
+  .batch-drawer {
+    min-width: 95% !important;
+  }
+
   .api-item {
     padding: 10px 10px 10px 12px;
   }
