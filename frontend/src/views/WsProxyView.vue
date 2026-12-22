@@ -114,86 +114,84 @@
       </div>
 
       <!-- 新增/编辑对话框 -->
-      <div v-if="showDialog" class="modal-overlay" @click.self="closeDialog">
-        <div class="modal-dialog">
-          <div class="modal-header">
-            <h3>{{ isEditMode ? '编辑授权' : '新增授权' }}</h3>
-            <button @click="closeDialog" class="close-btn">✕</button>
-          </div>
-          <div class="modal-body">
-            <div class="form-group">
-              <label class="label">UID <span class="required">*</span></label>
-              <input
-                  v-model="formData.uid"
-                  class="input"
-                  placeholder="请输入 UID"
-                  :disabled="isEditMode"
-              />
-            </div>
-            <div class="form-group">
-              <label class="label">操作类型<span class="required">*</span></label>
-              <select v-model="formData.action" class="input">
-                <option value="">请选择</option>
-                <option value="send_private_msg">私聊</option>
-                <option value="send_group_msg">群聊</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label class="label">WS 地址</label>
-              <input
-                  v-model="formData.ws_url"
-                  class="input"
-                  placeholder="例如：ws://127.0.0.1:8080/ws"
-              />
-            </div>
-            <div class="form-group">
-              <label class="label">WS 代理地址</label>
-              <input
-                  v-model="formData.ws_proxy_url"
-                  class="input"
-                  placeholder="可选，代理服务器地址"
-              />
-            </div>
-            <div class="form-group">
-              <label class="label">授权 Token</label>
-              <input
-                  v-model="formData.ws_token"
-                  class="input"
-                  type="password"
-                  placeholder="可选，用于身份验证"
-              />
-            </div>
-            <div class="form-group">
-              <label class="label">AT 列表</label>
-              <input
-                  v-model="formData.at_list"
-                  class="input"
-                  placeholder="可选，AT 相关人员列表"
-              />
-            </div>
-            <div class="form-group">
-              <label class="label">用户 ID</label>
-              <input
-                  v-model="formData.user_id"
-                  class="input"
-                  placeholder="可选，QQ 用户 ID"
-              />
-            </div>
-            <div class="form-group">
-              <label class="label">群 ID</label>
-              <input
-                  v-model="formData.group_id"
-                  class="input"
-                  placeholder="可选，QQ 群 ID"
-              />
-            </div>
-          </div>
-          <div class="modal-footer">
-            <button @click="closeDialog" class="btn danger">取消</button>
-            <button @click="handleSubmit" class="btn primary">确定</button>
-          </div>
+      <el-dialog
+          v-model="showDialog"
+          :title="isEditMode ? '编辑授权' : '新增授权'"
+          :width="dialogWidth"
+          :close-on-click-modal="false"
+          append-to-body
+      >
+        <div class="form-group">
+          <label class="label">UID <span class="required">*</span></label>
+          <input
+              v-model="formData.uid"
+              class="input"
+              placeholder="请输入 UID"
+              :disabled="isEditMode"
+          />
         </div>
-      </div>
+        <div class="form-group">
+          <label class="label">操作类型<span class="required">*</span></label>
+          <select v-model="formData.action" class="input">
+            <option value="">请选择</option>
+            <option value="send_private_msg">私聊</option>
+            <option value="send_group_msg">群聊</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="label">WS 地址</label>
+          <input
+              v-model="formData.ws_url"
+              class="input"
+              placeholder="例如：ws://127.0.0.1:8080/ws"
+          />
+        </div>
+        <div class="form-group">
+          <label class="label">WS 代理地址</label>
+          <input
+              v-model="formData.ws_proxy_url"
+              class="input"
+              placeholder="可选，代理服务器地址"
+          />
+        </div>
+        <div class="form-group">
+          <label class="label">授权 Token</label>
+          <input
+              v-model="formData.ws_token"
+              class="input"
+              type="password"
+              placeholder="可选，用于身份验证"
+          />
+        </div>
+        <div class="form-group">
+          <label class="label">AT 列表</label>
+          <input
+              v-model="formData.at_list"
+              class="input"
+              placeholder="可选，AT 相关人员列表"
+          />
+        </div>
+        <div class="form-group">
+          <label class="label">用户 ID</label>
+          <input
+              v-model="formData.user_id"
+              class="input"
+              placeholder="可选，QQ 用户 ID"
+          />
+        </div>
+        <div class="form-group">
+          <label class="label">群 ID</label>
+          <input
+              v-model="formData.group_id"
+              class="input"
+              placeholder="可选，QQ 群 ID"
+          />
+        </div>
+        <template #footer>
+          <el-button @click="closeDialog">取消</el-button>
+          <el-button type="primary" @click="handleSubmit">确定</el-button>
+        </template>
+      </el-dialog>
     </div>
 
     <Fixed/>
@@ -223,6 +221,14 @@ const searchUid = ref('');
 const selectedRows = ref([]);
 const showDialog = ref(false);
 const isEditMode = ref(false);
+
+/** 弹窗宽度：小屏自适应 */
+const dialogWidth = computed(() => {
+  if (typeof window !== 'undefined') {
+    return window.innerWidth <= 768 ? '92%' : '600px'
+  }
+  return '600px'
+})
 
 function getWsProxyHostPrefix() {
   return getHostPrefix();
@@ -579,76 +585,6 @@ const batchDelete = async () => {
   border-radius: 3px;
 }
 
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-}
-
-.modal-dialog {
-  background: white;
-  border-radius: 12px;
-  width: 90%;
-  max-width: 600px;
-  max-height: 90vh;
-  overflow-y: auto;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
-}
-
-.modal-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 20px;
-  border-bottom: 1px solid #e0e0e0;
-
-  h3 {
-    margin: 0;
-    color: #333;
-    font-size: 1.5rem;
-  }
-}
-
-.close-btn {
-  background: none;
-  border: none;
-  font-size: 24px;
-  cursor: pointer;
-  color: #999;
-  padding: 0;
-  width: 30px;
-  height: 30px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  transition: all 0.3s;
-
-  &:hover {
-    background: #f0f0f0;
-    color: #333;
-  }
-}
-
-.modal-body {
-  padding: 20px;
-}
-
-.modal-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-  padding: 20px;
-  border-top: 1px solid #e0e0e0;
-}
-
 
 @media (max-width: 768px) {
   .container {
@@ -745,41 +681,6 @@ const batchDelete = async () => {
     font-size: 12px;
     padding: 2px 5px;
   }
-
-  .modal-dialog {
-    width: 95%;
-    max-width: 90vw;
-    max-height: 85vh;
-    border-radius: 10px;
-  }
-
-  .modal-header {
-    padding: 15px;
-  }
-
-  .modal-header h3 {
-    font-size: 1.3rem;
-  }
-
-  .close-btn {
-    width: 28px;
-    height: 28px;
-    font-size: 22px;
-  }
-
-  .modal-body {
-    padding: 15px;
-  }
-
-  .modal-footer {
-    padding: 15px;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .modal-footer .btn {
-    width: 100%;
-  }
 }
 
 @media (max-width: 480px) {
@@ -858,45 +759,6 @@ const batchDelete = async () => {
     font-size: 10px;
     padding: 2px 4px;
     border-radius: 2px;
-  }
-
-  .modal-overlay {
-    align-items: flex-end;
-  }
-
-  .modal-dialog {
-    width: 100%;
-    max-width: 100vw;
-    max-height: 95vh;
-    border-radius: 12px 12px 0 0;
-  }
-
-  .modal-header {
-    padding: 12px;
-  }
-
-  .modal-header h3 {
-    font-size: 1.1rem;
-  }
-
-  .close-btn {
-    width: 26px;
-    height: 26px;
-    font-size: 20px;
-  }
-
-  .modal-body {
-    padding: 12px;
-  }
-
-  .modal-footer {
-    padding: 12px;
-    gap: 8px;
-  }
-
-  .modal-footer .btn {
-    padding: 10px;
-    font-size: 13px;
   }
 }
 </style>
