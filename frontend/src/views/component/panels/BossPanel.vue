@@ -38,65 +38,30 @@
             v-for="(boss, index) in filteredList"
             :key="index"
             class="card"
-            :class="isEditing(boss) ? 'is-edit' : 'is-view'"
           >
-            <!-- 编辑态 -->
-            <template v-if="isEditing(boss)">
-              <div class="card-top">
-                <span class="boss-title">编辑BOSS</span>
-                <span class="boss-index">#{{ index + 1 }}</span>
-              </div>
+            <div class="card-top">
+              <span class="boss-name" :class="{ 'is-blank': !boss.name }">
+                {{ boss.name || "未命名" }}
+              </span>
+              <span class="boss-index">#{{ index + 1 }}</span>
+            </div>
 
-              <div class="form-group">
-                <label>BOSS名称</label>
-                <el-input v-model="form.name" placeholder="BOSS名称" @keyup.enter="commitEdit" />
-              </div>
+            <div class="boss-body">
+              <span class="boss-tag" :class="{ 'is-blank': !boss.country }">
+                {{ boss.country || "未设置国家" }}
+              </span>
+            </div>
 
-              <div class="form-group">
-                <label>国家</label>
-                <el-select
-                  v-model="form.country"
-                  placeholder="请(选择/输入)国家"
-                  clearable
-                  filterable
-                  allow-create
-                >
-                  <el-option v-for="country in countryList" :key="country" :label="country" :value="country" />
-                </el-select>
-              </div>
-
-              <div class="card-actions">
-                <button class="btn btn-save" @click="commitEdit">保存</button>
-                <button class="btn btn-ghost" @click="cancelEdit">取消</button>
-              </div>
-            </template>
-
-            <!-- 展示态 -->
-            <template v-else>
-              <div class="card-top">
-                <span class="boss-name" :class="{ 'is-blank': !boss.name }">
-                  {{ boss.name || "未命名" }}
-                </span>
-                <span class="boss-index">#{{ index + 1 }}</span>
-              </div>
-
-              <div class="boss-body">
-                <span class="boss-tag" :class="{ 'is-blank': !boss.country }">
-                  {{ boss.country || "未设置国家" }}
-                </span>
-              </div>
-
-              <div class="card-actions">
-                <button class="btn btn-ghost" @click="startEdit(boss)">编辑</button>
-                <button class="btn btn-danger" @click="removeBoss(boss)">删除</button>
-              </div>
-            </template>
+            <div class="card-actions">
+              <button class="btn btn-ghost" @click="openEdit(boss)">编辑</button>
+              <button class="btn btn-danger" @click="removeBoss(boss)">删除</button>
+            </div>
           </div>
 
           <div
             :key="'add-config-placeholder'"
             class="add-config-placeholder boss"
-            @click="addBoss"
+            @click="openAdd"
           >
             <div class="placeholder-icon">+</div>
             <div class="placeholder-text">添加新boss</div>
@@ -105,11 +70,44 @@
         </transition-group>
       </div>
     </div>
+
+    <!-- 新增/编辑弹窗：接全局暗色玻璃主题 -->
+    <el-dialog
+        v-model="showDialog"
+        :title="dialogMode === 'edit' ? '编辑BOSS' : '新增BOSS'"
+        width="520px"
+        append-to-body
+        @close="closeDialog"
+    >
+      <div class="form-group">
+        <label>BOSS名称</label>
+        <input v-model="form.name" class="field-input" placeholder="BOSS名称" @keyup.enter="commitDialog"/>
+      </div>
+      <div class="form-group">
+        <label>国家</label>
+        <el-select
+            v-model="form.country"
+            class="field-select"
+            placeholder="请(选择/输入)国家"
+            clearable
+            filterable
+            allow-create
+        >
+          <el-option v-for="country in countryList" :key="country" :label="country" :value="country"/>
+        </el-select>
+      </div>
+
+      <template #footer>
+        <button v-if="dialogMode === 'edit'" class="btn danger" @click="removeEditing">删除</button>
+        <button class="btn secondary" @click="closeDialog">取消</button>
+        <button class="btn success" @click="commitDialog">{{ dialogMode === 'edit' ? '保存' : '添加' }}</button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script setup>
-import { reactive, ref, computed, nextTick } from "vue"
+import { reactive, ref, computed } from "vue"
 import { ElMessage } from "element-plus"
 import PanelHeader from "./PanelHeader.vue"
 
@@ -131,6 +129,9 @@ const props = defineProps({
 const innerSearch = reactive({ name: "", country: "" })
 const search = computed(() => props.search ?? innerSearch)
 
+// 弹窗控制
+const showDialog = ref(false)
+const dialogMode = ref('add')
 /** 当前编辑的源对象引用（用引用而非下标，筛选变化不错位） */
 const editingItem = ref(null)
 const form = reactive({ name: "", country: "" })
@@ -153,19 +154,34 @@ const isFiltering = computed(
   () => String(search.value.name ?? "").trim() || String(search.value.country ?? "").trim()
 )
 
-/** 判断某条记录是否处于编辑态 */
-const isEditing = (boss) => editingItem.value !== null && editingItem.value === boss
+/** 打开新增弹窗：沿用筛选条件预填 */
+const openAdd = () => {
+  dialogMode.value = 'add'
+  editingItem.value = null
+  form.name = search.value.name ?? ""
+  form.country = search.value.country ?? ""
+  showDialog.value = true
+}
 
-/** 进入编辑态：回填副本，不直接改源对象 */
-const startEdit = async (boss) => {
+/** 打开编辑弹窗：回填副本，不直接改源对象 */
+const openEdit = (boss) => {
+  dialogMode.value = 'edit'
   editingItem.value = boss
   form.name = boss.name ?? ""
   form.country = boss.country ?? ""
-  await nextTick()
+  showDialog.value = true
 }
 
-/** 提交编辑：两字段均非空且不与其它记录重复 */
-const commitEdit = () => {
+/** 关闭弹窗并复位状态 */
+const closeDialog = () => {
+  showDialog.value = false
+  editingItem.value = null
+  form.name = ""
+  form.country = ""
+}
+
+/** 弹窗提交：两字段均非空且不与其它记录重复，写回父层缓存（提交按钮统一落库） */
+const commitDialog = () => {
   const name = form.name.trim()
   const country = form.country.trim()
 
@@ -182,24 +198,18 @@ const commitEdit = () => {
     return
   }
 
-  editingItem.value.name = name
-  editingItem.value.country = country
-  cancelEdit()
-  ElMessage.success("已保存，提交后生效")
+  if (dialogMode.value === 'edit') {
+    editingItem.value.name = name
+    editingItem.value.country = country
+  } else {
+    props.list.push({ name, country })
+  }
+  closeDialog()
 }
 
-/** 取消编辑：源对象未被修改，无需回滚 */
-const cancelEdit = () => {
-  editingItem.value = null
-  form.name = ""
-  form.country = ""
-}
-
-/** 追加一条 BOSS（沿用筛选条件预填）并直接进入编辑态 */
-const addBoss = async () => {
-  const item = { name: search.value.name, country: search.value.country }
-  props.list.push(item)
-  await startEdit(item)
+/** 弹窗内删除当前编辑的 BOSS */
+const removeEditing = () => {
+  if (editingItem.value) removeBoss(editingItem.value)
 }
 
 /** 删除：优先交由父层处理（需落库），否则仅本地移除 */
@@ -210,12 +220,12 @@ const removeBoss = (boss) => {
     const i = props.list.indexOf(boss)
     if (i >= 0) props.list.splice(i, 1)
   }
-  if (isEditing(boss)) cancelEdit()
+  if (editingItem.value === boss) closeDialog()
 }
 
 /** 标题栏按钮：面板自身的「新增」+ 父层注入的公共按钮 */
 const headerActions = computed(() => [
-  { key: "add", title: "新增", icon: "+", onClick: addBoss },
+  { key: "add", title: "新增", icon: "+", onClick: openAdd },
   ...props.actions
 ])
 
@@ -224,8 +234,6 @@ const resetSearch = () => {
   search.value.name = ""
   search.value.country = ""
 }
-
-defineExpose({ addBoss, cancelEdit, isEditing: () => editingItem.value !== null })
 </script>
 
 <style scoped lang="scss">
@@ -349,12 +357,6 @@ $muted: #94a3b8;
       }
     }
 
-    .boss-title {
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: $brand;
-    }
-
     .boss-index {
       flex: none;
       font-size: 0.72rem;
@@ -385,29 +387,6 @@ $muted: #94a3b8;
         color: $muted;
         background: #f8fafc;
         border-color: $line;
-      }
-    }
-
-    .form-group {
-      flex: none;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      padding: 10px 0;
-
-      + .form-group {
-        border-top: 1px dashed $line;
-      }
-
-      label {
-        font-size: 0.76rem;
-        font-weight: 600;
-        color: $muted;
-        letter-spacing: 0.02em;
-      }
-      .el-input,
-      .el-select {
-        width: 100%;
       }
     }
 
@@ -443,11 +422,6 @@ $muted: #94a3b8;
   border: 1px solid $line;
 }
 
-.btn-save {
-  background: $brand;
-  color: #fff;
-}
-
 .btn-danger {
   background: #fff5f5;
   color: #dc2626;
@@ -456,6 +430,70 @@ $muted: #94a3b8;
   &:hover {
     background: #fee2e2;
     filter: none;
+  }
+}
+
+/* ═══════ 弹窗表单：暗色输入由 global-popup 的 .form-group 规则接管 ═══════ */
+.form-group {
+  margin-bottom: 16px;
+
+  label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    font-size: 14px;
+  }
+}
+
+.field-input {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.field-select {
+  width: 100%;
+}
+
+/* 弹窗 footer 按钮：类型着色玻璃 */
+.btn.success,
+.btn.secondary,
+.btn.danger {
+  padding: 9px 18px;
+  border-radius: 10px;
+  font-size: 14px;
+  border: 1px solid transparent;
+}
+
+.btn.success {
+  background: rgba(103, 194, 58, 0.16);
+  border-color: rgba(103, 194, 58, 0.45);
+  color: #95d475;
+
+  &:hover {
+    background: rgba(103, 194, 58, 0.28);
+  }
+}
+
+.btn.secondary {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #d1d5db;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.15);
+  }
+}
+
+.btn.danger {
+  background: rgba(245, 108, 108, 0.14);
+  border-color: rgba(245, 108, 108, 0.45);
+  color: #f89898;
+
+  &:hover {
+    background: rgba(245, 108, 108, 0.26);
   }
 }
 </style>

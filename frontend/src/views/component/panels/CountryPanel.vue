@@ -1,15 +1,6 @@
 <template>
   <div class="panel-shell">
     <PanelHeader :item="item" :actions="headerActions" />
-    <div class="add-country-bar">
-      <input
-          v-model="keyword"
-          class="country-input"
-          placeholder="输入国家名，回车添加；留空则创建空白卡片"
-          @keyup.enter="addByName"
-      />
-      <button class="btn btn-add" @click="addByName">+ 添加国家</button>
-    </div>
     <div class="panel-scroll">
       <div class="list country">
         <transition-group name="list">
@@ -17,61 +8,55 @@
             v-for="(country, index) in list"
             :key="index"
             class="card country"
-            :class="editingIndex === index ? 'is-edit' : 'is-view'"
           >
-            <!-- 编辑态 -->
-            <template v-if="editingIndex === index">
-              <div class="card-top">
-                <span class="card-title">编辑国家</span>
-                <span class="card-index">#{{ index + 1 }}</span>
-              </div>
+            <div class="card-top">
+              <span class="country-name" :class="{ 'is-blank': !country }">
+                {{ country || "未命名" }}
+              </span>
+              <span class="card-index">#{{ index + 1 }}</span>
+            </div>
 
-              <input
-                :ref="(el) => setInputRef(el, index)"
-                v-model="editingValue"
-                class="edit-input"
-                placeholder="国家名"
-                @keyup.enter="commitEdit(index)"
-                @keyup.esc="cancelEdit"
-              />
-
-              <div class="card-actions">
-                <button class="btn btn-primary" @click="commitEdit(index)">保存</button>
-                <button class="btn btn-ghost" @click="cancelEdit">取消</button>
-              </div>
-            </template>
-
-            <!-- 展示态 -->
-            <template v-else>
-              <div class="card-top">
-                <span class="country-name" :class="{ 'is-blank': !country }">
-                  {{ country || "未命名" }}
-                </span>
-                <span class="card-index">#{{ index + 1 }}</span>
-              </div>
-
-              <div class="card-actions">
-                <button class="btn btn-ghost" @click="startEdit(index)">编辑</button>
-                <button class="btn btn-danger" @click="removeCountry(index)">删除</button>
-              </div>
-            </template>
+            <div class="card-actions">
+              <button class="btn btn-ghost" @click="openEdit(index)">编辑</button>
+              <button class="btn btn-danger" @click="removeCountry(index)">删除</button>
+            </div>
           </div>
         </transition-group>
 
         <div v-if="!list.length" class="empty-country">暂无国家配置</div>
 
-        <div class="add-config-placeholder country" @click="addBlank">
+        <div class="add-config-placeholder country" @click="openAdd">
           <div class="placeholder-icon">+</div>
           <div class="placeholder-text">添加新国家</div>
           <div class="placeholder-hint">点击创建新的国家</div>
         </div>
       </div>
     </div>
+
+    <!-- 新增/编辑弹窗：接全局暗色玻璃主题 -->
+    <el-dialog
+        v-model="showDialog"
+        :title="dialogMode === 'edit' ? '编辑国家' : '新增国家'"
+        width="420px"
+        append-to-body
+        @close="closeDialog"
+    >
+      <div class="form-group">
+        <label>国家名称</label>
+        <input v-model="formName" class="field-input" placeholder="国家名称" @keyup.enter="commitDialog"/>
+      </div>
+
+      <template #footer>
+        <button v-if="dialogMode === 'edit'" class="btn danger" @click="removeEditing">删除</button>
+        <button class="btn secondary" @click="closeDialog">取消</button>
+        <button class="btn success" @click="commitDialog">{{ dialogMode === 'edit' ? '保存' : '添加' }}</button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, nextTick } from "vue"
+import { ref, computed } from "vue"
 import { ElMessage } from "element-plus"
 import PanelHeader from "./PanelHeader.vue"
 
@@ -84,80 +69,68 @@ const props = defineProps({
   active: { type: [String, Number, null], default: null }
 })
 
-const keyword = ref("")
+// 弹窗控制
+const showDialog = ref(false)
+const dialogMode = ref('add')
 const editingIndex = ref(-1)
-const editingValue = ref("")
-const inputRefs = ref([])
+const formName = ref('')
 
-/** 收集行内编辑输入框实例 */
-const setInputRef = (el, index) => {
-  if (el) inputRefs.value[index] = el
+/** 打开新增弹窗 */
+const openAdd = () => {
+  dialogMode.value = 'add'
+  editingIndex.value = -1
+  formName.value = ''
+  showDialog.value = true
 }
 
-/** 创建空白卡片并直接进入编辑态 */
-const addBlank = async () => {
-  props.list.push("")
-  await startEdit(props.list.length - 1)
-}
-
-/** 按输入值添加：空值退化为空白卡片，重复则拦截 */
-const addByName = async () => {
-  const value = keyword.value.trim()
-  if (!value) {
-    await addBlank()
-    return
-  }
-  if (props.list.includes(value)) {
-    ElMessage.warning("该国家已存在")
-    return
-  }
-  props.list.push(value)
-  keyword.value = ""
-}
-
-/** 进入编辑态：回填原值并聚焦 */
-const startEdit = async (index) => {
+/** 打开编辑弹窗：回填原值 */
+const openEdit = (index) => {
+  dialogMode.value = 'edit'
   editingIndex.value = index
-  editingValue.value = props.list[index] ?? ""
-  await nextTick()
-  inputRefs.value[index]?.focus()
-  inputRefs.value[index]?.select()
+  formName.value = props.list[index] ?? ''
+  showDialog.value = true
 }
 
-/** 提交编辑：非空 + 查重后写回 */
-const commitEdit = (index) => {
-  const value = editingValue.value.trim()
+/** 关闭弹窗并复位状态 */
+const closeDialog = () => {
+  showDialog.value = false
+  editingIndex.value = -1
+  formName.value = ''
+}
+
+/** 弹窗提交：非空 + 查重后写回父层缓存（提交按钮统一落库） */
+const commitDialog = () => {
+  const value = formName.value.trim()
   if (!value) {
     ElMessage.warning("国家名不能为空")
     return
   }
-  if (props.list.some((c, i) => i !== index && c === value)) {
+  if (props.list.some((c, i) => i !== editingIndex.value && c === value)) {
     ElMessage.warning("该国家已存在")
     return
   }
-  props.list[index] = value
-  cancelEdit()
+  if (dialogMode.value === 'edit') {
+    props.list[editingIndex.value] = value
+  } else {
+    props.list.push(value)
+  }
+  closeDialog()
 }
 
-/** 退出编辑态 */
-const cancelEdit = () => {
-  editingIndex.value = -1
-  editingValue.value = ""
+/** 弹窗内删除当前编辑的国家 */
+const removeEditing = () => {
+  if (editingIndex.value > -1) props.list.splice(editingIndex.value, 1)
+  closeDialog()
 }
 
-/** 删除指定下标的国家，并校正编辑态 */
+/** 删除指定下标的国家 */
 const removeCountry = (index) => {
   props.list.splice(index, 1)
-  if (editingIndex.value === index) {
-    cancelEdit()
-  } else if (editingIndex.value > index) {
-    editingIndex.value -= 1
-  }
 }
 
 /** 标题栏按钮：面板自身的「新增」+ 父层注入的公共按钮 */
 const headerActions = computed(() => [
-  { key: "add", title: "新增", icon: "+", onClick: addBlank },
+  { key: "add", title: "新增", icon: "+", onClick: openAdd },
   ...props.actions
 ])
 </script>
@@ -165,35 +138,8 @@ const headerActions = computed(() => [
 <style scoped lang="scss">
 @import "@scss/panel/panel-shared.scss";
 
-$brand: #3b82f6;
 $line: #eef1f5;
 $muted: #94a3b8;
-
-/* 固定工具栏（软底胶囊轨道） */
-.add-country-bar {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 4px;
-  padding: 5px 8px;
-  background: #f1f5f9;
-  border: 1px solid #e2e8f0;
-  border-radius: 14px;
-
-  .btn-add {
-    border-radius: 999px;
-    padding: 8px 18px;
-  }
-}
-
-.country-input {
-  flex: 1;
-  min-width: 0;
-  padding: 8px 16px;
-  background: #ffffff;
-  border-radius: 999px;
-}
 
 .list.country {
   display: grid;
@@ -221,12 +167,6 @@ $muted: #94a3b8;
       border-bottom: 1px solid $line;
     }
 
-    .card-title {
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: $brand;
-    }
-
     .card-index {
       flex: none;
       font-size: 0.72rem;
@@ -246,10 +186,6 @@ $muted: #94a3b8;
         color: #cbd5e1;
         font-weight: 500;
       }
-    }
-
-    .edit-input {
-      margin-top: 12px;
     }
 
     .card-actions {
@@ -292,6 +228,66 @@ $muted: #94a3b8;
   &:hover {
     background: #fee2e2;
     filter: none;
+  }
+}
+
+/* ═══════ 弹窗表单：暗色输入由 global-popup 的 .form-group 规则接管 ═══════ */
+.form-group {
+  margin-bottom: 16px;
+
+  label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    font-size: 14px;
+  }
+}
+
+.field-input {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+/* 弹窗 footer 按钮：类型着色玻璃 */
+.btn.success,
+.btn.secondary,
+.btn.danger {
+  padding: 9px 18px;
+  border-radius: 10px;
+  font-size: 14px;
+  border: 1px solid transparent;
+}
+
+.btn.success {
+  background: rgba(103, 194, 58, 0.16);
+  border-color: rgba(103, 194, 58, 0.45);
+  color: #95d475;
+
+  &:hover {
+    background: rgba(103, 194, 58, 0.28);
+  }
+}
+
+.btn.secondary {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #d1d5db;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.15);
+  }
+}
+
+.btn.danger {
+  background: rgba(245, 108, 108, 0.14);
+  border-color: rgba(245, 108, 108, 0.45);
+  color: #f89898;
+
+  &:hover {
+    background: rgba(245, 108, 108, 0.26);
   }
 }
 </style>
