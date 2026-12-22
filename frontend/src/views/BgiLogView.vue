@@ -1,9 +1,8 @@
 <script setup>
-import {nextTick, onMounted, reactive, ref} from "vue";
+import {computed, nextTick, onBeforeUnmount, reactive, ref, watch} from "vue";
 import {useRoute} from "vue-router";
-import {analysisBgiLog, BgiLog} from "@api/log/log.js";
-import {ElMessage, ElMessageBox} from "element-plus";
-import {computed, watch} from 'vue'
+import {BgiLog} from "@api/log/log.js";
+import {ElMessage} from "element-plus";
 import {Loading} from '@element-plus/icons-vue'
 import Fixed from "@component/Fixed.vue";
 import {ShowConfirm} from "@utils/global.js";
@@ -15,38 +14,44 @@ const TimeUnitsList = [
   {label: '小时', value: 1000 * 60 * 60},
   {label: '天', value: 1000 * 60 * 60 * 24},
 ]
-const fileJsonDefault = {
+/**
+ * 创建默认日志配置（工厂函数，每次返回全新对象，避免共享引用污染默认值）
+ * @returns {Object} 包含文件信息、加载配置、搜索条件、弹窗状态的默认配置
+ */
+const createFileJsonDefault = () => ({
   path: undefined,
   fileName: undefined,
   lastTimestamp: undefined,
   lines: [],
   load: {
-    //自动加载
-    auto: true,
+    //自动加载（默认关闭，需手动开启）
+    auto: false,
     retryCount: 10,
     errorCount: 0,
     //加载间隔
     interval: 200,
     intervalTimeUnits: 1,
     get loadInterval() {
-      const number = this.interval * this.intervalTimeUnits;
-      //ElMessage.warning(`加载间隔:${this.interval}${TimeUnitsList.find(item => item.value === this.intervalTimeUnits)?.label}==>${number}ms`)
-      return number
+      return this.interval * this.intervalTimeUnits
     },
     //滚动条追踪行底
     scrollBottom: true
   },
   search: {
     keyword: "",
-    level: "ALL"//日志级别 INF,DBG,WER,ERR
+    level: "ALL"//日志级别 INF,DBG,WRN,ERR
   },
   showDialog: {
     upload: false,
     load: false
   }
-}
+})
 
-const fileJson = reactive({...fileJsonDefault})
+const fileJson = reactive(createFileJsonDefault())
+/**
+ * 重置日志：清空文件信息、日志行、加载/搜索配置，并清理句柄与定时器
+ * @returns {Promise<void>}
+ */
 const initFileJson = async () => {
   await ShowConfirm(`确定重置日志吗？`);
   // 1. 重置基础类型属性（undefined 或 null）
@@ -58,7 +63,7 @@ const initFileJson = async () => {
   fileJson.lines = []
 
   // 3. 重置 load 内部属性（保留 load 对象引用以维持 getter）
-  fileJson.load.auto = true
+  fileJson.load.auto = false
   fileJson.load.retryCount = 10
   fileJson.load.errorCount = 0
   fileJson.load.interval = 200
@@ -85,6 +90,10 @@ const initFileJson = async () => {
   applyFilter()
   ElMessage.info(`已重置日志`)
 }
+/**
+ * 按关键字与日志级别过滤日志行，并以 timestamp|level|type|content 组合去重排序
+ * @returns {Array<Object>} 过滤去重后的结构化日志列表
+ */
 const logFilter = () => {
   const keyword = fileJson.search.keyword?.trim() || '';
   const level = fileJson.search.level?.trim() || '';
@@ -115,27 +124,32 @@ const logFilter = () => {
     return `${item.timestamp + '|' + item.level + '|' + item.type + '|' + item.content}`
   }
 
-  // 4. 去重：以 timestamp、level、type、content 组合作为唯一标识
+  // 4. 去重：以 timestamp、level、type、content 组合作为唯一标识（Set 查找 O(1)，避免 find 的 O(n²)）
   const arr = []
+  const keySet = new Set()
   filtered.forEach(item => {
-    const find = arr.find(i => buildKey(i) === buildKey(item));
-    if (!find) arr.push(item)
+    const key = buildKey(item)
+    if (!keySet.has(key)) {
+      keySet.add(key)
+      arr.push(item)
+    }
   });
   arr.sort((a, b) => a.order - b.order)
   return arr;
 }
 let logList = ref(logFilter())
+/**
+ * 重新计算过滤结果并刷新视图列表
+ */
 const applyFilter = () => {
   logList.value = logFilter()
 }
-const autoLoadLogList = () => {
-  if (fileJson.load.auto) {
-    applyFilter();
-  }
-}
 
-// const fileJson = ref(fileJsonDefault)
-// 提取时间总毫秒的函数
+/**
+ * 提取日志时间戳的当日总毫秒数（用于排序）
+ * @param logStr 形如 [19:45:00.509] 的时间戳字符串
+ * @returns {number|null} 当日总毫秒数，格式不匹配时返回 null
+ */
 function parseLogTime(logStr) {
   const match = logStr.match(/^\[(\d{2}):(\d{2}):(\d{2})\.(\d{1,3})\]/);
   if (!match) return null;
@@ -146,6 +160,11 @@ function parseLogTime(logStr) {
   return ((h * 60 + m) * 60 + s) * 1000 + ms;
 }
 
+/**
+ * 将原始日志行解析为结构化对象（时间戳、级别、类别、内容）
+ * @param line 原始日志行字符串，首行为头部，其余为内容
+ * @returns {Object} {timestamp, level, type, order, content}
+ */
 const lineJson = (line) => {
 //如:line="[19:45:00.509] [DBG] BetterGenshinImpact.Core.Script.Dependence.Log\n[info][\"已完成\"]\"奇域秘藏\"--\"规定时间内完成可获得限时奖励\"\n"
   const parts = line.split('\n');
@@ -172,17 +191,13 @@ const lineJson = (line) => {
 
 // 【核心替换】持久文件句柄，刷新页面自动清空失效
 let fileHandle = null;
-// 文件输入框引用
-const fileInput = ref(null)
-// 当前选中的文件信息
-const selectedFile = ref(null)
+// 当前选中的文件名
 const selectedFileName = ref('')
-const autoLoadFile = ref(null)
-/*// 触发文件选择框
-const triggerFileInput = () => {
-  fileInput.value.click()
-}*/
-// 替换原有 input file 逻辑，改用文件系统API
+
+/**
+ * 触发文件选择框（文件系统API，获取持久句柄以支持实时读取更新）
+ * @returns {Promise<void>}
+ */
 const triggerFileInput = async () => {
   try {
     // 弹出本地文件选择，获取持久句柄
@@ -210,12 +225,10 @@ const triggerFileInput = async () => {
     console.error(err)
   }
 }
-// 移除旧的 input/拖拽处理，不再使用 File 对象缓存
-const handleFileChange = () => {
-}
-const handleDrop = () => {
-}
-// 对话框关闭前的处理：解析中禁止关闭
+/**
+ * 对话框关闭前的处理：解析中禁止关闭
+ * @param done 关闭回调，调用后真正关闭弹窗
+ */
 const handleDialogClose = (done) => {
   if (fileJson.showDialog.load) {
     ElMessage.warning('日志正在解析中，请稍候...');
@@ -224,7 +237,11 @@ const handleDialogClose = (done) => {
   }
 };
 
-// 在 script setup 中新增一个辅助函数，将 File 对象读取为 Uint8Array
+/**
+ * 将 File 对象读取为字节数组
+ * @param file File 对象
+ * @returns {Promise<Uint8Array>} 文件字节数组
+ */
 const readFileAsBytes = (file) => {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -281,11 +298,14 @@ async function readLogFile(handle, autoLoad = false, throwError = false) {
     if (!autoLoad) ElMessage.error('日志解析失败：' + err.message)
     if (throwError) throw err;
   } finally {
-    fileJson.showDialog.load = false
+    if (!autoLoad) fileJson.showDialog.load = false
   }
 }
 
-// 确认加载按钮
+/**
+ * 确认加载按钮：手动触发一次文件解析
+ * @returns {Promise<void>}
+ */
 const submitUpload = async () => {
   if (!fileHandle) {
     ElMessage.warning('请先点击选择日志文件')
@@ -308,12 +328,19 @@ const EMPTY_COL_WIDTH = {
 // 内边距左右补偿值（padding: 12px 14px → 左右各14 = 28）
 const PADDING_OFFSET = 28
 
-// 计算文本像素宽度
+// 复用同一个 canvas 上下文，避免每次测量都创建新元素
+const measureCtx = document.createElement('canvas').getContext('2d')
+
+/**
+ * 计算文本像素宽度
+ * @param text 待测量文本
+ * @param fontSize 字号，默认 13px
+ * @param fontFamily 字体族，默认 system-ui
+ * @returns {number} 文本像素宽度
+ */
 function getTextWidth(text, fontSize = '13px', fontFamily = 'system-ui') {
-  const canvas = document.createElement('canvas')
-  const ctx = canvas.getContext('2d')
-  ctx.font = `${fontSize} ${fontFamily}`
-  return ctx.measureText(String(text ?? '')).width
+  measureCtx.font = `${fontSize} ${fontFamily}`
+  return measureCtx.measureText(String(text ?? '')).width
 }
 
 // 动态计算三列最大宽度
@@ -360,20 +387,14 @@ const gridStyle = computed(() => {
     gridTemplateColumns: `${colTime}px ${colLevel}px ${colType}px 1fr`
   }
 })
-// 同步表头 + 行 grid 配置（关键：统一布局）
-const applyGridLayout = () => {
-  const root = document.querySelector('.log-table-wrap')
-  if (!root) return
-  const cols = root.querySelectorAll('.log-table-header, .log-row')
-  cols.forEach(el => {
-    el.style.gridTemplateColumns = gridStyle.value.gridTemplateColumns
-  })
-}
-
 // 用于防止自动加载时重复创建定时器
 let autoLoadTimer = null;
+// 防止上一轮读取未完成时定时器再次触发，造成并发叠加
+let autoLoading = false;
 
-// 重启定时器（抽离公共方法，解决切换文件/修改间隔后失效）
+/**
+ * 重启自动加载定时器（切换文件/修改间隔/开关自动加载后调用）
+ */
 function restartTimer() {
   // 销毁旧定时器
   if (autoLoadTimer) {
@@ -386,6 +407,8 @@ function restartTimer() {
   // fileJson.load.errorCount = 0;
   const intervalMs = fileJson.load.loadInterval
   autoLoadTimer = setInterval(async () => {
+    if (autoLoading) return //上一轮未完成，跳过本轮
+    autoLoading = true
     try {
       await readLogFile(fileHandle, true, true);
       fileJson.load.errorCount = 0;
@@ -396,14 +419,12 @@ function restartTimer() {
         autoLoadTimer = null;
         ElMessage.error('自动加载失败次数达上限，已停止轮询');
       }
+    } finally {
+      autoLoading = false
     }
   }, intervalMs);
 }
 
-// 监听列宽变化，同步布局
-watch(gridStyle, () => {
-  applyGridLayout();
-}, {flush: 'post', immediate: true});
 // 监听 logList 的变化（内容更新）
 watch(
     logList,
@@ -417,21 +438,29 @@ watch(
     },
     {flush: 'post'} // 确保 DOM 更新完成后再执行
 );
-// 监听自动加载开关、间隔、单位变化 → 重启定时器
+// 监听自动加载开关、间隔、单位变化 → 重启定时器（不依赖 logList，避免每次日志更新都重置轮询周期）
 watch(
-    () => [logList.value, fileJson.load.auto, fileJson.load.interval, fileJson.load.intervalTimeUnits],
+    () => [fileJson.load.auto, fileJson.load.interval, fileJson.load.intervalTimeUnits],
     () => {
       if (!fileJson.showDialog.upload)// 上传中不执行
         restartTimer()
     },
     {immediate: false} // 初始化不执行，避免无句柄创建定时器
 );
-// 级别样式类
+/**
+ * 级别样式类映射
+ * @param level 日志级别 DBG/INF/WRN/ERR
+ * @returns {string} 对应的样式类名
+ */
 const levelClass = (level) => {
   if (!level) return ''
   const map = {DBG: 'level-dbg', INF: 'level-inf', WRN: 'level-war', ERR: 'level-err'}
   return map[level] || ''
 }
+/**
+ * 开启追踪时将日志滚动容器定位到最底部
+ * @returns {Promise<void>}
+ */
 const scrollToBottom = async () => {
   if (fileJson.load.scrollBottom && logList.value.length > 0) {
     await nextTick()
@@ -452,11 +481,12 @@ const fileTagInfo = computed(() => {
     return {type: 'warning', text: '未解析'};
   }
 });
-onMounted(() => {
-  // 页面销毁清除定时器，防止内存泄漏
-  window.addEventListener('beforeunload', () => {
-    if (autoLoadTimer) clearInterval(autoLoadTimer)
-  })
+onBeforeUnmount(() => {
+  // 组件销毁清除定时器，防止内存泄漏
+  if (autoLoadTimer) {
+    clearInterval(autoLoadTimer)
+    autoLoadTimer = null
+  }
 })
 </script>
 
@@ -521,7 +551,7 @@ onMounted(() => {
                       {value: 'ALL', label: '全部'},
                       {value: 'DBG', label: 'DBG'},
                       {value: 'INF', label: 'INF'},
-                      {value: 'WAR', label: 'WAR'},
+                      {value: 'WRN', label: 'WRN'},
                       {value: 'ERR', label: 'ERR'},
                   ]"
                   :key="line.value"
@@ -628,54 +658,9 @@ onMounted(() => {
 }
 
 
-/* 弹窗外层整体背景深色 */
-:deep(.upload-dialog.el-dialog) {
-  background-color: #1e222a !important;
-  border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-/* 弹窗标题栏背景+文字白色 */
-:deep(.upload-dialog .el-dialog__header) {
-  background-color: transparent;
-  padding: 16px 20px 8px;
-}
-
-:deep(.upload-dialog .el-dialog__title) {
-  color: #ffffff !important;
-}
-
-/* 关闭叉号变白 */
-:deep(.upload-dialog .el-dialog__headerbtn .el-icon) {
-  color: #cccccc;
-}
-
-/* 弹窗主体内容区域黑色底色 */
-:deep(.upload-dialog .el-dialog__body) {
-  background-color: #1e222a;
-  color: #e5eaf3;
-  padding: 12px 20px 16px;
-}
-
-/* 弹窗底部按钮栏深色 */
-:deep(.upload-dialog .el-dialog__footer) {
-  background-color: #1e222a;
-  border-top: 1px solid #333945;
-  padding: 12px 20px 16px;
-}
-
-.upload-dialog .upload-area .file-upload-area {
-  background: #232730;
-  border: 2px dashed #409eff;
-}
-
 .upload-dialog .loading-view {
   text-align: center;
   padding: 40px 20px;
-}
-
-.upload-dialog .loading-text {
-  color: #e5eaf3;
 }
 
 /* 限制上传盒子宽度，自适应弹窗内边距，杜绝横向溢出 */
@@ -771,32 +756,6 @@ onMounted(() => {
   color: #ffffff;
 }
 
-/*.upload-dialog .load-dialog {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 40px 20px;
-  margin: 10px 0;
-  background: linear-gradient(135deg, #f0f4f8 0%, #d9e2ec 100%);
-  border-radius: 16px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-}
-
-.upload-dialog .load-dialog .loading-icon {
-  font-size: 48px;
-  color: #409eff;
-  animation: iconPulse 1.8s ease-in-out infinite;
-}
-
-.upload-dialog .load-dialog .loading-text {
-  margin-top: 20px;
-  font-size: 15px;
-  color: #4a5568;
-  letter-spacing: 1px;
-  font-weight: 500;
-}*/
-
 @keyframes iconPulse {
   0% {
     transform: scale(1);
@@ -812,12 +771,6 @@ onMounted(() => {
   }
 }
 
-
-/*// 加载弹窗美化*/
-:deep(.el-dialog.load-dialog) {
-  background: #1e222a;
-  border-radius: 16px;
-}
 
 /*// 卡片全局深色覆盖*/
 :deep(.el-card) {

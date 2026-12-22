@@ -104,7 +104,7 @@ spring:
       - optional:file:./application-prod.yml
       - optional:file:/app/application-prod.yml #docker加载异常处理
   profiles:
-    active: dev
+    active: @spring.profiles.active@
   quartz:
     auto-startup: false # 禁止自动启动调度器Delay
     startup-delay: 3s
