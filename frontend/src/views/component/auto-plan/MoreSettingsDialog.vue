@@ -281,9 +281,3 @@ const visible = defineModel({type: Boolean, default: false})
   }
 }
 </style>
-
-<style lang="scss">
-@use '@scss/auto-plan-dark-glass.scss' as glass;
-
-@include glass.popup('.more-settings-dialog');
-</style>

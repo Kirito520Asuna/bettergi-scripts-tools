@@ -90,12 +90,7 @@ const copyToClipboard = (text) => {
 </script>
 
 <style lang="scss">
-@use '@scss/auto-plan-dark-glass.scss' as glass;
-
-/* 黑色毛玻璃弹窗（append-to-body teleport 到 body，需非 scoped） */
-@include glass.popup('.api-config-dialog');
-
-/* API 卡片专属暗色 */
+/* API 卡片专属暗色（外壳主题见 global-popup.scss） */
 .api-config-dialog {
   .el-dialog__body {
     padding: 20px 24px;

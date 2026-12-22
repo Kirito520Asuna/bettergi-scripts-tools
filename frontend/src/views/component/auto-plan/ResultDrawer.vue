@@ -249,9 +249,3 @@ const copyToClipboard = (text) => {
   }
 }
 </style>
-
-<style lang="scss">
-@use '@scss/auto-plan-dark-glass.scss' as glass;
-
-@include glass.popup('.result-drawer', true);
-</style>

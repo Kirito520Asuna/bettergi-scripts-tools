@@ -501,10 +501,3 @@ const handleCloud = (action) => {
   }
 }
 </style>
-
-<style lang="scss">
-@use '@scss/auto-plan-dark-glass.scss' as glass;
-
-@include glass.popup('.cloud-dialog');
-@include glass.popup('.filter-dialog');
-</style>
