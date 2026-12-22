@@ -7,6 +7,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonView;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.experimental.Accessors;
@@ -19,7 +20,7 @@ import java.io.Serializable;
  * @author yan
  */
 @Schema(description = "通用返回对象")
-@Data
+@Data @Builder
 @NoArgsConstructor
 @AllArgsConstructor @Accessors(chain = true)
 @JsonView(BasicJsonView.BaseView.class)
@@ -219,7 +220,12 @@ public class Result<T> implements Serializable, AbsResult {
      * @return 通用返回对象
      */
     public static <T> Result<T> result(Integer code, String message, T data) {
-        return new Result<>(code, message,System.currentTimeMillis(), data);
+        return Result.<T>builder()
+                .code(code)
+                .message(message)
+                .data(data)
+                .resultTime(System.currentTimeMillis())
+                .build();
     }
     public boolean validateOk() {
         return Integer.valueOf(200).equals(this.code);
