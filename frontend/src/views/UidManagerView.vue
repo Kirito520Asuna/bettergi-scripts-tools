@@ -16,6 +16,7 @@ import {CopyToClipboard} from "@utils/local.js";
 import {getHostPrefix} from "@utils/ApiRequest.js";
 import {getTokenInfo} from "@api/auth/token.js";
 import Fixed from "@component/Fixed.vue";
+import {ShowConfirm} from "@utils/global.js";
 
 const currentRoute = ref(router.currentRoute)
 // 表单数据
@@ -102,7 +103,7 @@ const handleEdit = (row) => {
 const handleSubmit = async () => {
   try {
     const action = formData.edit ? '修改' : '新增'
-    await ElMessageBox.confirm(`确定要${action}该 UID 映射吗？`, '提示', {
+    await ShowConfirm(`确定要${action}该 UID 映射吗？`, '提示', {
       confirmButtonText: '确定',
       cancelButtonText: '取消',
       type: 'warning'
@@ -147,12 +148,12 @@ const localCacheDelete = async (ids = []) => {
 // 删除单条
 const handleDelete = async (row) => {
   try {
-    await ElMessageBox.confirm(`确定要移除 UID "${row.uid}" 的映射吗？`, '警告', {
+    await ShowConfirm(`确定要移除 UID "${row.uid}" 的映射吗？`, '警告', {
       confirmButtonText: '确定',
       cancelButtonText: '取消',
       type: 'warning'
     })
-
+  
     await removeUidList(row.uid)
     // ElMessage.success('删除成功')
     await loadData()
@@ -173,7 +174,7 @@ const handleBatchDelete = async () => {
   }
 
   try {
-    await ElMessageBox.confirm(`确定要移除选中的 ${multipleSelection.value.size} 条记录吗？`, '警告', {
+    await ShowConfirm(`确定要移除选中的 ${multipleSelection.value.size} 条记录吗？`, '警告', {
       confirmButtonText: '确定',
       cancelButtonText: '取消',
       type: 'warning'
@@ -252,7 +253,7 @@ const initSwitchPartyJson = async () => {
         desc: '点击前往bgi仓库订阅切换队伍(BgiTools版)JS',
         value: SwitchPartyJsUrl,
         click: async (value) => {
-          await ElMessageBox.confirm(
+          await ShowConfirm(
               '确定前往bgi仓库订阅切换队伍(BgiTools版)JS吗？',
               '提示', {
                 confirmButtonText: '确定',
@@ -278,7 +279,7 @@ const initSwitchPartyJson = async () => {
         desc: '点击前往设置授权Token',
         value: 'settings',
         click: async (value) => {
-          await ElMessageBox.confirm(
+          await ShowConfirm(
               '确定前往设置吗？',
               '提示', {
                 confirmButtonText: '确定',
@@ -442,7 +443,7 @@ const handleSubmitTeamInfo = async () => {
 
   try {
     const isEdit = teamInfo.value.showDialog.edit
-    await ElMessageBox.confirm(`确定要${isEdit ? '修改' : '新增'}该队伍信息吗？`, '提示', {
+    await ShowConfirm(`确定要${isEdit ? '修改' : '新增'}该队伍信息吗？`, '提示', {
       confirmButtonText: '确定',
       cancelButtonText: '取消',
       type: 'warning'
@@ -463,7 +464,7 @@ const handleSubmitTeamInfo = async () => {
 // 删除队伍信息
 const handleDeleteTeamInfo = async (all = false, ids = []) => {
   try {
-    await ElMessageBox.confirm(`确定要删除该队伍信息吗？`, '警告', {
+    await ShowConfirm(`确定要删除该队伍信息吗？`, '警告', {
       confirmButtonText: '确定',
       cancelButtonText: '取消',
       type: 'warning'
