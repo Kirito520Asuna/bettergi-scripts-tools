@@ -12,7 +12,7 @@
 }
 
 /* 外壳：黑色半透明 + 毛玻璃 + 圆角（配置编辑链路弹窗除外，走独立浅色样式） */
-.el-dialog:not(.config-edit-dialog):not(.config-edit-sub-dialog),
+.el-dialog:not(.config-edit-dialog):not(.config-edit-sub-dialog):not(.relic-part-dialog),
 .el-drawer {
   /* EP 设计变量暗色化：弹窗内所有 EP 组件（table/form/card 等）自动跟随 */
   --el-text-color-primary: #f3f4f6;
@@ -165,7 +165,7 @@
   }
 }
 
-.el-dialog:not(.config-edit-dialog):not(.config-edit-sub-dialog) {
+.el-dialog:not(.config-edit-dialog):not(.config-edit-sub-dialog):not(.relic-part-dialog) {
   --el-dialog-bg-color: rgba(12, 12, 16, 0.82);
 }
 
@@ -223,7 +223,7 @@
 }
 
 /* 组件局部类暗色化（双类名提升优先级，压过 scoped 浅色规则；配置编辑链路弹窗除外） */
-.el-dialog.el-dialog:not(.config-edit-dialog):not(.config-edit-sub-dialog),
+.el-dialog.el-dialog:not(.config-edit-dialog):not(.config-edit-sub-dialog):not(.relic-part-dialog),
 .el-drawer.el-drawer {
   .form-group label {
     color: #d1d5db;

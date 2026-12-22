@@ -13,118 +13,44 @@
               v-for="(part, partIndex) in parts"
               :key="partIndex"
               class="part-card"
-              :class="isEditing(part) ? 'is-edit' : 'is-view'"
             >
               <div class="part-header">
                 <span class="part-number">
                   部件 {{ partIndex + 1 }}
-                  <em class="part-fullname">{{ getPartFullName(currentType(part)) }}</em>
+                  <em class="part-fullname">{{ getPartFullName(part.type) }}</em>
                 </span>
-                <span v-if="!isEditing(part)" class="part-count">
+                <span class="part-count">
                   主 {{ part.mainStats.length }} · 副 {{ part.subStats.length }}
                 </span>
               </div>
 
-              <!-- 展示态 -->
-              <template v-if="!isEditing(part)">
-                <div class="part-block">
-                  <label class="field-label">主词条</label>
-                  <div class="selected-stats">
-                    <span v-for="stat in part.mainStats" :key="stat" class="stat-tag main-stat">
-                      {{ statLabel(stat) }}
-                    </span>
-                    <span v-if="!part.mainStats.length" class="empty-hint">未设置</span>
-                  </div>
+              <div class="part-block">
+                <label class="field-label">主词条</label>
+                <div class="selected-stats">
+                  <span v-for="stat in part.mainStats" :key="stat" class="stat-tag main-stat">
+                    {{ statLabel(stat) }}
+                  </span>
+                  <span v-if="!part.mainStats.length" class="empty-hint">未设置</span>
                 </div>
+              </div>
 
-                <div class="part-block">
-                  <label class="field-label">副词条</label>
-                  <div class="selected-stats">
-                    <span v-for="stat in part.subStats" :key="stat" class="stat-tag sub-stat">
-                      {{ statLabel(stat) }}
-                    </span>
-                    <span v-if="!part.subStats.length" class="empty-hint">未设置</span>
-                  </div>
+              <div class="part-block">
+                <label class="field-label">副词条</label>
+                <div class="selected-stats">
+                  <span v-for="stat in part.subStats" :key="stat" class="stat-tag sub-stat">
+                    {{ statLabel(stat) }}
+                  </span>
+                  <span v-if="!part.subStats.length" class="empty-hint">未设置</span>
                 </div>
+              </div>
 
-                <div class="part-actions">
-                  <button class="btn btn-ghost" @click="startEdit(part)">编辑</button>
-                  <button class="btn btn-danger" @click="removePart(partIndex)">删除</button>
-                </div>
-              </template>
-
-              <!-- 编辑态 -->
-              <template v-else>
-                <div class="part-block">
-                  <label class="field-label">部件类型</label>
-                  <div class="type-options">
-                    <button
-                      v-for="type in relicTypes"
-                      :key="type.value"
-                      :class="['type-btn', { active: draft.type === type.value }]"
-                      @click="setDraftType(type.value)"
-                    >
-                      {{ type.label }}
-                    </button>
-                  </div>
-                </div>
-
-                <div class="part-block">
-                  <label class="field-label">主词条{{ getPartTypeName(draft.type) }}</label>
-                  <div class="stats-selector">
-                    <div class="selected-stats">
-                      <span v-for="(stat, statIndex) in draft.mainStats" :key="stat" class="stat-tag main-stat">
-                        {{ statLabel(stat) }}
-                        <button class="tag-remove" @click="removeDraftStat('mainStats', statIndex)">×</button>
-                      </span>
-                      <span v-if="!draft.mainStats.length" class="empty-hint">未选择主词条</span>
-                    </div>
-                    <div class="available-stats">
-                      <button
-                        v-for="stat in getAvailableMainStats(draft.type)"
-                        :key="stat.value"
-                        class="stat-option-btn"
-                        :disabled="draft.mainStats.includes(stat.value)"
-                        @click="addDraftStat('mainStats', stat.value)"
-                      >
-                        {{ stat.label }}
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="part-block">
-                  <label class="field-label">副词条</label>
-                  <div class="stats-selector">
-                    <div class="selected-stats">
-                      <span v-for="(stat, statIndex) in draft.subStats" :key="stat" class="stat-tag sub-stat">
-                        {{ statLabel(stat) }}
-                        <button class="tag-remove" @click="removeDraftStat('subStats', statIndex)">×</button>
-                      </span>
-                      <span v-if="!draft.subStats.length" class="empty-hint">未选择副词条</span>
-                    </div>
-                    <div class="available-stats">
-                      <button
-                        v-for="stat in availableSubStats"
-                        :key="stat.value"
-                        class="stat-option-btn"
-                        :disabled="draft.subStats.includes(stat.value)"
-                        @click="addDraftStat('subStats', stat.value)"
-                      >
-                        {{ stat.label }}
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="part-actions">
-                  <button class="btn btn-save" @click="commitEdit">保存</button>
-                  <button class="btn btn-ghost" @click="cancelEdit">取消</button>
-                </div>
-              </template>
+              <div class="part-actions">
+                <button class="btn btn-ghost" @click="openEdit(part)">编辑</button>
+                <button class="btn btn-danger" @click="removePart(partIndex)">删除</button>
+              </div>
             </div>
 
-            <div key="add-part-placeholder" class="add-config-placeholder relic" @click="addPart">
+            <div key="add-part-placeholder" class="add-config-placeholder relic" @click="openAdd">
               <div class="placeholder-icon">+</div>
               <div class="placeholder-text">添加新部件</div>
             </div>
@@ -147,14 +73,27 @@
         </div>
       </template>
     </el-dialog>
+
+    <!-- 部件编辑/新增弹窗：草稿保存才写回/入列，取消直接丢弃 -->
+    <RelicPartDialog
+      v-if="draft"
+      v-model="showEdit"
+      :draft="draft"
+      :is-new="isNewPart"
+      :relic-types="relicTypes"
+      :all-stats="allStats"
+      :element-damage-types="elementDamageTypes"
+      @save="saveEdit"
+    />
   </div>
 </template>
 
 <script setup>
-import { ref, reactive, computed, watch } from "vue"
+import { ref, computed, watch } from "vue"
 import { ElMessage } from "element-plus"
 import { CopyToClipboard } from "@utils/local.js"
 import PanelHeader from "./PanelHeader.vue"
+import RelicPartDialog from "./RelicPartDialog.vue"
 
 const props = defineProps({
   /** 当前分类项：由 ConfigLayout 透传 */
@@ -213,41 +152,16 @@ const clone = (value) => JSON.parse(JSON.stringify(value))
 const configData = ref({ parts: [] })
 const showPreview = ref(false)
 
+/** 编辑/新增弹窗显隐 */
+const showEdit = ref(false)
 /** 当前编辑的部件引用（按引用判定，增删不会错位） */
 const editingPart = ref(null)
-/** 编辑对象是否为本次新增（取消时直接丢弃） */
+/** 编辑对象是否为本次新增（保存时才入列） */
 const isNewPart = ref(false)
-/** 编辑草稿：不直接改源对象，取消无需回滚 */
-const draft = reactive({ type: "flower", mainStats: [], subStats: [] })
+/** 编辑草稿：弹窗内直改，保存时才写回/入列，取消直接丢弃 */
+const draft = ref(null)
 
 const parts = computed(() => configData.value.parts)
-
-/** 副词条候选：固定排除元素伤害与治疗 */
-const availableSubStats = computed(() =>
-  allStats.filter((stat) => !elementDamageTypes.includes(stat.value) && stat.value !== "heal")
-)
-
-/** 主词条候选：按部件类型收敛 */
-const getAvailableMainStats = (partType) => {
-  if (partType === "flower") return allStats.filter((s) => s.value === "hp")
-  if (partType === "feather") return allStats.filter((s) => s.value === "atk")
-
-  if (partType === "goblet") {
-    const extra = ["mastery", "hp_percent", "atk_percent", "def_percent"]
-    return allStats.filter(
-      (s) => elementDamageTypes.includes(s.value) || extra.includes(s.value)
-    )
-  }
-
-  if (partType === "crown") {
-    const excluded = ["recharge", "hp", "atk", "def"]
-    return allStats.filter((s) => !elementDamageTypes.includes(s.value) && !excluded.includes(s.value))
-  }
-
-  // 沙：排除元素伤害、治疗、固定值、双爆
-  const excluded = ["hp", "atk", "def", "crit_rate", "crit_dmg"]
-  return allStats.filter((s) => !elementDamageTypes.includes(s.value) && !excluded.includes(s.value))
-}
 
 /** 词条显示名 */
 const statLabel = (statValue) => allStats.find((s) => s.value === statValue)?.label ?? statValue
@@ -257,13 +171,6 @@ const getPartSymbol = (type) => relicTypes.find((t) => t.value === type)?.label 
 
 /** 部件全称 */
 const getPartFullName = (type) => relicTypes.find((t) => t.value === type)?.fullName ?? type
-
-/** 主词条标注 */
-const getPartTypeName = (type) => {
-  if (type === "flower") return "（固定生命）"
-  if (type === "feather") return "（固定攻击）"
-  return "（可选）"
-}
 
 /** 生成语法串：@部件[#主词条...]&|*副词条 */
 const generatedSyntax = computed(() => {
@@ -284,95 +191,46 @@ const generatedSyntax = computed(() => {
     .join("|")
 })
 
-/** 判断部件是否处于编辑态 */
-const isEditing = (part) => editingPart.value !== null && editingPart.value === part
-
-/** 当前生效的部件类型：编辑态取草稿 */
-const currentType = (part) => (isEditing(part) ? draft.type : part.type)
-
-/** 进入编辑态：回填草稿副本 */
-const startEdit = (part) => {
+/** 打开编辑弹窗：深拷贝草稿 */
+const openEdit = (part) => {
   editingPart.value = part
   isNewPart.value = false
-  draft.type = part.type
-  draft.mainStats = [...part.mainStats]
-  draft.subStats = [...part.subStats]
+  draft.value = clone(part)
+  showEdit.value = true
 }
 
-/** 追加一个空白部件并直接进入编辑态 */
-const addPart = () => {
-  const part = { type: "flower", mainStats: [], subStats: [] }
-  configData.value.parts.push(part)
-
-  editingPart.value = part
+/** 打开新增弹窗：空白草稿，保存时才入列 */
+const openAdd = () => {
+  editingPart.value = null
   isNewPart.value = true
-  draft.type = part.type
-  draft.mainStats = []
-  draft.subStats = []
+  draft.value = { type: "flower", mainStats: [], subStats: [] }
+  showEdit.value = true
 }
 
-/** 清理编辑态 */
-const resetEditing = () => {
+/** 关闭弹窗并清理草稿 */
+const closeEdit = () => {
+  showEdit.value = false
+  draft.value = null
   editingPart.value = null
   isNewPart.value = false
-  draft.type = "flower"
-  draft.mainStats = []
-  draft.subStats = []
 }
 
-/** 保存：至少一个词条，写回源对象 */
-const commitEdit = () => {
-  if (!draft.mainStats.length && !draft.subStats.length) {
-    ElMessage.warning("请至少选择一个主词条或副词条")
-    return
-  }
-
-  const target = editingPart.value
-  target.type = draft.type
-  target.mainStats = [...draft.mainStats]
-  target.subStats = [...draft.subStats]
-  resetEditing()
+/** 弹窗保存：新增入列，编辑写回源对象 */
+const saveEdit = () => {
+  if (isNewPart.value) configData.value.parts.push(draft.value)
+  else Object.assign(editingPart.value, draft.value)
+  closeEdit()
   ElMessage.success("已保存")
 }
 
-/** 取消：新增项直接丢弃，已有项保持原值 */
-const cancelEdit = () => {
-  if (isNewPart.value) {
-    const index = configData.value.parts.indexOf(editingPart.value)
-    if (index >= 0) configData.value.parts.splice(index, 1)
-  }
-  resetEditing()
-}
-
-/** 删除指定部件，并同步退出其编辑态 */
+/** 删除指定部件 */
 const removePart = (index) => {
-  const part = configData.value.parts[index]
   configData.value.parts.splice(index, 1)
-  if (editingPart.value === part) resetEditing()
-}
-
-/** 切换草稿类型，并清理不再合法的主词条 */
-const setDraftType = (type) => {
-  if (draft.type === type) return
-
-  draft.type = type
-  const available = getAvailableMainStats(type).map((s) => s.value)
-  draft.mainStats = draft.mainStats.filter((stat) => available.includes(stat))
-}
-
-/** 添加草稿词条（去重） */
-const addDraftStat = (field, stat) => {
-  if (!draft[field].includes(stat)) draft[field].push(stat)
-}
-
-/** 移除草稿词条 */
-const removeDraftStat = (field, index) => {
-  draft[field].splice(index, 1)
 }
 
 /** 重置为默认配置 */
 const resetConfig = () => {
-  resetEditing()
+  closeEdit()
   configData.value = clone(DEFAULT_CONFIG)
   ElMessage.success("已重置为默认配置 ✨")
 }
@@ -392,11 +250,11 @@ const copyAndClose = async () => {
   showPreview.value = false
 }
 
-/** 切换分类时重置配置并退出编辑态（须置于所有函数定义之后，避免 immediate 回调命中 TDZ） */
+/** 切换分类时重置配置并关闭编辑弹窗（须置于所有函数定义之后，避免 immediate 回调命中 TDZ） */
 watch(
   () => props.active,
   () => {
-    resetEditing()
+    closeEdit()
     configData.value = clone(DEFAULT_CONFIG)
     showPreview.value = false
   },
@@ -405,7 +263,7 @@ watch(
 
 /** 标题栏按钮 */
 const headerActions = computed(() => [
-  { key: "add", title: "添加部件", icon: "+", onClick: addPart },
+  { key: "add", title: "添加部件", icon: "+", onClick: openAdd },
   { key: "reset", title: "重置", icon: "↺", onClick: resetConfig },
   { key: "primary", title: "查看语法", icon: "👁️", onClick: openPreview }
 ])
@@ -524,11 +382,6 @@ $muted: #718096;
   border: 1px solid #eef1f5;
 }
 
-.btn-save {
-  background: $brand;
-  color: #fff;
-}
-
 .btn-danger {
   background: #fff5f5;
   color: #dc2626;
@@ -556,41 +409,6 @@ $muted: #718096;
   font-weight: 600;
   letter-spacing: 0.02em;
   color: #94a3b8;
-}
-
-.type-options {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.type-btn {
-  padding: 6px 16px;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  background: #ffffff;
-  color: #475569;
-  font-size: 0.88rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
-
-  &:hover {
-    border-color: $brand;
-    color: $brand;
-  }
-  &.active {
-    background: linear-gradient(135deg, $brand, $brand-dark);
-    border-color: $brand-dark;
-    color: #fff;
-    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.22);
-  }
-}
-
-.stats-selector {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
 }
 
 .selected-stats {
@@ -622,57 +440,10 @@ $muted: #718096;
   }
 }
 
-.tag-remove {
-  width: 16px;
-  height: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: none;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.28);
-  color: #fff;
-  font-size: 0.9rem;
-  line-height: 1;
-  cursor: pointer;
-  transition: all 0.2s ease;
-
-  &:hover {
-    background: rgba(255, 255, 255, 0.5);
-  }
-}
-
 .empty-hint {
   font-size: 0.82rem;
   font-style: italic;
   color: #a0aec0;
-}
-
-.available-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.stat-option-btn {
-  padding: 5px 11px;
-  border: 1px solid $line;
-  border-radius: 6px;
-  background: #ffffff;
-  color: #475569;
-  font-size: 0.82rem;
-  cursor: pointer;
-  transition: all 0.2s ease;
-
-  &:hover:not(:disabled) {
-    border-color: $brand;
-    color: $brand;
-    background: #f0f7ff;
-  }
-  &:disabled {
-    opacity: 0.35;
-    cursor: not-allowed;
-  }
 }
 
 .add-config-placeholder.relic {
