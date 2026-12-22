@@ -89,20 +89,6 @@ const routes = [
     }
     ,
     {
-        path: '/AutoPlan/Domain',
-        name: 'AutoPlanDomain',
-        component: () => import('@views/AutoPlanDomainView.vue'),
-        meta: {
-            group: '配置分析',
-            isRoot: true,
-            title: '全部秘境',
-            desc: '全部秘境',
-            asSubParentTitle: '全部秘境',
-            icon: 'Domain'
-        },
-    }
-    ,
-    {
         name: 'SyntaxKey',
         path: '/SyntaxKey',
         component: () => import('@views/SyntaxKeyView.vue'),

@@ -16,7 +16,7 @@
     </div>
 
     <div v-else class="empty-tip">
-      请选择一个类型以查看内容。
+      暂无秘境配置，点击右上角「新增」添加。
     </div>
   </div>
 </template>
@@ -34,90 +34,71 @@ const emit = defineEmits(['edit', 'add'])
 </script>
 
 <style scoped lang="scss">
+/* 流式布局：嵌入面板内容区，不再依赖 fixed 侧栏偏移 */
 .main-content {
-  margin-left: 260px;          /* 关键修复：避免与左侧 fixed 重叠 */
-  margin-top: 80px; /* 为固定头部预留空间 */
   flex: 1;
-  padding: 24px 40px;
-  overflow-y: auto;
-
-  h1 {
-    font-size: 26px;
-    font-weight: 700;
-    color: #4195ff;
-    margin-bottom: 4px;
-  }
-
-  h2 {
-    font-size: 16px;
-    color: #e6a327;
-    font-weight: 500;
-    margin-bottom: 20px;
-    margin-top: 0;
-  }
-
-  /* 空状态 */
-  > div:last-child {
-    margin-top: 120px;
-    text-align: center;
-    color: #94a3b8;
-    font-size: 16px;
-  }
+  min-width: 0;
 }
 
 .card-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); /* 自适应列数 */
-  gap: 20px; /* 卡片间距 */
-  padding: 20px 0;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
 }
 
-/* 卡片基础样式（新增占位卡片复用） */
-.card {
-  background: linear-gradient(135deg, #b6b2b6, #91dcd6);
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-
-  &:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
-  }
-}
-
-/* 新增占位卡片样式 */
+/* 新增占位卡片 */
 .add-placeholder {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   min-height: 150px;
-  border: 2px dashed #91dcd6;
-  background: transparent;
+  border: 2px dashed #cbd5e1;
+  border-radius: 12px;
+  background: #f8fafc;
   cursor: pointer;
-  transition: all 0.3s ease;
-}
+  transition: all 0.25s ease;
 
-.add-placeholder:hover {
-  border-color: #00ffff;
-  background: rgba(0, 255, 255, 0.1);
+  &:hover {
+    border-color: #3b82f6;
+    background: #f0f7ff;
+    box-shadow: 0 8px 20px rgba(59, 130, 246, 0.12);
+    transform: translateY(-2px);
+  }
 }
 
 .add-icon {
-  font-size: 48px;
-  color: #91dcd6;
+  width: 36px;
+  height: 36px;
+  line-height: 36px;
+  text-align: center;
+  border-radius: 50%;
+  background: #e2e8f0;
+  color: #94a3b8;
+  font-size: 1.4rem;
+  font-weight: 300;
   margin-bottom: 8px;
+  transition: all 0.25s ease;
+}
+
+.add-placeholder:hover .add-icon {
+  background: #3b82f6;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
 }
 
 .add-text {
-  font-size: 16px;
-  color: #91dcd6;
+  font-size: 0.88rem;
   font-weight: 600;
+  color: #334155;
 }
 
-/* 响应式 */
-@media (max-width: 768px) {
-  .main-content { margin-left: 220px; }
+/* 空状态 */
+.empty-tip {
+  padding: 60px 20px;
+  text-align: center;
+  color: #94a3b8;
+  background: #f8fafc;
+  border-radius: 12px;
 }
 </style>

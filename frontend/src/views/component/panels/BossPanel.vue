@@ -1,38 +1,37 @@
 <template>
   <div class="panel-shell">
     <PanelHeader :item="item" :actions="headerActions" />
-
-    <div class="panel-scroll">
-      <!-- 吸顶工具栏：筛选条件 + 统计 -->
-      <div class="boss-toolbar">
-        <div class="toolbar-filters">
-          <el-input
+    <!-- 固定工具栏：筛选条件 + 统计 -->
+    <div class="boss-toolbar">
+      <div class="toolbar-filters">
+        <el-input
             v-model="search.name"
             class="search-input boss"
             placeholder="BOSS名称"
             clearable
-          />
-          <el-select
+        />
+        <el-select
             v-model="search.country"
             class="search-select boss"
             placeholder="请(选择/输入)国家"
             clearable
             filterable
             allow-create
-          >
-            <el-option v-for="country in countryList" :key="country" :label="country" :value="country" />
-          </el-select>
-          <button class="search-clear-btn boss" @click="resetSearch">清空</button>
-        </div>
+        >
+          <el-option v-for="country in countryList" :key="country" :label="country" :value="country" />
+        </el-select>
+        <button class="search-clear-btn boss" @click="resetSearch">清空</button>
+      </div>
 
-        <div class="toolbar-meta">
+      <div class="toolbar-meta">
           <span v-if="isFiltering" class="meta-item is-accent">
             筛选出 <b>{{ filteredList.length }}</b>
           </span>
-          <span class="meta-item">共 <b>{{ list.length }}</b> 个BOSS</span>
-        </div>
+        <span class="meta-item">共 <b>{{ list.length }}</b> 个BOSS</span>
       </div>
+    </div>
 
+    <div class="panel-scroll">
       <div class="list boss">
         <transition-group name="list">
           <div
@@ -237,21 +236,19 @@ $line: #eef1f5;
 $ink: #0f172a;
 $muted: #94a3b8;
 
-/* ═══════ 吸顶工具栏 ═══════ */
+/* ═══════ 固定工具栏（软底胶囊轨道） ═══════ */
 .boss-toolbar {
-  position: sticky;
-  top: 0;
-  z-index: 6;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
-  margin-bottom: 16px;
-  padding: 10px 12px;
-  background: #f8fafc;
-  border: 1px solid $line;
-  border-radius: 12px;
+  margin-top: 4px;
+  padding: 5px 8px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
 
   .toolbar-filters {
     display: flex;
@@ -295,6 +292,17 @@ $muted: #94a3b8;
   height: 32px;
   padding: 0 14px;
   font-size: 0.82rem;
+  border-radius: 999px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: #64748b;
+
+  &:hover {
+    background: #ffffff;
+    border-color: transparent;
+    color: #2563eb;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+  }
 }
 
 /* ═══════ 卡片网格 ═══════ */

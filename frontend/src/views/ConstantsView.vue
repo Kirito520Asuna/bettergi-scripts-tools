@@ -4,22 +4,26 @@ import { ElMessage } from "element-plus"
 import {
   getBaseBossListJsonAll,
   getBaseCountryJsonAll,
+  getBaseJsonAll,
   saveBaseBossJsonAll,
-  saveBaseCountryJsonAll
+  saveBaseCountryJsonAll,
+  saveBaseJsonAll
 } from "@api/auto_plan/autoPlan.js"
-import { bossListDefault, countryListDefault } from "@utils/defaultdata.js"
+import { bossListDefault, countryListDefault, domainsDefault } from "@utils/defaultdata.js"
 import Fixed from "@component/Fixed.vue"
 import PageLoading from "@component/PageLoading.vue"
 import ConfigLayout from "@component/ConfigLayout.vue"
 import CountryPanel from "@component/panels/CountryPanel.vue"
 import BossPanel from "@component/panels/BossPanel.vue"
+import DomainPanel from "@component/panels/DomainPanel.vue"
 
 const isLoading = ref(false)
 const active = ref(null)
 
 const cache = ref({
   country: { list: [] },
-  boss: { list: [], countryList: [] }
+  boss: { list: [], countryList: [] },
+  domain: { list: [] }
 })
 
 /** BOSS 筛选条件：页面级共享，供「新增」按钮读取预填值 */
@@ -40,6 +44,13 @@ const categories = [
     description: "原神BOSS筛选与配置",
     icon: "✨",
     component: markRaw(BossPanel)
+  },
+  {
+    id: "domain",
+    name: "秘境配置",
+    description: "原神秘境筛选与配置",
+    icon: "✨",
+    component: markRaw(DomainPanel)
   }
 ]
 
@@ -109,6 +120,7 @@ const initBoss = async () => {
 const onChange = (item) => {
   if (item.id === "country") return initCountry()
   if (item.id === "boss") return initBoss()
+  if (item.id === "domain") return initDomain()
 }
 
 /** 提交国家配置 */
@@ -152,12 +164,60 @@ const loadBossIntoCache = async () => {
   cache.value.boss.list = await loadBossList()
 }
 
+/** 初始化秘境分类数据：失败或为空时回退默认秘境 */
+const initDomain = async () => {
+  isLoading.value = true
+  try {
+    let list = []
+    try {
+      list = await getBaseJsonAll()
+    } catch (e) {
+      ElMessage.warning("获取秘境列表失败，使用默认数据")
+    }
+    if (!list?.length) list = JSON.parse(JSON.stringify(domainsDefault))
+    cache.value.domain.list = list
+  } finally {
+    isLoading.value = false
+  }
+}
+
+/** 提交秘境配置：校验名称与物品列表完整性后落库 */
+const submitDomain = async () => {
+  for (const val of cache.value.domain.list) {
+    if (!val.name?.trim()) {
+      ElMessage.warning("请填写秘境名称")
+      return
+    }
+    if (val?.type?.trim() === "圣遗物") val.hasOrder = false
+    val.list = (val.list || []).filter((i) => i !== undefined && String(i).trim() !== "")
+    const max = val.type === "圣遗物" ? 2 : 3
+    if (val.list.length <= 0) {
+      ElMessage.warning("请填写物品列表")
+      return
+    }
+    if (val.list.length !== max) {
+      ElMessage.warning(val.type + "物品填写不全")
+      return
+    }
+  }
+  try {
+    await saveBaseJsonAll(cache.value.domain.list)
+    ElMessage.success("秘境配置提交成功")
+  } finally {
+    await initDomain()
+  }
+}
+
 /** 重置当前分类 */
 const handleReset = async () => {
   if (active.value === "boss") {
     search.name = ""
     search.country = ""
     await initBoss()
+    return
+  }
+  if (active.value === "domain") {
+    await initDomain()
     return
   }
   await initCountry()
@@ -169,7 +229,9 @@ const handleSubmit = () => {
     ElMessage.warning("请先选择分类")
     return
   }
-  return active.value === "boss" ? submitBoss() : submitCountry()
+  if (active.value === "boss") return submitBoss()
+  if (active.value === "domain") return submitDomain()
+  return submitCountry()
 }
 
 /** 面板标题栏公共按钮（「新增」由各面板自行注入，以便联动面板内部状态） */
@@ -191,17 +253,21 @@ const panelActions = computed(() => [
 ])
 
 /** 按分类透传给面板的数据源与事件 */
-const panelProps = computed(() =>
-  active.value === "country"
-    ? { list: cache.value.country.list, actions: panelActions.value }
-    : {
-        list: cache.value.boss.list,
-        countryList: cache.value.boss.countryList,
-        search,
-        actions: panelActions.value,
-        onRemove: removeBoss
-      }
-)
+const panelProps = computed(() => {
+  if (active.value === "country") {
+    return { list: cache.value.country.list, actions: panelActions.value }
+  }
+  if (active.value === "domain") {
+    return { list: cache.value.domain.list, actions: panelActions.value }
+  }
+  return {
+    list: cache.value.boss.list,
+    countryList: cache.value.boss.countryList,
+    search,
+    actions: panelActions.value,
+    onRemove: removeBoss
+  }
+})
 </script>
 
 <template>

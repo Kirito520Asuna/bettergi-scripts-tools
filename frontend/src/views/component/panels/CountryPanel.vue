@@ -1,18 +1,16 @@
 <template>
   <div class="panel-shell">
     <PanelHeader :item="item" :actions="headerActions" />
-
-    <div class="panel-scroll">
-      <div class="add-country-bar">
-        <input
+    <div class="add-country-bar">
+      <input
           v-model="keyword"
           class="country-input"
           placeholder="输入国家名，回车添加；留空则创建空白卡片"
           @keyup.enter="addByName"
-        />
-        <button class="btn btn-add" @click="addByName">+ 添加国家</button>
-      </div>
-
+      />
+      <button class="btn btn-add" @click="addByName">+ 添加国家</button>
+    </div>
+    <div class="panel-scroll">
       <div class="list country">
         <transition-group name="list">
           <div
@@ -171,23 +169,30 @@ $brand: #3b82f6;
 $line: #eef1f5;
 $muted: #94a3b8;
 
+/* 固定工具栏（软底胶囊轨道） */
 .add-country-bar {
-  position: sticky;
-  top: 0;
-  z-index: 6;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 16px;
-  padding: 10px 12px;
-  background: #f8fafc;
-  border: 1px solid $line;
-  border-radius: 12px;
+  margin-top: 4px;
+  padding: 5px 8px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+
+  .btn-add {
+    border-radius: 999px;
+    padding: 8px 18px;
+  }
 }
 
 .country-input {
   flex: 1;
   min-width: 0;
+  padding: 8px 16px;
+  background: #ffffff;
+  border-radius: 999px;
 }
 
 .list.country {
