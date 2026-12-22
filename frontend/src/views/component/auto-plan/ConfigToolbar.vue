@@ -162,60 +162,51 @@
       </template>
     </el-dialog>
 
-    <div class="control-card-sort">
-      <el-tooltip
-          :content="orderSort ? '当前为降序 (大→小)|排序:培养->执行顺序' : '当前为升序 (小→大)|排序:日常->执行顺序'"
-          placement="top"
-      >
-        <el-switch
-            class="switch-select"
-            v-model="orderSort"
-            active-text="降序"
-            inactive-text="升序"
-            inline-prompt
-            @change="emit('sort')"
-        />
-      </el-tooltip>
-    </div>
-    <div class="control-card-sort" v-if="configsCount > 0">
-      <el-tooltip
-          :content="multiSelect ? '当前为多选' : '当前为单选'"
-          placement="top"
-      >
-        <el-switch
-            class="switch-select"
-            v-if="configsCount > 0"
-            v-model="multiSelect"
-            active-text="多选"
-            inactive-text="单选"
-            inline-prompt
-        />
-      </el-tooltip>
-    </div>
-    <div class="control-card-sort" v-if="configsCount > 0&&multiSelect">
-      <el-tooltip
-          :content="allSelected ? '全选' : '取消全选'"
-          placement="top"
-      >
-        <el-switch
-            class="switch-select"
-            v-if="configsCount > 0"
-            v-model="allSelected"
-            active-text="全选"
-            inactive-text="取消"
-            inline-prompt
-        />
-      </el-tooltip>
+    <div class="sort-group">
+      <div class="sort-chip" :class="{ active: orderSort }">
+        <span class="sort-label">{{ orderSort ? '降序' : '升序' }}</span>
+        <el-tooltip
+            :content="orderSort ? '当前为降序 (大→小)|排序:培养->执行顺序' : '当前为升序 (小→大)|排序:日常->执行顺序'"
+            placement="top"
+        >
+          <el-switch
+              class="switch-select"
+              v-model="orderSort"
+              @change="emit('sort')"
+          />
+        </el-tooltip>
+      </div>
+      <div class="sort-chip" :class="{ active: multiSelect }" v-if="configsCount > 0">
+        <span class="sort-label">{{ multiSelect ? '多选' : '单选' }}</span>
+        <el-tooltip
+            :content="multiSelect ? '当前为多选' : '当前为单选'"
+            placement="top"
+        >
+          <el-switch
+              class="switch-select"
+              v-model="multiSelect"
+          />
+        </el-tooltip>
+      </div>
+      <div class="sort-chip" :class="{ active: allSelected }" v-if="configsCount > 0&&multiSelect">
+        <span class="sort-label">{{ allSelected ? '全选' : '取消' }}</span>
+        <el-tooltip
+            :content="allSelected ? '全选' : '取消全选'"
+            placement="top"
+        >
+          <el-switch
+              class="switch-select"
+              v-model="allSelected"
+          />
+        </el-tooltip>
+      </div>
     </div>
 
-    <button class="btn danger" v-if="configsCount > 0&&multiSelect" @click="emit('remove-multiple')">🗑️ 批量删除
-    </button>
-    <button class="btn btn-submit" v-if="configsCount > 0&&multiSelect" @click="emit('batch-copy')">📋 批量复制
-    </button>
-    <button class="btn btn-submit" v-if="configsCount > 0&&multiSelect&&selectedCount>0"
-            @click="emit('batch-edit')">📝
-      批量修改
-    </button>
+    <div class="batch-group" v-if="configsCount > 0&&multiSelect">
+      <button class="btn danger" @click="emit('remove-multiple')">🗑️ 批量删除</button>
+      <button class="btn btn-submit" @click="emit('batch-copy')">📋 批量复制</button>
+      <button class="btn btn-submit" v-if="selectedCount>0" @click="emit('batch-edit')">📝 批量修改</button>
+    </div>
   </div>
 </template>
 
@@ -345,6 +336,7 @@ const handleCloud = (action) => {
 }
 
 .control-card {
+  width: 220px;
   max-height: 50px;
   display: flex;
   align-items: center;
@@ -360,12 +352,9 @@ const handleCloud = (action) => {
     border-color: rgba(64, 158, 255, 0.4);
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
   }
-}
 
-/* UID 输入框暗色化 */
-.uid-input {
-  width: 180px;
-
+  /* UID 输入框暗色化：class 会透传到内层 el-input（不带本组件 scope id），
+     故从原生 div .control-card 上 :deep 才能命中 */
   :deep(.el-input__wrapper) {
     background: rgba(255, 255, 255, 0.06);
     box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15) inset;
@@ -373,7 +362,7 @@ const handleCloud = (action) => {
   }
 
   :deep(.el-input__wrapper.is-focus) {
-    box-shadow: 0 0 0 1px rgba(64, 158, 255, 0.6) inset;
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.6) inset, 0 0 12px rgba(56, 189, 248, 0.25);
   }
 
   :deep(.el-input__inner) {
@@ -420,21 +409,56 @@ const handleCloud = (action) => {
   }
 }
 
-.control-card-sort {
-  padding: 4px 10px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 10px;
-  transition: all 0.3s ease;
+/* 排序/多选/全选：胶囊分段组，与工具栏玻璃语言统一 */
+.sort-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+}
+
+.sort-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  transition: all 0.25s ease;
+
+  .sort-label {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: #9ca3af;
+    transition: color 0.25s ease;
+  }
 
   &:hover {
-    border-color: rgba(64, 158, 255, 0.4);
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  &.active {
+    background: rgba(59, 130, 246, 0.16);
+    border-color: rgba(59, 130, 246, 0.45);
+    box-shadow: 0 2px 10px rgba(59, 130, 246, 0.25);
+
+    .sort-label {
+      color: #7dd3fc;
+    }
   }
 }
 
 .switch-select {
-  --el-switch-on-color: #409eff;
-  --el-switch-off-color: #6b7280;
+  --el-switch-on-color: #3b82f6;
+  --el-switch-off-color: rgba(255, 255, 255, 0.22);
+
+  :deep(.el-switch__core) {
+    border-color: transparent;
+  }
 }
 
 /* 动作按钮统一基座：玻璃底 + 类型着色 */
@@ -488,6 +512,28 @@ const handleCloud = (action) => {
   }
 }
 
+/* 批量操作组：与排序分段组同款胶囊轨道容器 */
+.batch-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+
+  .btn {
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    box-shadow: none;
+
+    &:hover {
+      transform: translateY(-1px);
+    }
+  }
+}
+
 /* 响应式设计 */
 @media (max-width: 768px) {
   .config-header {
@@ -508,6 +554,11 @@ const handleCloud = (action) => {
     padding: 8px 16px;
     font-size: 0.9rem;
     border-radius: 7px;
+  }
+
+  .batch-group .btn {
+    padding: 6px 12px;
+    border-radius: 999px;
   }
 }
 
@@ -537,6 +588,11 @@ const handleCloud = (action) => {
       transform: translateY(-1px);
       box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
     }
+  }
+
+  .batch-group .btn {
+    padding: 5px 10px;
+    border-radius: 999px;
   }
 }
 </style>
