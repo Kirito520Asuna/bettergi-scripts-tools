@@ -6,6 +6,7 @@
           :key="index"
           :item="item"
           @edit="emit('edit', index)"
+          @delete="emit('delete', index)"
       />
 
       <!-- 新增占位卡片 -->
@@ -30,7 +31,7 @@ defineProps({
   /** 当前选中的类型名称 */
   selectedType: {type: String, default: ''},
 })
-const emit = defineEmits(['edit', 'add'])
+const emit = defineEmits(['edit', 'add', 'delete'])
 </script>
 
 <style scoped lang="scss">

@@ -28,6 +28,7 @@
           :selected-type="selectedType === ALL_TYPE ? '' : selectedType"
           @edit="editSingleCard"
           @add="openAddDialog"
+          @delete="deleteCard"
       />
     </div>
 
@@ -39,7 +40,6 @@
         mode="edit"
         @close="closeEditDialog"
         @save="saveCurrentItem"
-        @delete="deleteCurrentItem"
         @type-change="handleEditTypeChange"
     />
 
@@ -185,14 +185,11 @@ const saveCurrentItem = () => {
   closeEditDialog()
 }
 
-/** 删除编辑中的秘境：本地移除，提交按钮统一落库 */
-const deleteCurrentItem = () => {
-  const originalItem = selectedTypeItems.value[editingIndex.value]
+/** 卡片删除：本地移除，提交按钮统一落库 */
+const deleteCard = (index) => {
+  const originalItem = selectedTypeItems.value[index]
   const originalIndex = props.list.indexOf(originalItem)
-  if (originalIndex > -1) {
-    props.list.splice(originalIndex, 1)
-    closeEditDialog()
-  }
+  if (originalIndex > -1) props.list.splice(originalIndex, 1)
 }
 
 /** 确认新增：推入父层缓存并切到对应类型 */

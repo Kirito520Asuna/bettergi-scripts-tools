@@ -2,6 +2,16 @@
   <div class="card" @click="emit('edit')">
     <div class="card-header">
       <h3>{{ item.name }}</h3>
+      <button class="card-delete" title="删除" @click.stop="emit('delete')">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor"
+             stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 6h18"/>
+          <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+          <path d="M10 11v6M14 11v6"/>
+        </svg>
+        <span>删除</span>
+      </button>
     </div>
     <div class="card-body">
       <ul class="card-list-items">
@@ -16,7 +26,7 @@ defineProps({
   /** 单个秘境数据：{ name, type, list } */
   item: {type: Object, required: true},
 })
-const emit = defineEmits(['edit'])
+const emit = defineEmits(['edit', 'delete'])
 </script>
 
 <style scoped lang="scss">
@@ -34,11 +44,45 @@ const emit = defineEmits(['edit'])
 }
 
 .card-header {
+  position: relative;
   padding: 16px 20px;
   background: linear-gradient(135deg, #b6b2b6, #00ffff);
   color: #ffffff;
   font-weight: 600;
   font-size: 18px;
+}
+
+/* 删除按钮：常驻标题栏右上角，磨砂玻璃胶囊 + 垃圾桶图标，hover 转红 */
+.card-delete {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(6px);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+  transition: all 0.25s ease;
+
+  &:hover {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    border-color: transparent;
+    box-shadow: 0 4px 14px rgba(220, 38, 38, 0.45);
+    transform: translateY(-1px);
+  }
+}
+
+.card-header h3 {
+  padding-right: 76px;
 }
 
 .card-body {

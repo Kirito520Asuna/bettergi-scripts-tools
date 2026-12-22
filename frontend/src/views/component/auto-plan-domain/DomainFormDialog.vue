@@ -35,7 +35,6 @@
         </div>
       </div>
       <div class="dialog-footer">
-        <button v-if="mode === 'edit'" @click="emit('delete')" class="btn danger">删除</button>
         <button @click="emit('close')" class="btn secondary">取消</button>
         <button @click="emit('save')" class="btn success">{{ mode === 'edit' ? '保存' : '添加' }}</button>
       </div>
@@ -51,10 +50,10 @@ const props = defineProps({
   item: {type: Object, required: true},
   /** 弹窗标题 */
   title: {type: String, default: ''},
-  /** 模式：edit 编辑（含删除按钮）/ add 新增 */
+  /** 模式：edit 编辑 / add 新增 */
   mode: {type: String, default: 'add'},
 })
-const emit = defineEmits(['close', 'save', 'delete', 'type-change'])
+const emit = defineEmits(['close', 'save', 'type-change'])
 
 const typeOptions = ['天赋', '武器', '圣遗物']
 
@@ -234,11 +233,6 @@ const itemPlaceholder = (index) => {
 
 .btn.success {
   background: linear-gradient(135deg, #10b981, #059669);
-  color: white;
-}
-
-.btn.danger {
-  background: linear-gradient(135deg, #ef4444, #dc2626);
   color: white;
 }
 
