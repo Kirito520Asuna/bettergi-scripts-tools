@@ -1,0 +1,312 @@
+/* ═══════ 面板共享样式：从 ConstantsView.vue 迁移 ═══════ */
+
+/* 按钮基础样式（原挂在 .constants-container 下，子组件需自带） */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 20px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  background: #f1f5f9;
+  color: #334155;
+
+  &:hover {
+    filter: brightness(0.95);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+  }
+  .btn-icon {
+    font-size: 1.1rem;
+  }
+}
+
+.btn-add {
+  background: #3b82f6;
+  color: white;
+}
+.btn-secondary {
+  background: #e2e8f0;
+  color: #334155;
+}
+.btn-primary {
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  color: white;
+}
+
+/* ═══════ 搜索行 ═══════ */
+.search-row {
+  width: 400px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.search-input.boss,
+.search-select.boss {
+  width: 200px;
+}
+
+.search-select.boss .el-select__trigger {
+  width: 100%;
+}
+
+.search-clear-btn.boss {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 10px;
+  font-weight: 500;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  color: #475569;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: #e2e8f0;
+    border-color: #cbd5e1;
+    color: #1e293b;
+  }
+}
+
+.search-input.boss .el-input__wrapper,
+.search-select.boss .el-input__wrapper {
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px #e2e8f0 inset;
+
+  &:hover {
+    box-shadow: 0 0 0 1px #3b82f6 inset;
+  }
+}
+
+/* ═══════ 列表基类（country / boss 共用） ═══════ */
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 10px;
+}
+
+/* ═══════ BOSS 列表与卡片 ═══════ */
+.list.boss {
+  .card {
+    flex: 0 0 200px;
+    max-width: 100%;
+    height: 200px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    transition: all 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow: hidden;
+
+    &:hover {
+      border-color: #3b82f6;
+      box-shadow: 0 6px 16px rgba(59, 130, 246, 0.12);
+      transform: translateY(-1px);
+    }
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #475569;
+    }
+    .el-input,
+    .el-select {
+      width: 100%;
+    }
+    .el-input__inner::placeholder {
+      color: #94a3b8;
+    }
+  }
+
+  .card-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 4px;
+  }
+}
+
+/* ═══════ 国家卡片 ═══════ */
+.card.country {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 12px 16px;
+  transition: all 0.2s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  margin-bottom: 10px;
+
+  &:hover {
+    border-color: #3b82f6;
+    box-shadow: 0 6px 16px rgba(59, 130, 246, 0.12);
+    transform: translateY(-1px);
+  }
+}
+
+.country-name {
+  font-size: 1rem;
+  font-weight: 500;
+  color: #1e293b;
+}
+
+.card-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+
+  .btn {
+    padding: 6px 10px;
+    font-size: 0.85rem;
+  }
+}
+
+.edit-input {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.2s;
+
+  &:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  }
+}
+
+/* 新增国家输入区 */
+.add-country-bar {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.country-input {
+  flex: 1;
+  padding: 10px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.2s;
+
+  &:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.08);
+  }
+}
+
+.list.country {
+  .card {
+    flex: 0 0 200px;
+    max-width: 100%;
+    height: 80px;
+    margin-bottom: 0;
+  }
+}
+
+.empty-country {
+  padding: 40px 20px;
+  text-align: center;
+  color: #94a3b8;
+  background: #f8fafc;
+  border-radius: 12px;
+}
+
+/* 列表过渡动画 */
+.list-enter-active,
+.list-leave-active {
+  transition: all 0.3s ease;
+}
+
+.list-enter-from,
+.list-leave-to {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+/* ═══════ 添加配置占位卡片 ═══════ */
+.add-config-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 200px;
+  padding: 8px 12px;
+  border: 2px dashed #cbd5e1;
+  border-radius: 12px;
+  background: #f8fafc;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  text-align: center;
+  user-select: none;
+  flex-shrink: 0;
+
+  &.country {
+    height: 80px;
+  }
+  &.boss {
+    height: 200px;
+  }
+
+  &:hover {
+    border-color: #3b82f6;
+    background: #f0f7ff;
+    box-shadow: 0 8px 20px rgba(59, 130, 246, 0.12);
+    transform: translateY(-2px);
+  }
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+.placeholder-icon {
+  font-size: 1.4rem;
+  font-weight: 300;
+  color: #94a3b8;
+  width: 32px;
+  height: 32px;
+  line-height: 32px;
+  border-radius: 50%;
+  background: #e2e8f0;
+  transition: all 0.25s ease;
+  flex-shrink: 0;
+}
+
+.add-config-placeholder:hover .placeholder-icon {
+  background: #3b82f6;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
+}
+
+.placeholder-text {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+.placeholder-hint {
+  display: none;
+}
