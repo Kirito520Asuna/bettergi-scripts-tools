@@ -172,6 +172,49 @@
   border-radius: 16px 0 0 16px;
 }
 
+/* 下拉弹层：teleport 到 body 在弹窗外，需单独暗色化（select 等） */
+.el-select__popper.el-popper {
+  --el-text-color-regular: #d1d5db;
+  --el-text-color-secondary: #9ca3af;
+  --el-text-color-placeholder: #6b7280;
+  --el-border-color-light: rgba(255, 255, 255, 0.12);
+  --el-fill-color-light: rgba(255, 255, 255, 0.08);
+  --el-bg-color-overlay: rgba(22, 26, 34, 0.96);
+
+  background: rgba(12, 12, 16, 0.92);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+
+  .el-select-dropdown__item {
+    color: #d1d5db;
+
+    &:hover,
+    &.is-hovering {
+      background: rgba(64, 158, 255, 0.15);
+    }
+
+    &.is-selected {
+      color: #7dd3fc;
+      font-weight: 600;
+    }
+
+    &.is-disabled {
+      color: #6b7280;
+    }
+  }
+
+  .el-select-dropdown__empty {
+    color: #9ca3af;
+  }
+
+  .el-popper__arrow::before {
+    background: rgba(12, 12, 16, 0.92);
+    border-color: rgba(255, 255, 255, 0.12);
+  }
+}
+
 /* 组件局部类暗色化（双类名提升优先级，压过 scoped 浅色规则） */
 .el-dialog.el-dialog,
 .el-drawer.el-drawer {

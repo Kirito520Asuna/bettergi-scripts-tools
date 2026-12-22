@@ -8,9 +8,10 @@
           :trigger-on-focus="hasCloudUidList"
           :clearable="true"
           :show-loading="cloud.LoadingUidList"
+          popper-class="uid-suggestion-popper"
+          class="uid-input"
           @select="handleUidSelect"
           @focus="emit('load-uid-list')"
-          style="width: 180px;"
       >
         <template #default="{ item }">
           <div class="uid-item">
@@ -326,25 +327,21 @@ const handleCloud = (action) => {
   height: 0 !important;
 }
 
-/* config-header 普通流式布局 */
+/* config-header 深色毛玻璃工具栏 */
 .config-header {
   display: flex;
   flex-wrap: wrap;
-  gap: 20px;
-  justify-content: flex-start;
-  padding: 15px 10px;
-  margin-bottom: 20px;
-  background: rgba(255, 255, 255, 0.6);
-  backdrop-filter: blur(10px);
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-}
-
-.config-header {
-  display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 8px;
+  justify-content: flex-start;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  background: rgba(22, 26, 34, 0.72);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
 }
 
 .control-card {
@@ -353,100 +350,142 @@ const handleCloud = (action) => {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-
-  background-color: #85ce61;
-  color: #000000;
   padding: 4px 8px;
-  border-radius: 8px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-  border: none;
-  font-weight: bold;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
   transition: all 0.3s ease;
 
   &:hover {
+    border-color: rgba(64, 158, 255, 0.4);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+  }
+}
+
+/* UID 输入框暗色化 */
+.uid-input {
+  width: 180px;
+
+  :deep(.el-input__wrapper) {
+    background: rgba(255, 255, 255, 0.06);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15) inset;
+    border-radius: 8px;
+  }
+
+  :deep(.el-input__wrapper.is-focus) {
+    box-shadow: 0 0 0 1px rgba(64, 158, 255, 0.6) inset;
+  }
+
+  :deep(.el-input__inner) {
+    color: #e5e7eb;
+
+    &::placeholder {
+      color: #6b7280;
+    }
+  }
+}
+
+.toolbar-triggers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* 触发按钮：蓝色玻璃 */
+.btn-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 120px;
+  padding: 8px 16px;
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 500;
+  color: #7dd3fc;
+  background: rgba(64, 158, 255, 0.08);
+  border: 1px solid rgba(64, 158, 255, 0.35);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: rgba(64, 158, 255, 0.18);
+    border-color: rgba(64, 158, 255, 0.6);
     transform: translateY(-1px);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    border-color: rgba(96, 165, 250, 0.4);
+    box-shadow: 0 4px 12px rgba(64, 158, 255, 0.2);
+  }
+
+  &:active {
+    transform: translateY(0);
   }
 }
 
 .control-card-sort {
-  background-color: #85ce61;
-  padding: 4px 8px;
-  border-radius: 8px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-  border: none;
-  font-weight: bold;
+  padding: 4px 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
   transition: all 0.3s ease;
+
+  &:hover {
+    border-color: rgba(64, 158, 255, 0.4);
+  }
 }
 
 .switch-select {
-  --el-switch-on-color: #787878;
-  --el-switch-off-color: #df2b97;
+  --el-switch-on-color: #409eff;
+  --el-switch-off-color: #6b7280;
 }
 
-/* 讓 switch 看起來更精緻（可選） */
-:deep(.el-switch__core) {
-  border-color: rgba(96, 165, 250, 0.5) !important;
-}
+/* 动作按钮统一基座：玻璃底 + 类型着色 */
+.btn.btn-add,
+.btn.btn-submit,
+.btn.danger {
+  padding: 8px 18px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 
-:deep(.el-switch.is-checked .el-switch__core) {
-  border-color: #60a5fa !important;
-  background-color: #3b82f6 !important;
+  &:hover {
+    transform: translateY(-2px);
+  }
 }
 
 .btn.btn-add {
-  background-color: #85ce61;
-  color: #000000;
-  padding: 10px 20px;
-  border-radius: 8px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-  border: none;
-  font-weight: bold;
-  transition: all 0.3s ease;
-}
+  background: rgba(103, 194, 58, 0.16);
+  border-color: rgba(103, 194, 58, 0.45);
+  color: #95d475;
 
-.btn.btn-submit:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  &:hover {
+    background: rgba(103, 194, 58, 0.28);
+    box-shadow: 0 6px 16px rgba(103, 194, 58, 0.25);
+  }
 }
 
 .btn.btn-submit {
-  background-color: #18c3e8;
-  color: #000000;
-  padding: 10px 20px;
-  border-radius: 8px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-  border: none;
-  font-weight: bold;
-  transition: all 0.3s ease;
-}
+  background: rgba(14, 165, 233, 0.16);
+  border-color: rgba(14, 165, 233, 0.45);
+  color: #7dd3fc;
 
-.btn.btn-add:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  &:hover {
+    background: rgba(14, 165, 233, 0.28);
+    box-shadow: 0 6px 16px rgba(14, 165, 233, 0.25);
+  }
 }
 
 .btn.danger {
-  background-color: #e19025;
-  color: #000000;
-  padding: 10px 20px;
-  border-radius: 8px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-  border: none;
-  font-weight: bold;
-  transition: all 0.3s ease;
-}
+  background: rgba(245, 108, 108, 0.14);
+  border-color: rgba(245, 108, 108, 0.45);
+  color: #f89898;
 
-.btn.danger:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-}
-
-.btn.danger:hover {
-  background: #c0392b;
-  transform: scale(1.05);
+  &:hover {
+    background: rgba(245, 108, 108, 0.26);
+    box-shadow: 0 6px 16px rgba(245, 108, 108, 0.25);
+  }
 }
 
 /* 响应式设计 */
@@ -498,6 +537,48 @@ const handleCloud = (action) => {
       transform: translateY(-1px);
       box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
     }
+  }
+}
+</style>
+
+<style lang="scss">
+/* UID 建议下拉：teleport 到 body，需全局样式 */
+.uid-suggestion-popper {
+  background: rgba(22, 26, 34, 0.92) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45) !important;
+
+  li {
+    color: #e5e7eb;
+
+    &:hover,
+    &.highlighted {
+      background: rgba(64, 158, 255, 0.15) !important;
+    }
+  }
+
+  .uid-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .uid-text {
+    font-family: 'Consolas', 'Monaco', monospace;
+    color: #7dd3fc;
+  }
+
+  .uid-as {
+    color: #9ca3af;
+    font-size: 12px;
+  }
+
+  .el-popper__arrow::before {
+    background: rgba(22, 26, 34, 0.92) !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
   }
 }
 </style>

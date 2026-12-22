@@ -1,6 +1,6 @@
 <script setup>
 import {ref, computed, watch, watchEffect, onMounted, nextTick, reactive} from 'vue'
-import {ElMessage, ElMessageBox} from "element-plus";
+import {ElMessage} from "element-plus";
 import {
   getBaseCountryJsonAll,
   getBaseJsonAll,
@@ -128,7 +128,7 @@ const handleApi = async () => {
         desc: '点击前往设置授权Token',
         value: 'settings',
         click: async (value) => {
-          await ElMessageBox.confirm(
+          await ShowConfirm(
               '确定前往设置吗？',
               '提示', {
                 confirmButtonText: '确定',
@@ -287,7 +287,7 @@ const removeConfigToBackend = async () => {
     ElMessage.warning("请先设置 UID");
     return;
   }
-  await ElMessageBox.confirm(`确定移除UID:${uid.value}的云端数据吗？`, '提示', {
+  await ShowConfirm(`确定移除UID:${uid.value}的云端数据吗？`, '提示', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
     type: 'warning'
@@ -305,7 +305,7 @@ const submitConfigToBackend = async () => {
       ElMessage.warning("请先设置 UID");
       return;
     }
-    await ElMessageBox.confirm(`确定提交UID:${uid.value}的数据至云端吗？`, '提示', {
+    await ShowConfirm(`确定提交UID:${uid.value}的数据至云端吗？`, '提示', {
       confirmButtonText: '确定',
       cancelButtonText: '取消',
       type: 'warning'
@@ -333,7 +333,7 @@ const findDomains = async (confirm = true) => {
     return;
   }
   if (confirm) {
-    await ElMessageBox.confirm(`确定加载UID:${uid.value}的云端数据吗？`, '提示', {
+    await ShowConfirm(`确定加载UID:${uid.value}的云端数据吗？`, '提示', {
       confirmButtonText: '确定',
       cancelButtonText: '取消',
       type: 'warning'
@@ -461,7 +461,8 @@ const defaultConfig = {
 const addConfig = (config = undefined) => {
   let newConfig;
   if (!config) {
-    newConfig = {...defaultConfig};
+    // 深拷贝默认配置：浅拷贝会让所有新配置共享 autoDomain/physical 等嵌套对象，改一处全跟着变
+    newConfig = JSON.parse(JSON.stringify(defaultConfig));
   } else {
     // 深拷贝现有配置
     newConfig = JSON.parse(JSON.stringify(config));
@@ -478,7 +479,7 @@ const addConfig = (config = undefined) => {
   })
 }
 const removeConfigAll = async () => {
-  await ElMessageBox.confirm(`确定清除全部本地数据吗？`, '提示', {
+  await ShowConfirm(`确定清除全部本地数据吗？`, '提示', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
     type: 'warning'
@@ -2026,37 +2027,5 @@ h2 {
   }
 }
 /* ... existing code ... */
-/* ... existing code ... */
-.btn-trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 120px;
-  padding: 8px 16px;
-  font-size: 14px;
-  line-height: 1.4;
-  color: var(--el-color-primary, #409eff);
-  background: rgba(64, 158, 255, 0.08);
-  border: 1px solid rgba(64, 158, 255, 0.35);
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-
-  &:hover {
-    background: rgba(64, 158, 255, 0.15);
-    border-color: var(--el-color-primary, #409eff);
-    transform: translateY(-1px);
-  }
-
-  &:active {
-    transform: translateY(0);
-  }
-}
-/* 若这两个按钮在同一个容器里,统一间距 */
-.toolbar-triggers {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
 /* ... existing code ... */
 </style>
