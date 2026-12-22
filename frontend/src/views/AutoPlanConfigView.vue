@@ -1275,7 +1275,391 @@ const editPlanGlobalInfo = async (show = true) => {
   </div>
 </template>
 <style scoped lang="scss">
-@use '@scss/auto_plan_config.scss';
+/* 隐藏所有滚动条，但保持可滚动功能 */
+* {
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
+}
+
+*::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* 页面全屏背景 */
+.home {
+  min-height: 100vh;
+  background: url("@assets/MHY_XTLL.png");
+  /* 关键：固定背景，不随滚动重复或变形 */
+  background-attachment: fixed;
+  background-size: cover;
+  background-position: center;
+}
+
+/* 整体容器 */
+.container {
+  width: 80%;
+  margin: 0 auto;
+  padding: 20px;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  height: 94vh;
+  max-height: 94vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden !important;
+  touch-action: none;
+  position: relative;
+}
+
+/* 标题样式 */
+h2 {
+  text-align: center;
+  color: #333;
+  font-size: 1.8rem;
+  margin-bottom: 20px;
+}
+
+/* Title 样式 - 普通流式布局 */
+.title {
+  font-size: 36px;
+  font-weight: 800;
+  margin-bottom: 20px;
+  color: transparent;
+  background: linear-gradient(90deg, #d612cc, #9e367d);
+  -webkit-background-clip: text;
+  background-clip: text;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  text-align: center;
+
+  box-shadow: 0 15px 35px rgba(255, 0, 166, 0.3);
+  backdrop-filter: blur(20px);
+  border-radius: 24px;
+  padding: 20px 0; /* 上下内边距 */
+
+  &:hover {
+    transform: scale(1.00);
+    text-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  }
+}
+
+/* 内容区域 - 不可滚动，作为容器 */
+.content-area {
+  width: 100%;
+  flex: 1;
+  overflow: hidden;
+  box-sizing: border-box;
+  background: transparent;
+  margin-top: 10px; /* 与上方 config-header 保持间隔 */
+
+  box-shadow: 0 15px 35px rgba(15, 255, 250, 0.3);
+  backdrop-filter: blur(20px);
+  border-radius: 24px;
+}
+
+/* 配置列表 - 可滚动 */
+.config-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  justify-content: flex-start;
+  height: calc(100% - 30px);
+  overflow-y: auto;
+  padding: 15px 10px;
+  box-sizing: border-box;
+  max-width: 100%;
+
+  margin: 15px;
+}
+
+/* 选中数统计徽章 */
+.selected-count-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: rgba(0, 3, 255, 0.9);
+  color: #ffffff;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  backdrop-filter: blur(10px);
+  z-index: 10;
+}
+
+/* 启用数统计徽章 */
+.enabled-count-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: rgba(64, 158, 255, 0.9);
+  color: white;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  backdrop-filter: blur(10px);
+  z-index: 10;
+}
+
+/* 右侧固定触发按钮 */
+.fixed-trigger {
+  position: fixed;
+  right: 10px;
+  top: 80%;
+  transform: translateY(-50%);
+  z-index: 999;
+  width: 60px;
+  height: 200px;
+  background: rgba(64, 158, 255, 0.9);
+  color: white;
+  border-radius: 12px 0 0 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: -2px 0 12px rgba(0, 0, 0, 0.15);
+  transition: all 0.3s ease;
+
+  &:hover {
+    background: rgba(64, 158, 255, 1);
+    box-shadow: -4px 0 16px rgba(0, 0, 0, 0.2);
+  }
+
+  i {
+    font-size: 1.8rem;
+  }
+
+  span {
+    font-size: 0.9rem;
+    writing-mode: vertical-rl;
+    letter-spacing: 2px;
+  }
+}
+
+.external-pop-up-frame {
+  /* 讓彈窗有「浮在背景上」的氛圍 */
+  position: relative;
+  z-index: 2000;
+
+  /* 對所有從這裡彈出的 el-dialog / el-drawer 生效 */
+  .el-dialog,
+  .el-drawer {
+    max-width: 500px;
+    backdrop-filter: blur(12px) saturate(1.6);
+    border: 1px solid rgba(100, 160, 255, 0.25);
+    border-radius: 16px;
+    box-shadow: 0 12px 40px rgba(80, 76, 76, 0.5);
+    overflow: hidden;
+  }
+
+  /* 標題區域加強 */
+  .el-dialog__header,
+  .el-drawer__header {
+    color: #e4e8ea;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 16px 24px;
+  }
+
+  /* 內容區域 */
+  .el-dialog__body,
+  .el-drawer__body {
+    background: transparent;
+    padding: 20px 24px;
+  }
+
+  /* 按鈕區域（footer） */
+  .el-dialog__footer {
+    background: rgba(0, 0, 0, 0.2);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 16px 24px;
+  }
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .home {
+    background-attachment: scroll;
+    background-position: center top;
+  }
+
+  .container {
+    width: 95%;
+    padding: 15px;
+  }
+
+  .title {
+    font-size: 28px;
+    margin-bottom: 15px;
+    padding: 15px 0;
+    border-radius: 18px;
+  }
+
+  .content-area {
+    margin-top: 8px;
+    border-radius: 18px;
+  }
+
+  .selected-count-badge {
+    top: 8px;
+    left: 8px;
+    padding: 6px 12px;
+    font-size: 0.8rem;
+    border-radius: 16px;
+  }
+
+  .enabled-count-badge {
+    top: 8px;
+    right: 8px;
+    padding: 6px 12px;
+    font-size: 0.8rem;
+    border-radius: 16px;
+  }
+
+  .config-list {
+    gap: 15px;
+    padding: 12px 8px;
+    margin: 12px;
+  }
+
+  .fixed-trigger {
+    right: 8px;
+    top: 75%;
+    width: 50px;
+    height: 160px;
+    border-radius: 10px 0 0 10px;
+    gap: 6px;
+
+    i {
+      font-size: 1.5rem;
+    }
+
+    span {
+      font-size: 0.8rem;
+    }
+  }
+
+  .external-pop-up-frame {
+    .el-dialog,
+    .el-drawer {
+      max-width: 95%;
+      border-radius: 12px;
+    }
+
+    .el-dialog__header,
+    .el-drawer__header {
+      padding: 14px 18px;
+    }
+
+    .el-dialog__body,
+    .el-drawer__body {
+      padding: 16px 18px;
+    }
+
+    .el-dialog__footer {
+      padding: 14px 18px;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .home {
+    background-size: cover;
+    background-position: center 30%;
+  }
+
+  .container {
+    width: 100%;
+    padding: 12px;
+  }
+
+  .title {
+    font-size: 24px;
+    margin-bottom: 12px;
+    padding: 12px 0;
+    border-radius: 14px;
+
+    &:hover {
+      transform: scale(1.03);
+    }
+  }
+
+  .content-area {
+    margin-top: 6px;
+    border-radius: 14px;
+  }
+
+  .selected-count-badge {
+    top: 6px;
+    left: 6px;
+    padding: 5px 10px;
+    font-size: 0.75rem;
+    border-radius: 14px;
+  }
+
+  .enabled-count-badge {
+    top: 6px;
+    right: 6px;
+    padding: 5px 10px;
+    font-size: 0.75rem;
+    border-radius: 14px;
+  }
+
+  .config-list {
+    gap: 12px;
+    padding: 10px 6px;
+    margin: 10px;
+  }
+
+  .fixed-trigger {
+    right: 6px;
+    top: 70%;
+    width: 45px;
+    height: 140px;
+    border-radius: 8px 0 0 8px;
+    gap: 5px;
+
+    &:hover {
+      box-shadow: -3px 0 12px rgba(0, 0, 0, 0.12);
+    }
+
+    i {
+      font-size: 1.3rem;
+    }
+
+    span {
+      font-size: 0.75rem;
+    }
+  }
+
+  .external-pop-up-frame {
+    .el-dialog,
+    .el-drawer {
+      max-width: 98%;
+      border-radius: 10px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .el-dialog__header,
+    .el-drawer__header {
+      padding: 12px 16px;
+    }
+
+    .el-dialog__body,
+    .el-drawer__body {
+      padding: 14px 16px;
+    }
+
+    .el-dialog__footer {
+      padding: 12px 16px;
+    }
+  }
+}
 </style>
 <style lang="scss">
 /* 抽屉自定义样式 */

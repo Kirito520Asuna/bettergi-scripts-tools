@@ -36,5 +36,55 @@ const visible = defineModel({type: Boolean, default: false})
 </script>
 
 <style scoped lang="scss">
-@use '@scss/auto_plan_config.scss';
+/* 隐藏所有滚动条，但保持可滚动功能 */
+* {
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
+}
+
+*::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+.checkbox-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+  margin-bottom: 12px;
+}
+
+.checkbox-label {
+  min-width: 80px;
+}
+
+.el-button.is-disabled {
+  background-color: #e0e0e0;
+  color: #999;
+  cursor: not-allowed;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .checkbox-group {
+    gap: 12px 20px;
+  }
+
+  .checkbox-label {
+    min-width: 70px;
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .checkbox-group {
+    gap: 10px 16px;
+  }
+
+  .checkbox-label {
+    min-width: 65px;
+    font-size: 0.85rem;
+  }
+}
 </style>

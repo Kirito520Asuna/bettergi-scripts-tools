@@ -92,5 +92,182 @@ const emit = defineEmits([
 </script>
 
 <style scoped lang="scss">
-@use '@scss/auto_plan_config.scss';
+/* 隐藏所有滚动条，但保持可滚动功能 */
+* {
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
+}
+
+*::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* 配置项卡片 */
+.config-item {
+  max-width: 300px;
+  background: linear-gradient(135deg, #b6b2b6, #91dcd6);
+  border: 1px solid #b9bcc6;
+  border-radius: 12px;
+  padding: 10px;
+  margin-bottom: 10px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  /* 禁止超出框限制*/
+  overflow: visible;
+
+  display: flex;
+  flex-direction: column;
+
+  &:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    /*选中时 卡片变边框环绕亮色*/
+    border: 4px solid #409eff;
+  }
+
+  /* 配置标题 */
+  h3 {
+    margin-top: 0;
+    color: #333;
+    font-size: 1rem;
+  }
+}
+
+.config-item {
+  position: relative;
+  border-left: 3px solid transparent;
+  transition: all 0.3s ease;
+
+  &:hover {
+    border-left-color: #409eff;
+  }
+}
+
+/* 配置按钮容器 - 均匀分布 */
+.config-btn {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: auto;
+  padding: 8px 0;
+
+  /* 确保按钮在容器中有合适的最小宽度 */
+  .btn {
+    flex: 1;
+    min-width: 120px;
+    text-align: center;
+  }
+}
+
+.btn.btn-submit:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.btn.btn-submit {
+  background-color: #18c3e8;
+  color: #000000;
+  padding: 10px 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  border: none;
+  font-weight: bold;
+  transition: all 0.3s ease;
+}
+
+.btn.danger {
+  background-color: #e19025;
+  color: #000000;
+  padding: 10px 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  border: none;
+  font-weight: bold;
+  transition: all 0.3s ease;
+}
+
+.btn.danger:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.btn.danger:hover {
+  background: #c0392b;
+  transform: scale(1.05);
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .config-item {
+    max-width: 100%;
+    padding: 8px;
+    border-radius: 10px;
+
+    h3 {
+      font-size: 0.9rem;
+    }
+  }
+
+  .config-btn {
+    gap: 8px;
+    margin-top: 12px;
+    padding: 6px 0;
+
+    .btn {
+      min-width: 100px;
+      font-size: 0.85rem;
+    }
+  }
+
+  .btn.btn-submit,
+  .btn.danger {
+    padding: 8px 16px;
+    font-size: 0.9rem;
+    border-radius: 7px;
+  }
+}
+
+@media (max-width: 480px) {
+  .config-item {
+    padding: 7px;
+    border-radius: 8px;
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08);
+
+    &:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    h3 {
+      font-size: 0.85rem;
+    }
+  }
+
+  .config-btn {
+    gap: 6px;
+    margin-top: 10px;
+    padding: 5px 0;
+
+    .btn {
+      min-width: 85px;
+      font-size: 0.8rem;
+    }
+  }
+
+  .btn.btn-submit,
+  .btn.danger {
+    padding: 7px 14px;
+    font-size: 0.85rem;
+    border-radius: 6px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+
+    &:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+    }
+  }
+}
 </style>

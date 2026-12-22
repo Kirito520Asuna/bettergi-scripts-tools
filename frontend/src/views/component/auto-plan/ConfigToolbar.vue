@@ -314,5 +314,190 @@ const handleCloud = (action) => {
 </script>
 
 <style scoped lang="scss">
-@use '@scss/auto_plan_config.scss';
+/* 隐藏所有滚动条，但保持可滚动功能 */
+* {
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
+}
+
+*::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* config-header 普通流式布局 */
+.config-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  justify-content: flex-start;
+  padding: 15px 10px;
+  margin-bottom: 20px;
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(10px);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.config-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.control-card {
+  max-height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+
+  background-color: #85ce61;
+  color: #000000;
+  padding: 4px 8px;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  border: none;
+  font-weight: bold;
+  transition: all 0.3s ease;
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    border-color: rgba(96, 165, 250, 0.4);
+  }
+}
+
+.control-card-sort {
+  background-color: #85ce61;
+  padding: 4px 8px;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  border: none;
+  font-weight: bold;
+  transition: all 0.3s ease;
+}
+
+.switch-select {
+  --el-switch-on-color: #787878;
+  --el-switch-off-color: #df2b97;
+}
+
+/* 讓 switch 看起來更精緻（可選） */
+:deep(.el-switch__core) {
+  border-color: rgba(96, 165, 250, 0.5) !important;
+}
+
+:deep(.el-switch.is-checked .el-switch__core) {
+  border-color: #60a5fa !important;
+  background-color: #3b82f6 !important;
+}
+
+.btn.btn-add {
+  background-color: #85ce61;
+  color: #000000;
+  padding: 10px 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  border: none;
+  font-weight: bold;
+  transition: all 0.3s ease;
+}
+
+.btn.btn-submit:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.btn.btn-submit {
+  background-color: #18c3e8;
+  color: #000000;
+  padding: 10px 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  border: none;
+  font-weight: bold;
+  transition: all 0.3s ease;
+}
+
+.btn.btn-add:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.btn.danger {
+  background-color: #e19025;
+  color: #000000;
+  padding: 10px 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  border: none;
+  font-weight: bold;
+  transition: all 0.3s ease;
+}
+
+.btn.danger:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.btn.danger:hover {
+  background: #c0392b;
+  transform: scale(1.05);
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .config-header {
+    gap: 15px;
+    padding: 12px 8px;
+    margin-bottom: 15px;
+  }
+
+  .control-card {
+    max-height: 45px;
+    padding: 3px 6px;
+    gap: 8px;
+  }
+
+  .btn.btn-add,
+  .btn.btn-submit,
+  .btn.danger {
+    padding: 8px 16px;
+    font-size: 0.9rem;
+    border-radius: 7px;
+  }
+}
+
+@media (max-width: 480px) {
+  .config-header {
+    gap: 12px;
+    padding: 10px 6px;
+    margin-bottom: 12px;
+  }
+
+  .control-card {
+    max-height: 40px;
+    padding: 2px 5px;
+    gap: 6px;
+    border-radius: 6px;
+  }
+
+  .btn.btn-add,
+  .btn.btn-submit,
+  .btn.danger {
+    padding: 7px 14px;
+    font-size: 0.85rem;
+    border-radius: 6px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+
+    &:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+    }
+  }
+}
 </style>

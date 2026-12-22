@@ -54,5 +54,113 @@ const visible = defineModel({type: Boolean, default: false})
 </script>
 
 <style scoped lang="scss">
-@use '@scss/auto_plan_config.scss';
+/* 隐藏所有滚动条，但保持可滚动功能 */
+* {
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
+}
+
+*::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+.drag-handle {
+  cursor: move;
+  margin-right: 12px;
+  font-size: 1.2rem;
+  color: #999;
+}
+
+.draggable-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: #fff;
+  border: 1px solid #eee;
+  border-radius: 6px;
+  margin-bottom: 8px;
+}
+
+.draggable-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: #fff;
+  border: 1px solid #ebeef5;
+  border-radius: 6px;
+  margin-bottom: 8px;
+}
+
+.drag-handle {
+  cursor: move;
+  font-size: 1.3rem;
+  color: #909399;
+}
+
+.physical-name {
+  font-weight: 500;
+}
+
+.switch-common {
+  --el-switch-on-color: #04f8e1;
+  --el-switch-off-color: #787878;
+}
+
+/* 讓 switch 看起來更精緻（可選） */
+:deep(.el-switch__core) {
+  border-color: rgba(96, 165, 250, 0.5) !important;
+}
+
+:deep(.el-switch.is-checked .el-switch__core) {
+  border-color: #60a5fa !important;
+  background-color: #3b82f6 !important;
+}
+
+.el-button.is-disabled {
+  background-color: #e0e0e0;
+  color: #999;
+  cursor: not-allowed;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .draggable-item {
+    padding: 6px 10px;
+    gap: 8px;
+    margin-bottom: 6px;
+    border-radius: 5px;
+  }
+
+  .drag-handle {
+    font-size: 1.1rem;
+    margin-right: 8px;
+  }
+
+  .physical-name {
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .draggable-item {
+    padding: 5px 8px;
+    gap: 6px;
+    margin-bottom: 5px;
+    border-radius: 4px;
+    border-width: 0.5px;
+  }
+
+  .drag-handle {
+    font-size: 1rem;
+    margin-right: 6px;
+  }
+
+  .physical-name {
+    font-size: 0.85rem;
+  }
+}
 </style>

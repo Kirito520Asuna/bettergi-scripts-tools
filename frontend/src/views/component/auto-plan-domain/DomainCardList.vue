@@ -34,7 +34,57 @@ const emit = defineEmits(['edit', 'add'])
 </script>
 
 <style scoped lang="scss">
-@use "@scss/auto_plan_domain.scss";
+.main-content {
+  margin-left: 260px;          /* 关键修复：避免与左侧 fixed 重叠 */
+  margin-top: 80px; /* 为固定头部预留空间 */
+  flex: 1;
+  padding: 24px 40px;
+  overflow-y: auto;
+
+  h1 {
+    font-size: 26px;
+    font-weight: 700;
+    color: #4195ff;
+    margin-bottom: 4px;
+  }
+
+  h2 {
+    font-size: 16px;
+    color: #e6a327;
+    font-weight: 500;
+    margin-bottom: 20px;
+    margin-top: 0;
+  }
+
+  /* 空状态 */
+  > div:last-child {
+    margin-top: 120px;
+    text-align: center;
+    color: #94a3b8;
+    font-size: 16px;
+  }
+}
+
+.card-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); /* 自适应列数 */
+  gap: 20px; /* 卡片间距 */
+  padding: 20px 0;
+}
+
+/* 卡片基础样式（新增占位卡片复用） */
+.card {
+  background: linear-gradient(135deg, #b6b2b6, #91dcd6);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+
+  &:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+  }
+}
 
 /* 新增占位卡片样式 */
 .add-placeholder {
@@ -64,5 +114,10 @@ const emit = defineEmits(['edit', 'add'])
   font-size: 16px;
   color: #91dcd6;
   font-weight: 600;
+}
+
+/* 响应式 */
+@media (max-width: 768px) {
+  .main-content { margin-left: 220px; }
 }
 </style>
