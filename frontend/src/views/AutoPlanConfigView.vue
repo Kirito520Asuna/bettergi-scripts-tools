@@ -978,6 +978,10 @@ const batchJson = ref({
     show: false,
     common: {
       enable: true,
+      specifyDays: false,
+      days: [],
+      dayName: undefined,
+      showDaysDialog: false,
     },
     autoDomain: {
       partyName: undefined,
@@ -1172,10 +1176,17 @@ const batchUpdate = () => {
       }
       if (batch.common.enable !== undefined)
         config.enable = batch.common.enable
+      if (batch.common.specifyDays) {
+        config.days = [...batch.common.days]
+        changShowDaysButton(config)
+      }
     }
   })
   batchJson.value.batch.show = false
   batchJson.value.batch.common.enable = true
+  batchJson.value.batch.common.specifyDays = false
+  batchJson.value.batch.common.days = []
+  batchJson.value.batch.common.dayName = undefined
 }
 
 const selectedCount = computed(() => {
@@ -1313,7 +1324,7 @@ const editPlanGlobalInfo = async (show = true) => {
         />
 
         <PhysicalOrderDialog
-            v-if="currentConfig"
+            v-if="currentConfig?.autoDomain"
             v-model="currentConfig.showPhysicalDialogFromDomain"
             :physical="currentConfig.autoDomain.physical"
             show-drag-title
@@ -1328,7 +1339,7 @@ const editPlanGlobalInfo = async (show = true) => {
         />
 
         <PhysicalOrderDialog
-            v-if="currentConfig"
+            v-if="currentConfig?.autoStygianOnslaught"
             v-model="currentConfig.showPhysicalDialogFromStygianOnslaught"
             :physical="currentConfig.autoStygianOnslaught.physical"
             show-count
@@ -1370,6 +1381,7 @@ const editPlanGlobalInfo = async (show = true) => {
             :batch="batchJson.batch"
             :boss-list="bossList"
             @submit="batchUpdate"
+            @open-days="handleCurrentConfig(batchJson.batch.common, 'show-day')"
         />
       </div>
     </div>

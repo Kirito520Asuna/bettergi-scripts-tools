@@ -39,6 +39,33 @@
             </el-tooltip>
           </div>
         </div>
+        <div class="batch-item">
+          <div class="form-group switch">
+            <el-tooltip
+                :content="'是否批量修改选中配置的执行日'"
+                placement="top"
+            >
+              <el-switch
+                  class="switch-common"
+                  v-model="batch.common.specifyDays"
+                  active-text="启用指定执行日"
+                  inactive-text="忽略指定执行日"
+                  inline-prompt
+              />
+            </el-tooltip>
+          </div>
+        </div>
+        <div class="batch-item" v-if="batch.common.specifyDays">
+          <label>执行日：</label>
+          <div
+              class="days-display"
+              :class="{ 'has-selection': batch.common.days?.length > 0 }"
+              @click="emit('open-days')"
+          >
+            <span v-if="!batch.common.days?.length">每天执行（点击指定执行日期）</span>
+            <span v-else>{{ batch.common.dayName || '已选择 ' + batch.common.days.length + ' 天' }}</span>
+          </div>
+        </div>
       </div>
       <div class="batch-card">
         <div class="card-header">
@@ -163,7 +190,7 @@ defineProps({
   /** Boss 列表：供 Boss 名称下拉选择 */
   bossList: {type: Array, default: () => []},
 })
-const emit = defineEmits(['submit'])
+const emit = defineEmits(['submit', 'open-days'])
 const visible = defineModel({type: Boolean, default: false})
 </script>
 
@@ -280,6 +307,31 @@ const visible = defineModel({type: Boolean, default: false})
   width: 40%;
 }
 
+/* 执行日展示盒：暗玻璃点击盒，选中青色高亮 */
+.days-display {
+  width: 40%;
+  min-height: 40px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.35);
+  color: #e5e7eb;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    border-color: #38bdf8;
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+  }
+
+  &.has-selection {
+    color: #7dd3fc;
+    font-weight: 500;
+  }
+}
+
 /* 表单项通用样式 */
 .form-group {
   margin-bottom: 8px;
@@ -391,6 +443,12 @@ const visible = defineModel({type: Boolean, default: false})
 
   .boss-select {
     width: 100%;
+  }
+
+  .days-display {
+    width: 100%;
+    padding: 8px 10px;
+    font-size: 0.9rem;
   }
 
   .form-group {
