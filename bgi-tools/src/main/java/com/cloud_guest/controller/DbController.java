@@ -54,11 +54,7 @@ public class DbController {
     @PutMapping(value = {"edit"})
     public Result<?> edit(@RequestBody DbJson dbJson) {
         DbKV entity = ClassConvert.convert(DbJson.class, DbKV.class, dbJson);
-        if (ObjectUtils.isEmpty(entity.getId())){
-            dbKVService.save(entity);
-        }else {
-            dbKVService.updateById(entity);
-        }
+        dbKVService.saveOrUpdateById(entity);
         return Result.ok(ClassConvert.convert(DbKV.class, DbJson.class, entity));
     }
     @Login

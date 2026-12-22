@@ -359,7 +359,7 @@ public class AutoPlanController {
     @Operation(summary = "[需要登录/授权token]存储UID全局体力配置")
     public Result uidGlobalInfo(@RequestBody UidGlobalInfo info) {
         AutoPlanUidGlobalConfig globalConfig = ClassConvert.convert(UidGlobalInfo.class, AutoPlanUidGlobalConfig.class, info);
-        uidGlobalService.saveOrUpdate(globalConfig);
+        uidGlobalService.saveOrUpdateById(globalConfig);
         return ok();
     }
 

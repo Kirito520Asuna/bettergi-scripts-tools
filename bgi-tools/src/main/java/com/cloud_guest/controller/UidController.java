@@ -115,14 +115,12 @@ public class UidController implements AbsPage {
     public Result<ResultPage<UidInfo>> page(@Schema(description = "页码") @RequestParam long pageNumber,
                                             @Schema(description = "每页数量") @RequestParam long pageSize) {
         PageUtils.startPage(pageNumber, pageSize);
-        List<UidInfo> uidAll = uidService.list()
-                .stream()
-                .map(info -> {
-                    UidInfo convert = ClassConvert.convert(UidInfoConfig.class, UidInfo.class, info);
-                    convert.setPassword(null);
-                    return convert;
-                }).toList();
-        return Result.ok(listToPage(uidAll));
+        List<UidInfoConfig> uidAll = uidService.list();
+        return Result.ok(listToPage(uidAll,info -> {
+            UidInfo convert = ClassConvert.convert(UidInfoConfig.class, UidInfo.class, info);
+            convert.setPassword(null);
+            return convert;
+        }));
     }
 
     @SysLog
@@ -141,7 +139,7 @@ public class UidController implements AbsPage {
     @PostMapping("info")
     public Result uid(@Validated @RequestBody UidInfo uidInfo) {
         UidInfoConfig config = ClassConvert.convert(UidInfo.class, UidInfoConfig.class, uidInfo);
-        uidService.saveOrUpdate(config);
+        uidService.saveOrUpdateById(config);
         return Result.ok();
     }
 
@@ -167,11 +165,8 @@ public class UidController implements AbsPage {
             @Schema(description = "每页数量") @RequestParam long pageSize
     ) {
         PageUtils.startPage(pageNumber, pageSize);
-        List<UidTeam> uidTeam = uidTeamService.searchList(id, uid, type)
-                .stream()
-                .map(info -> ClassConvert.convert(UidTeamConfig.class, UidTeam.class, info))
-                .toList();
-        return Result.ok(listToPage(uidTeam));
+        List<UidTeamConfig> uidTeam = uidTeamService.searchList(id, uid, type);
+        return Result.ok(listToPage(uidTeam,info -> ClassConvert.convert(UidTeamConfig.class, UidTeam.class, info)));
     }
 
     @SysLog @Token

@@ -138,11 +138,8 @@ public class WsProxyController implements AbsPage {
             @RequestParam long pageNumber,
             @RequestParam long pageSize) {
         PageUtils.startPage(pageNumber, pageSize);
-        List<WsProxyAccess> list = wsProxyService.searchList(uid)
-                .stream()
-                .map(info -> ClassConvert.convert(WsProxyAccessConfig.class, WsProxyAccess.class, info))
-                .toList();
-        return ok(listToPage(list));
+        List<WsProxyAccessConfig> list = wsProxyService.searchList(uid);
+        return ok(listToPage(list,info -> ClassConvert.convert(WsProxyAccessConfig.class, WsProxyAccess.class, info)));
     }
 
     @Token
@@ -161,7 +158,7 @@ public class WsProxyController implements AbsPage {
     @PostMapping("access")
     public Result access(@RequestBody WsProxyAccess wsProxyAccess) {
         WsProxyAccessConfig config = ClassConvert.convert(WsProxyAccess.class, WsProxyAccessConfig.class, wsProxyAccess);
-        wsProxyService.saveOrUpdate(config);
+        wsProxyService.saveOrUpdateById(config);
         return ok();
     }
 
