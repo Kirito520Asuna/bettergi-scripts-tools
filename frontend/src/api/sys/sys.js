@@ -1,5 +1,5 @@
 import service from "@utils/request.js";
-import {AutoJwt} from "@utils/ApiRequest.js";
+import {AutoApi, AutoJwt} from "@utils/ApiRequest.js";
 
 async function restartService(ids = []) {
     const re = await AutoJwt.post('/jwt/application/restart', {
@@ -29,7 +29,7 @@ export async function getGithubTagLatest() {
     return data
 }
 export async function getGithub1RemoteTags() {
-    const {code,data} = await AutoJwt.get('/api/application/github/1Remote/tags')
+    const {code,data} = await AutoApi.get('/api/application/github/1Remote/tags')
     return data
 }
 export {
