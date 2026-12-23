@@ -8,7 +8,10 @@
         <span class="main-title">{{ mainTitle }}</span>
         <span v-if="subTitle" class="sub-title">{{ subTitle }}</span>
       </div>
-      <span class="toggle-text">{{expand ? '收起' : '展开'}}</span>
+      <span class="toggle-text">
+        {{ expand ? '收起' : '展开' }}
+        <span class="arrow" :class="{ 'is-expand': expand }">▾</span>
+      </span>
     </div>
 
     <!-- 折叠内容区 -->
@@ -23,7 +26,7 @@
               :key="item.key"
               class="action-btn"
               :class="{ 'is-disabled': item.disabled }"
-              @click="item.click()"
+              @click="!item.disabled && item.click()"
           >
             <span v-if="item.icon" v-html="getIcon(item)" class="icon"/>
             <div class="action-btn-label">{{ item.label }}</div>
@@ -35,20 +38,15 @@
 </template>
 
 <script setup>
-// import { defineProps, defineEmits } from 'vue'
 import {iconAsMapDefault} from "@utils/defaultdata.js";
+
 const emit = defineEmits(['update:expand'])
-// ✅ 核心：defineModel，自动双向绑定，handleToggle 直接改它
-// const expand = defineModel({
-//   type: Boolean,
-//   default: true
-// })
 const props = defineProps({
   expand: {
     type: Boolean,
     default: true
   },
-  icon:{
+  icon: {
     type: String,
     default: ''
   },
@@ -64,91 +62,78 @@ const props = defineProps({
     type: Number,
     default: 2
   },
-  // 按钮配置数组
+  // 按钮配置数组：{ key, disabled, label, icon, click }
   buttonList: {
     type: Array,
-    default: () => [
-      // {
-      //   key:'btn1',
-      //   disabled: false,
-      //   label: '按钮1',
-      //   icon: '🔍',
-      //   click: () => { console.log('按钮1点击') }
-      // },
-      // {
-      //   key:'btn2',
-      //   disabled: false,
-      //   label: '按钮2',
-      //   icon: '🔍',
-      //   click: () => { console.log('按钮2点击') }
-      // }
-    ]
+    default: () => []
   }
 })
+
 // 切换展开收起
 const handleToggle = () => {
-  // expand.value = !expand.value
   emit('update:expand', !props.expand)
 }
-let iconAsMap = iconAsMapDefault()
-// 获取图标
-const getIcon = (item) => {
-  // 优先使用 meta.icon，没有则根据类型给默认 emoji
-  let rawIcon = item?.icon;
-  if (rawIcon) {
-    // 字符串处理
-    if (typeof rawIcon === "string") {
-      const trimmed = rawIcon.trim();
-      // 如果是 img 字符串
-      if (trimmed.trim().startsWith('<img')) {
-        return trimmed.trim() // 直接返回字符串
-      }
-      // 如果是 PNG 图片路径或 Base64 数据
-      if (trimmed.endsWith('.png') || trimmed.endsWith('.jpg') || trimmed.startsWith('data:image/png')) {
-        return `<img src="${trimmed}" class="icon-png" />`;
-      }
-      // 如果是 SVG 字符串
-      if (trimmed.trim().startsWith('<svg')) {
-        return trimmed.trim() // 直接返回字符串
-      }
-      // 优先级 2：从 iconMap 中根据别名查找（新加的部分）
-      const alias = item?.icon; // 假设别名放在 meta.iconAlias，或用 key/name
-      if (alias && iconAsMap.has(trimmed)) {
-        const svgOrEmoji = iconAsMap.get(trimmed);
 
-        // 如果是 SVG 字符串
-        if (typeof svgOrEmoji === "string" && svgOrEmoji.trim().startsWith("<svg")) {
-          return svgOrEmoji.trim() // 直接返回字符串
-        }
-        // 如果是 emoji 或其他字符串
-        return svgOrEmoji;
+const iconAsMap = iconAsMapDefault()
+// 获取图标：支持 img/SVG 字符串、图片路径、Base64、别名映射，无图标时按类型兑底 emoji
+const getIcon = (item) => {
+  const rawIcon = item?.icon
+  if (rawIcon) {
+    if (typeof rawIcon === 'string') {
+      const trimmed = rawIcon.trim()
+      // img / SVG 字符串直接返回
+      if (trimmed.startsWith('<img') || trimmed.startsWith('<svg')) {
+        return trimmed
+      }
+      // 图片路径或 Base64 数据包装为 img
+      if (trimmed.endsWith('.png') || trimmed.endsWith('.jpg') || trimmed.startsWith('data:image/png')) {
+        return `<img src="${trimmed}" class="icon-png" />`
+      }
+      // 别名映射：SVG 或 emoji
+      if (iconAsMap.has(trimmed)) {
+        const mapped = iconAsMap.get(trimmed)
+        return typeof mapped === 'string' ? mapped.trim() : mapped
       }
     }
-    return rawIcon;
+    return rawIcon
   }
-  rawIcon = item.isLink ? "🔗" : item.isSwagger ? "📖" : item.isRote ? "🚀" : "";
-  // 其他情况兜底（比如传了奇怪的东西）
-  return rawIcon;
-};
-
+  // 无图标时按类型兑底
+  return item?.isLink ? '🔗' : item?.isSwagger ? '📖' : item?.isRote ? '🚀' : ''
+}
 </script>
 <style scoped lang="scss">
 .monitor-card {
-  background: rgba(255, 255, 255, 0.05);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.03) 100%);
   backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 20px;
   padding: 14px;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
   box-sizing: border-box;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+
+  &:hover {
+    border-color: rgba(125, 211, 252, 0.25);
+    box-shadow: 0 10px 36px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(125, 211, 252, 0.08);
+  }
 }
 
 .card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 8px 6px;
+  padding: 8px 10px;
+  border-radius: 12px;
   cursor: pointer;
+  transition: background 0.25s ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.04);
+
+    .toggle-text {
+      color: #bae6fd;
+    }
+  }
 
   .header-left {
     display: flex;
@@ -171,8 +156,22 @@ const getIcon = (item) => {
   }
 
   .toggle-text {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
     font-size: 14px;
     color: #7dd3fc;
+    transition: color 0.25s ease;
+
+    .arrow {
+      display: inline-block;
+      font-size: 12px;
+      transition: transform 0.3s ease;
+
+      &.is-expand {
+        transform: rotate(180deg);
+      }
+    }
   }
 }
 
@@ -210,9 +209,14 @@ const getIcon = (item) => {
     font-weight: 500;
   }
   &:hover {
-    background: rgba(64, 158, 255, 0.15);
+    background: linear-gradient(135deg, rgba(64, 158, 255, 0.18), rgba(125, 211, 252, 0.1));
     border-color: rgba(64, 158, 255, 0.4);
     transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(64, 158, 255, 0.18);
+  }
+
+  &:active {
+    transform: translateY(0) scale(0.98);
   }
 
   &.is-disabled {
@@ -220,6 +224,12 @@ const getIcon = (item) => {
     cursor: not-allowed;
     transform: none;
     filter: none;
+    box-shadow: none;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.1);
+    }
   }
   .icon {
     font-size: 18px;

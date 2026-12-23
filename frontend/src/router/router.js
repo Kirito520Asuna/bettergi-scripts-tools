@@ -115,7 +115,8 @@ const routes = [
         meta: {
             group: '配置分析',
             title: '语法配置',
-            icon: 'SyntaxKey'
+            icon: 'SyntaxKey',
+            isPublic: true
         }
     },
     {
