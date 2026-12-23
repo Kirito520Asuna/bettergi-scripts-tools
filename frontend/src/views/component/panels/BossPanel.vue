@@ -237,7 +237,7 @@ const resetSearch = () => {
 </script>
 
 <style scoped lang="scss">
-@import "@scss/panel/panel-shared.scss";
+@use "@scss/panel/panel-shared.scss";
 
 $brand: #3b82f6;
 $line: #eef1f5;

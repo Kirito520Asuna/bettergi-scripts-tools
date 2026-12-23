@@ -136,7 +136,7 @@ const headerActions = computed(() => [
 </script>
 
 <style scoped lang="scss">
-@import "@scss/panel/panel-shared.scss";
+@use "@scss/panel/panel-shared.scss";
 
 $line: #eef1f5;
 $muted: #94a3b8;

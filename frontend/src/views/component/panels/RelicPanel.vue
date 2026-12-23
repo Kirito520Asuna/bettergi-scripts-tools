@@ -270,7 +270,7 @@ const headerActions = computed(() => [
 </script>
 
 <style scoped lang="scss">
-@import "@scss/panel/panel-shared.scss";
+@use "@scss/panel/panel-shared.scss";
 
 $brand: #3b82f6;
 $brand-dark: #2563eb;

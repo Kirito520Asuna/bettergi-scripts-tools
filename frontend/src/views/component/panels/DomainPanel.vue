@@ -216,7 +216,7 @@ const headerActions = computed(() => [
 </script>
 
 <style scoped lang="scss">
-@import "@scss/panel/panel-shared.scss";
+@use "@scss/panel/panel-shared.scss";
 
 /* 类型分组筛选条：固定工具栏（软底胶囊轨道） */
 .type-bar {
