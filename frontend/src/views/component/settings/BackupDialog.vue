@@ -30,9 +30,11 @@
             </div>
           </div>
           <div class="table-wrapper">
+            <!-- 加载组件 -->
+            <PageLoading v-if="dataBackupRecover.loadingList.remote" :loading="dataBackupRecover.loadingList.remote" text="数据加载中" />
             <el-table
+                v-else
                 :data="dataBackupRecover.loadingList.remoteBackups"
-                v-loading="dataBackupRecover.loadingList.remote"
                 stripe border
                 @selection-change="handleSelectionChange"
             >
@@ -89,9 +91,11 @@
             </div>
           </div>
           <div class="table-wrapper">
+            <!-- 加载组件 -->
+            <PageLoading v-if="dataBackupRecover.loadingList.local" :loading="dataBackupRecover.loadingList.local" text="数据加载中" />
             <el-table
+                v-else
                 :data="dataBackupRecover.loadingList.localBackups"
-                v-loading="dataBackupRecover.loadingList.local"
                 stripe border
                 @selection-change="handleLocalSelectionChange"
             >
@@ -175,6 +179,7 @@ import {
   recovery
 } from "@api/data/BackupRecover.js";
 import {ShowConfirm} from "@utils/global.js";
+import PageLoading from "@component/PageLoading.vue";
 
 const visible = defineModel({type: Boolean, default: false})
 const uploadVisible = ref(false)
