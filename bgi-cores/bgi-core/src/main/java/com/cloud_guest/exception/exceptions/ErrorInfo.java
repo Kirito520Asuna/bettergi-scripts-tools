@@ -4,6 +4,7 @@ import cn.hutool.json.JSONConfig;
 import cn.hutool.json.JSONUtil;
 import com.google.common.collect.Maps;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.experimental.Accessors;
@@ -30,12 +31,14 @@ public class ErrorInfo {
     /**
      * 错误语言
      */
+    @Builder.Default
     private ErrorLanguage errorLanguage = ErrorLanguage.ZH_CN;
     /**
      * 错误信息 MAP
      * key: errorLanguage
      * value: errorMessage
      */
+    @Builder.Default
     private Map<ErrorLanguage, String> errorMap = Maps.newLinkedHashMap();
 
     public ErrorInfo addErrorMap(ErrorLanguage errorLanguage, String errorMessage) {

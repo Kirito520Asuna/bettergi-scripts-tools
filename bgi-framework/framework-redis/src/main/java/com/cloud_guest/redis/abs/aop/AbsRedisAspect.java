@@ -141,7 +141,6 @@ public interface AbsRedisAspect extends Ordered {
      *
      * @param joinPoint
      */
-    @SneakyThrows
     default void doBefore(JoinPoint joinPoint) {
     }
 
@@ -163,7 +162,6 @@ public interface AbsRedisAspect extends Ordered {
      * @param joinPoint
      * @param result
      */
-    @SneakyThrows
     default void afterReturning(JoinPoint joinPoint, Object result) {
     }
 

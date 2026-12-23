@@ -9,6 +9,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.annotation.PostConstruct;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
@@ -34,6 +35,7 @@ public abstract class SearchEntity implements AbsEntity {
     @Schema(description = "请求参数")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     @TableField(exist = false)
+    @Builder.Default
     private Map<String, Object> params = new HashMap<>();
 
     @PostConstruct

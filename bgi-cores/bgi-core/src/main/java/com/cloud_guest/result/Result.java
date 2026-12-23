@@ -49,6 +49,7 @@ public class Result<T> implements Serializable, AbsResult {
     @Schema(description = "响应时间")
     @JsonView(BasicJsonView.BaseView.class)
 //    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
+    @Builder.Default
     private Long resultTime = System.currentTimeMillis();
     /**
      * 返回数据

@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import lombok.extern.slf4j.Slf4j;
@@ -25,6 +26,8 @@ import java.util.Map;
 
 @Data
 @Slf4j
+// 仅比较自身字段，保持原有 equals/hashCode 行为
+@EqualsAndHashCode(callSuper = false)
 @SuperBuilder
 @AllArgsConstructor
 @NoArgsConstructor

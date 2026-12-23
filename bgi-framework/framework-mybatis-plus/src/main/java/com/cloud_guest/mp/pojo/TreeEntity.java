@@ -2,6 +2,7 @@ package com.cloud_guest.mp.pojo;
 
 import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -12,6 +13,8 @@ import java.util.List;
  * @author yan
  */
 @Data
+// 仅比较自身字段，保持原有 equals/hashCode 行为
+@EqualsAndHashCode(callSuper = false)
 public abstract class TreeEntity extends BaseEntity {
     private static final long serialVersionUID = 1L;
     /**
