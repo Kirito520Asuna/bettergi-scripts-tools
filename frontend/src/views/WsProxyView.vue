@@ -16,7 +16,8 @@
         </div>
         <div class="actions">
           <button @click="handleSearch" class="btn primary">🔍 搜索</button>
-          <button @click="resetSearch" class="btn secondary">🔄 重置</button>
+          <button @click="resetSearch" class="btn secondary">🔄 重置搜索</button>
+          <button @click="fetchData()" class="btn primary" :disabled="loading">🔃 刷新</button>
           <button @click="openAddDialog" class="btn success">➕ 新增</button>
           <button @click="batchDelete" class="btn danger" :disabled="selectedRows.length === 0">
             🗑️ 批量删除
@@ -27,8 +28,10 @@
       <!-- 表格展示 -->
       <div class="card">
         <div class="table-container">
+          <PageLoading v-if="loading" :loading="loading" text="数据加载中" />
           <el-table
-              :data="filteredData"
+              v-else
+              :data="tableData"
               border
               style="width:100%"
               @selection-change="handleSelectionChange"
@@ -202,14 +205,15 @@
 import {ref, computed, onMounted} from 'vue';
 import {ElMessage} from 'element-plus';
 import router from '@router/router';
-import {goBack, toHomePage} from '@api/web/web.js';
 import {
   getAccessPage,
   saveAccess,
   deleteAccess
 } from '@api/ws/wsProxy.js';
 import {getHostPrefix} from "@utils/ApiRequest.js";
+import {ShowConfirm} from "@utils/global.js";
 import Fixed from "@component/Fixed.vue";
+import PageLoading from "@component/PageLoading.vue";
 
 const actionMap = new Map([
   ['send_private_msg', '私聊'],
@@ -221,6 +225,7 @@ const searchUid = ref('');
 const selectedRows = ref([]);
 const showDialog = ref(false);
 const isEditMode = ref(false);
+const loading = ref(false);
 
 /** 弹窗宽度：小屏自适应 */
 const dialogWidth = computed(() => {
@@ -234,7 +239,8 @@ function getWsProxyHostPrefix() {
   return getHostPrefix();
 }
 
-const formData = ref({
+/** 表单默认值 */
+const defaultFormData = () => ({
   uid: '',
   action: '',
   ws_url: '',
@@ -245,12 +251,7 @@ const formData = ref({
   group_id: ''
 });
 
-const filteredData = computed(() => {
-  if (!searchUid.value) return tableData.value;
-  return tableData.value.filter(item =>
-      item.uid.toLowerCase().includes(searchUid.value.toLowerCase())
-  );
-});
+const formData = ref(defaultFormData());
 
 const tablePage = ref({
   pageNumber: 1,// 当前页码
@@ -258,12 +259,6 @@ const tablePage = ref({
   pages: 1,// 总页数
   total: 0// 总记录数
 })
-
-const isAllSelected = computed(() => {
-  return tableData.value.length > 0 &&
-      selectedRows.value.length === tableData.value.length;
-});
-
 
 // 表格选中变化回调
 const handleSelectionChange = (selection) => {
@@ -275,8 +270,10 @@ onMounted(() => {
   fetchData();
 });
 
-const fetchData = async (search = {uid: undefined}) => {
+const fetchData = async () => {
+  loading.value = true;
   try {
+    const search = {uid: searchUid.value.trim() || undefined}
     const page = {pageNumber: tablePage.value.pageNumber, pageSize: tablePage.value.pageSize}
     const {list, total, pages} = await getAccessPage(search, page);
     tableData.value = Array.isArray(list) ? list : [];
@@ -285,6 +282,8 @@ const fetchData = async (search = {uid: undefined}) => {
   } catch (error) {
     console.error('获取数据失败:', error);
     ElMessage.error('获取数据失败：' + (error.message || '未知错误'));
+  } finally {
+    loading.value = false;
   }
 };
 
@@ -295,34 +294,20 @@ const handleCurrentChange = async () => {
   await fetchData()
 }
 
-const handleSearch = () => {
-  // 使用 computed 属性自动过滤
+const handleSearch = async () => {
+  tablePage.value.pageNumber = 1;
+  await fetchData();
 };
 
-const resetSearch = () => {
+const resetSearch = async () => {
   searchUid.value = '';
-};
-
-const toggleSelectAll = () => {
-  if (isAllSelected.value) {
-    selectedRows.value = [];
-  } else {
-    selectedRows.value = tableData.value.map(item => item.uid);
-  }
+  tablePage.value.pageNumber = 1;
+  await fetchData();
 };
 
 const openAddDialog = () => {
   isEditMode.value = false;
-  formData.value = {
-    uid: '',
-    action: '',
-    ws_url: '',
-    ws_proxy_url: getWsProxyHostPrefix() + 'ws-proxy/message/send',
-    ws_token: '',
-    at_list: '',
-    user_id: '',
-    group_id: ''
-  };
+  formData.value = defaultFormData();
   showDialog.value = true;
 };
 
@@ -358,12 +343,19 @@ const handleSubmit = async () => {
 
 const handleDelete = async (uid) => {
   try {
+    await ShowConfirm(`确定要删除 UID "${uid}" 的授权吗？`, '警告', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    });
     await deleteAccess(uid);
     ElMessage.success('删除成功');
     await fetchData();
   } catch (error) {
-    console.error('删除失败:', error);
-    ElMessage.error('删除失败：' + (error.message || '未知错误'));
+    if (error !== 'cancel') {
+      console.error('删除失败:', error);
+      ElMessage.error('删除失败：' + (error.message || '未知错误'));
+    }
   }
 };
 
@@ -374,13 +366,20 @@ const batchDelete = async () => {
   }
 
   try {
+    await ShowConfirm(`确定要删除选中的 ${selectedRows.value.length} 条记录吗？`, '警告', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    });
     await deleteAccess(selectedRows.value.map(item => item.uid).join(','));
     ElMessage.success(`成功删除 ${selectedRows.value.length} 条记录`);
     selectedRows.value = [];
     await fetchData();
   } catch (error) {
-    console.error('批量删除失败:', error);
-    ElMessage.error('批量删除失败：' + (error.message || '未知错误'));
+    if (error !== 'cancel') {
+      console.error('批量删除失败:', error);
+      ElMessage.error('批量删除失败：' + (error.message || '未知错误'));
+    }
   }
 };
 
@@ -518,59 +517,6 @@ const batchDelete = async () => {
   overflow-x: auto;
 }
 
-.data-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.data-table {
-  th,
-  td {
-    padding: 12px;
-    text-align: left;
-    border-bottom: 1px solid #e0e0e0;
-  }
-
-  th {
-    background: #f8f9fa;
-    font-weight: 600;
-    color: #333;
-  }
-}
-
-.data-row:hover {
-  background: #f8f9fa;
-}
-
-.btn-link {
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 4px 8px;
-  font-size: 13px;
-  margin-right: 5px;
-  border-radius: 4px;
-  transition: all 0.3s;
-
-  &.edit {
-    color: #667eea;
-
-    &:hover {
-      background: #667eea;
-      color: white;
-    }
-  }
-
-  &.danger {
-    color: #dc3545;
-
-    &:hover {
-      background: #dc3545;
-      color: white;
-    }
-  }
-}
-
 .empty-data {
   text-align: center;
   padding: 40px;
@@ -659,19 +605,6 @@ const batchDelete = async () => {
     overflow-x: auto;
   }
 
-  .data-table th,
-  .data-table td {
-    padding: 8px;
-    font-size: 13px;
-  }
-
-  .btn-link {
-    padding: 4px 7px;
-    font-size: 12px;
-    margin-right: 4px;
-    border-radius: 3px;
-  }
-
   .empty-data {
     padding: 30px;
     font-size: 14px;
@@ -736,18 +669,6 @@ const batchDelete = async () => {
 
   .table-container {
     height: 45vh;
-  }
-
-  .data-table th,
-  .data-table td {
-    padding: 6px;
-    font-size: 11px;
-  }
-
-  .btn-link {
-    padding: 3px 5px;
-    font-size: 11px;
-    margin-right: 3px;
   }
 
   .empty-data {
