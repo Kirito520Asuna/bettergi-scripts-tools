@@ -170,7 +170,7 @@ const themeConfigKey = 'themeConfig'
 const loadThemeConfig = async () => {
   if (!homeStyleTheme.value) return
   const data = await dbGetInfo(themeConfigKey)
-  themeConfig.value = data ? JSON.parse(data.json) : {id: null, switch: true, meanExpand: true}
+  themeConfig.value = {...themeConfig.value, ...(data ? JSON.parse(data.json) : {id: null, switch: true, meanExpand: true})}
 }
 const handleThemeConfig = async () => {
   const {id} = await dbEdit({
