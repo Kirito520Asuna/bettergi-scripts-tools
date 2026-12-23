@@ -56,6 +56,7 @@ import HomeThemeDialog from "@component/home/HomeThemeDialog.vue";
 import RestartOverlay from "@component/RestartOverlay.vue";
 import PageLoading from "@component/PageLoading.vue";
 import {dbEdit, dbGetInfo} from "@api/db/db.js";
+import {Constants} from "@utils/Constants.js";
 
 const themeConfig = ref({
   id: null,
@@ -166,7 +167,7 @@ const tableGroups = computed(() => featureGroup.value.map(group => ({
 // 功能项点击入口：UI 类跳转 / 动作类执行
 const handleActivate = (item) => item.isUi ? togo(item) : toClick(item)
 
-const themeConfigKey = 'themeConfig'
+const themeConfigKey = Constants.keyJson.themeConfig
 const loadThemeConfig = async () => {
   if (!homeStyleTheme.value) return
   const data = await dbGetInfo(themeConfigKey)
