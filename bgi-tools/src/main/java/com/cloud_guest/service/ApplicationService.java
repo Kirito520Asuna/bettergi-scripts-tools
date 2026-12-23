@@ -1,7 +1,6 @@
 package com.cloud_guest.service;
 
 import cn.hutool.json.JSONObject;
-import lombok.SneakyThrows;
 
 /**
  * @Author yan
@@ -9,7 +8,6 @@ import lombok.SneakyThrows;
  * @Description
  */
 public interface ApplicationService {
-    @SneakyThrows
     boolean saveToken(String name, String value);
 
     /**

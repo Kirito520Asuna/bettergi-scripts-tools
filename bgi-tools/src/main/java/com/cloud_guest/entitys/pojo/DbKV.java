@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.cloud_guest.mp.pojo.BaseEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
 /**
@@ -16,6 +17,7 @@ import lombok.NoArgsConstructor;
  */
 @NoArgsConstructor
 @Data
+@EqualsAndHashCode(callSuper = true)
 @AllArgsConstructor
 @TableName(DbKV.TABLE_NAME)
 public class DbKV extends BaseEntity {

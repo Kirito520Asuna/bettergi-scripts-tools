@@ -9,6 +9,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
 /**
@@ -18,6 +19,7 @@ import lombok.NoArgsConstructor;
  */
 @NoArgsConstructor
 @Data
+@EqualsAndHashCode(callSuper = true)
 @AllArgsConstructor
 @TableName(WsProxyAccessConfig.TABLE_NAME)
 public class WsProxyAccessConfig extends BaseEntity {

@@ -8,6 +8,7 @@ import com.cloud_guest.mp.pojo.BaseEntity;
 import com.cloud_guest.runner.EncryptPasswordRunner;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.SneakyThrows;
 
@@ -27,6 +28,7 @@ import java.util.UUID;
  */
 @NoArgsConstructor
 @Data
+@EqualsAndHashCode(callSuper = true)
 @AllArgsConstructor
 @TableName(UidInfoConfig.TABLE_NAME)
 public class UidInfoConfig extends BaseEntity {

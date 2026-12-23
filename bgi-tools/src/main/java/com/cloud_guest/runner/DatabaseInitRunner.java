@@ -227,7 +227,7 @@ public class DatabaseInitRunner {
                     }
 
                     List<ColumnSql> sqlList = CollUtil.newArrayList();
-                    String sql = String.format(format, list.toArray(new String[formatSize]));
+                    String sql = String.format(format, (Object[]) list.toArray(new String[formatSize]));
                     sqlList.add(new ColumnSql(table, column, remark, sql));
                     // 如果该数据库支持 COMMENT ON 语句（如 PostgreSQL）
                     if (remarkFormatSize > 0 && !StrUtil.isBlankIfStr(remarkFormat)) {

@@ -26,8 +26,7 @@ import java.util.Map;
 
 @Data
 @Slf4j
-// 仅比较自身字段，保持原有 equals/hashCode 行为
-@EqualsAndHashCode(callSuper = false)
+@EqualsAndHashCode(callSuper = true)
 @SuperBuilder
 @AllArgsConstructor
 @NoArgsConstructor

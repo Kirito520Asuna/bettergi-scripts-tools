@@ -9,6 +9,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.Accessors;
 import lombok.experimental.SuperBuilder;
@@ -20,6 +21,7 @@ import java.io.Serializable;
  */
 @Schema(description = "定时任务调度表")
 @Data
+@EqualsAndHashCode(callSuper = true)
 @Accessors(chain = true)
 @SuperBuilder
 @AllArgsConstructor

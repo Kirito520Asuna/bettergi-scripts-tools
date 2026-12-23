@@ -43,7 +43,6 @@ public class SysJobServiceImpl extends ServiceImpl<SysJobMapper, SysJob> impleme
     }
 
     @PostConstruct
-    @SneakyThrows
     public void init() {
 /*        Scheduler scheduler = getScheduler();
         scheduler.clear();
