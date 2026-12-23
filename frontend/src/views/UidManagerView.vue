@@ -17,6 +17,7 @@ import {getHostPrefix} from "@utils/ApiRequest.js";
 import {getTokenInfo} from "@api/auth/token.js";
 import Fixed from "@component/Fixed.vue";
 import {ShowConfirm} from "@utils/global.js";
+import PageLoading from "@component/PageLoading.vue";
 
 const currentRoute = ref(router.currentRoute)
 // 表单数据
@@ -541,8 +542,9 @@ onMounted(() => {
         </div>
 
         <div class="manager-context">
+          <PageLoading v-if="loading" :loading="loading" text="页面加载中" />
           <!-- 表格容器：flex:1 占剩余高度 -->
-          <div class="table-container" v-if="tableData.length > 0">
+          <div class="table-container" v-else-if="tableData.length > 0">
             <el-table
                 v-loading="loading"
                 :data="tableData"
