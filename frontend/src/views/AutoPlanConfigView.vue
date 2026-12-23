@@ -1997,11 +1997,11 @@ h2 {
     box-shadow: 0 2px 8px rgba(64, 158, 255, 0.1);
   }
 
-  :deep(.el-checkbox) {
+  .el-checkbox {
     width: 100%;
   }
 
-  :deep(.el-checkbox__label) {
+  .el-checkbox__label {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -2089,7 +2089,7 @@ h2 {
   margin-bottom: 12px;
 }
 .filter-dialog {
-  :deep(.el-dialog__body) {
+  .el-dialog__body {
     padding-top: 8px;
   }
 }
@@ -2117,16 +2117,16 @@ h2 {
   }
 }
 .filter-bar {
-  :deep(.el-select__wrapper) {
+  .el-select__wrapper {
     border-radius: 8px;
     transition: box-shadow 0.2s ease;
   }
 
-  :deep(.el-select__wrapper.is-focused) {
+  .el-select__wrapper.is-focused {
     box-shadow: 0 0 0 1px var(--el-color-primary, #409eff) inset;
   }
 
-  :deep(.el-tag) {
+  .el-tag {
     border-radius: 6px;
     max-width: 120px;
   }
