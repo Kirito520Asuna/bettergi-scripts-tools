@@ -2,6 +2,7 @@
   <div class="card" @click="emit('edit')">
     <div class="card-header">
       <h3>{{ item.name }}</h3>
+      <span class="card-tag">{{ item.type }}</span>
       <button class="card-delete" title="删除" @click.stop="emit('delete')">
         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor"
              stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -83,6 +84,46 @@ const emit = defineEmits(['edit', 'delete'])
 
 .card-header h3 {
   padding-right: 76px;
+}
+
+/* 类型标签：磨砂玻璃胶囊 + 渐变小圆点，与删除按钮同一套玻璃质感 */
+.card-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 4px 12px 4px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.58));
+  backdrop-filter: blur(8px);
+  color: #0e7490;
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+
+  &::before {
+    content: "";
+    flex-shrink: 0;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #14b8a6, #0ea5e9);
+    box-shadow: 0 0 0 2px rgba(20, 184, 166, 0.18);
+  }
+}
+
+.card:hover .card-tag {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 .card-body {
