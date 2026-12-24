@@ -21,7 +21,6 @@ import org.springframework.context.annotation.Configuration;
 
 import jakarta.annotation.PostConstruct;
 import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * @author Yao
@@ -34,18 +33,20 @@ public class QuartzConfig {
     private SysJobService sysJobService;
     public static final String TASK_LOG_KEY = "[定时任务]";
 
-    // 如果你已经有 QuartzName 枚举，可以继续用它
-    // 这里我们用一个简单的定义类，更容易阅读和扩展
-    public static List<TaskInfo> TASKS = new ArrayList<>();
+    // 系统级内置任务列表
+    public static final List<TaskInfo> TASKS = new ArrayList<>();
 
     public void initTasks() {
-        List<TaskInfo> tasks = new ArrayList<>();
-        tasks.add(new TaskDef(QuartzName.SECONDS_1, QuartzGroup.DEFAULT, Seconds1Job.class, CronTemplate.SECONDS).buildToTaskInfo());
-        tasks.add(new TaskDef(QuartzName.SECONDS_3, QuartzGroup.DEFAULT, Seconds3Job.class, CronTemplate.SECONDS).buildToTaskInfo());
-        tasks.add(new TaskDef(QuartzName.SECONDS_10, QuartzGroup.DEFAULT, Seconds10Job.class, CronTemplate.SECONDS).buildToTaskInfo());
-        tasks.add(new TaskDef(QuartzName.SECONDS_30, QuartzGroup.DEFAULT, Seconds30Job.class, CronTemplate.SECONDS).buildToTaskInfo());
-        tasks.add(new TaskDef(QuartzName.MINUTE_1, QuartzGroup.DEFAULT, Minute1Job.class, CronTemplate.MINUTE).buildToTaskInfo());
-        tasks.add(new TaskDef(QuartzName.CLOCK_0, QuartzGroup.DEFAULT, Clock0Job.class, CronTemplate.CLOCK).buildToTaskInfo());
+        List<TaskInfo> tasks = List.of(
+                new TaskDef(QuartzName.SECONDS_1, QuartzGroup.DEFAULT, Seconds1Job.class, CronTemplate.SECONDS).buildToTaskInfo(),
+                new TaskDef(QuartzName.SECONDS_3, QuartzGroup.DEFAULT, Seconds3Job.class, CronTemplate.SECONDS).buildToTaskInfo(),
+                new TaskDef(QuartzName.SECONDS_10, QuartzGroup.DEFAULT, Seconds10Job.class, CronTemplate.SECONDS).buildToTaskInfo(),
+                new TaskDef(QuartzName.SECONDS_30, QuartzGroup.DEFAULT, Seconds30Job.class, CronTemplate.SECONDS).buildToTaskInfo(),
+                new TaskDef(QuartzName.MINUTE_1, QuartzGroup.DEFAULT, Minute1Job.class, CronTemplate.MINUTE).buildToTaskInfo(),
+                new TaskDef(QuartzName.CLOCK_0, QuartzGroup.DEFAULT, Clock0Job.class, CronTemplate.CLOCK).buildToTaskInfo()
+        );
+        // 先清空再添加，避免重复调用时任务定义叠加
+        TASKS.clear();
         TASKS.addAll(tasks);
     }
 
@@ -54,8 +55,20 @@ public class QuartzConfig {
         initTasks();
         Scheduler scheduler = SpringUtil.getBean(Scheduler.class);
         scheduler.clear();
-        log.info("{}-{}开始动态注册 Quartz 定时任务... 共 {} 个", TASK_LOG_KEY,"[系统级]", TASKS.size());
+        registerSystemTasks();
+        registerDbJobs(scheduler);
+        // 调度器未启动则兜底启动
+        if (!scheduler.isStarted()) {
+            scheduler.start();
+        }
+        log.info("所有 Quartz 任务动态注册完成");
+    }
 
+    /**
+     * 注册系统级内置任务
+     */
+    private void registerSystemTasks() {
+        log.info("{}-{}开始动态注册 Quartz 定时任务... 共 {} 个", TASK_LOG_KEY, "[系统级]", TASKS.size());
         for (TaskInfo taskInfo : TASKS) {
             try {
                 QuartzUtil.registerTask(taskInfo);
@@ -64,43 +77,23 @@ public class QuartzConfig {
                 log.error("{}任务注册失败：{}，原因：{}", TASK_LOG_KEY, taskInfo.getName(), e.getMessage(), e);
             }
         }
+    }
 
+    /**
+     * 注册数据库配置的用户任务
+     */
+    private void registerDbJobs(Scheduler scheduler) {
         try {
-            List<SysJob> jobList =  sysJobService.list();
-            //SysJob sysJob = new SysJob();//测试通过
-            //sysJob.setJobName("定时备份");
-            //sysJob.setJobId(1L);
-            //sysJob.setJobGroup("定时备份");
-            //sysJob.setStatus("0");
-            //sysJob.setInvokeTarget("dataBackupRecoveryServiceImpl.backupTest()");
-            //sysJob.setCronExpression("0/3 * * * * ?");
-            //sysJob.setMisfirePolicy("1");
-            //sysJob.setConcurrent("0");
-            //sysJob.setRemark("定时备份");
-            //jobList.add(sysJob);
-
-            log.info("{}-{}开始动态注册 Quartz 定时任务... 共 {} 个", TASK_LOG_KEY,"[数据级]", jobList.size());
-            List<Map<String, Object>> jobMapList = jobList.stream()
-                    .map(job -> {
-                        Map<String, Object> jobMap = Maps.newLinkedHashMap();
-                        CustomBeanUtils.copyPropertiesIgnoreNull(job, jobMap);
-                        return jobMap;
-                    }).collect(Collectors.toList());
-
-            for (Map<String, Object> jobMap : jobMapList) {
+            List<SysJob> jobList = sysJobService.list();
+            log.info("{}-{}开始动态注册 Quartz 定时任务... 共 {} 个", TASK_LOG_KEY, "[数据级]", jobList.size());
+            for (SysJob job : jobList) {
+                Map<String, Object> jobMap = Maps.newLinkedHashMap();
+                CustomBeanUtils.copyPropertiesIgnoreNull(job, jobMap);
                 ScheduleUtils.createScheduleJob(scheduler, jobMap);
             }
         } catch (Exception e) {
-            log.error("quartz任务初始化失败error: {}", e.getMessage());
+            log.error("{}[数据级]任务初始化失败", TASK_LOG_KEY, e);
         }
-
-
-        // 可选：启动时检查 scheduler 是否已经启动
-        if (!scheduler.isStarted()) {
-            scheduler.start();
-        }
-
-        log.info("所有 Quartz 任务动态注册完成");
     }
 
 }
