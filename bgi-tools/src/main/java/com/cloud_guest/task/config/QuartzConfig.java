@@ -3,6 +3,7 @@ package com.cloud_guest.task.config;
 
 import cn.hutool.extra.spring.SpringUtil;
 import com.cloud_guest.entitys.pojo.SysJob;
+import com.cloud_guest.mp.utils.PageUtils;
 import com.cloud_guest.service.SysJobService;
 import com.cloud_guest.task.domain.TaskDef;
 import com.cloud_guest.task.domain.TaskInfo;
@@ -83,16 +84,26 @@ public class QuartzConfig {
      * 注册数据库配置的用户任务
      */
     private void registerDbJobs(Scheduler scheduler) {
-        try {
-            List<SysJob> jobList = sysJobService.list();
-            log.info("{}-{}开始动态注册 Quartz 定时任务... 共 {} 个", TASK_LOG_KEY, "[数据级]", jobList.size());
-            for (SysJob job : jobList) {
-                Map<String, Object> jobMap = Maps.newLinkedHashMap();
-                CustomBeanUtils.copyPropertiesIgnoreNull(job, jobMap);
-                ScheduleUtils.createScheduleJob(scheduler, jobMap);
+        long count = sysJobService.count();
+        if (count <= 0) return;
+        log.info("{}-{}开始动态注册 Quartz 定时任务... 共 {} 个", TASK_LOG_KEY, "[数据级]", count);
+        long pageNumber = 1;
+        long pageSize = 100;
+        long pageCount = count / pageSize + (count % pageSize > 0 ? 1 : 0);
+        for (long i = 0; i < pageCount; i++) {
+            try {
+                PageUtils.startPage(pageNumber, pageSize);
+                List<SysJob> jobList = sysJobService.list();
+
+                for (SysJob job : jobList) {
+                    Map<String, Object> jobMap = Maps.newLinkedHashMap();
+                    CustomBeanUtils.copyPropertiesIgnoreNull(job, jobMap);
+                    ScheduleUtils.createScheduleJob(scheduler, jobMap);
+                }
+                pageNumber++;
+            } catch (Exception e) {
+                log.error("{}[数据级]任务初始化失败", TASK_LOG_KEY, e);
             }
-        } catch (Exception e) {
-            log.error("{}[数据级]任务初始化失败", TASK_LOG_KEY, e);
         }
     }
 
