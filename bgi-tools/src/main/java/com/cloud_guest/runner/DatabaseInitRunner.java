@@ -11,7 +11,6 @@ import com.cloud_guest.service.AutoPlanService;
 import com.google.common.collect.Maps;
 import jakarta.annotation.PostConstruct;
 import lombok.AllArgsConstructor;
-import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.quartz.Scheduler;
 import org.quartz.SchedulerException;
@@ -29,7 +28,6 @@ import java.sql.Connection;
 import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
-import java.util.stream.Collectors;
 
 /**
  * 数据库初始化器：在 @PostConstruct 阶段执行建表脚本，并在脚本完成后手动启动 Quartz 调度器。
@@ -38,6 +36,7 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 @Component
+@AllArgsConstructor
 @DependsOn("dataSource")       // 保证 DataSource 已初始化
 @ConditionalOnProperty(prefix = "spring.datasource.init", name = "enabled", havingValue = "true", matchIfMissing = true)
 public class DatabaseInitRunner {
@@ -202,41 +201,26 @@ public class DatabaseInitRunner {
         SqlScriptMap.put(PostgreSQL, PostgreSQLScripts);
         //=================================================================================================================
         sqlTableList.forEach(sqlTable -> {
-            String table = sqlTable.table;
-            sqlTable.columns.forEach(sqlColumn -> {
-                String column = sqlColumn.column;
-                String remark = sqlColumn.remark;
-                List<DbSqlType> types = sqlColumn.types;
-                types.stream().forEach(type -> {
-                    String db = type.db,
-                            typeName = type.type,
-                            columnDefault = type.columnDefault;
-                    SqlFormat sqlFormat = SqlFormatMap.get(db);
-
-                    String format = sqlFormat.format, remarkFormat = sqlFormat.remarkFormat;
-                    int formatSize = sqlFormat.formatSize, remarkFormatSize = sqlFormat.remarkFormatSize;
-
-                    List<String> list = CollUtil.newArrayList(table, column, typeName);
-                    if (formatSize == 5) {
-                        // MySQL 的格式需要 5 个参数：表名, 列名, 类型, DEFAULT值, COMMENT值
-                        list.add(columnDefault); // ✅ 第4个参数：DEFAULT 值
-                        list.add(remark);       // ✅ 第5个参数：COMMENT 内容
-                    } else {
-                        // SQLite、PostgreSQL 等格式只有 4 个参数，不需要 COMMENT，直接放 columnDefault
-                        list.add(columnDefault);
+            String table = sqlTable.table();
+            sqlTable.columns().forEach(sqlColumn -> {
+                String column = sqlColumn.column();
+                String remark = sqlColumn.remark();
+                sqlColumn.types().forEach(type -> {
+                    SqlFormat sqlFormat = SqlFormatMap.get(type.db());
+                    // 参数顺序：表名, 列名, 类型, DEFAULT值[, COMMENT值]
+                    List<String> args = CollUtil.newArrayList(table, column, type.type(), type.columnDefault());
+                    if (sqlFormat.formatSize() == 5) {
+                        // MySQL 格式多一个 COMMENT 参数
+                        args.add(remark);
                     }
-
-                    List<ColumnSql> sqlList = CollUtil.newArrayList();
-                    String sql = String.format(format, (Object[]) list.toArray(new String[formatSize]));
-                    sqlList.add(new ColumnSql(table, column, remark, sql));
-                    // 如果该数据库支持 COMMENT ON 语句（如 PostgreSQL）
-                    if (remarkFormatSize > 0 && !StrUtil.isBlankIfStr(remarkFormat)) {
-                        String remarkSql = String.format(remarkFormat, table, column, remark);
-                        sqlList.add(new ColumnSql(table, column, remark, remarkSql));
+                    List<ColumnSql> scripts = SqlScriptMap.get(type.db());
+                    String sql = String.format(sqlFormat.format(), (Object[]) args.toArray(new String[sqlFormat.formatSize()]));
+                    scripts.add(new ColumnSql(table, column, remark, sql));
+                    // 支持 COMMENT ON 语句的数据库（如 PostgreSQL）补充列注释脚本
+                    if (sqlFormat.remarkFormatSize() > 0 && !StrUtil.isBlankIfStr(sqlFormat.remarkFormat())) {
+                        String remarkSql = String.format(sqlFormat.remarkFormat(), table, column, remark);
+                        scripts.add(new ColumnSql(table, column, remark, remarkSql));
                     }
-                    List<ColumnSql> SqlScriptList = SqlScriptMap.get(db);
-                    SqlScriptList.addAll(sqlList);
-                    SqlScriptMap.put(db, SqlScriptList);
                 });
             });
         });
@@ -254,13 +238,6 @@ public class DatabaseInitRunner {
         );
     }
 
-    public DatabaseInitRunner(DataSource dataSource, ResourceLoader resourceLoader, Scheduler scheduler, JdbcTemplate jdbcTemplate) {
-        this.dataSource = dataSource;
-        this.resourceLoader = resourceLoader;
-        this.scheduler = scheduler;
-        this.jdbcTemplate = jdbcTemplate;
-    }
-
     /**
      * 检查异常消息中是否包含指定的关键字，以判断是否为列已存在的错误（保留，用于兜底异常捕获）
      *
@@ -269,15 +246,11 @@ public class DatabaseInitRunner {
      * @return 如果异常消息中包含任意一个关键字，则返回true，表示列已存在；否则返回false
      */
     private static boolean isColumnAlreadyExistsError(Throwable e, Collection<String> keys) {
-        // 遍历异常链，直到异常为null
+        // 遍历异常链，不区分大小写匹配关键字
         while (e != null) {
-            // 获取异常消息
             String msg = e.getMessage();
-            // 如果异常消息不为null
             if (msg != null) {
-                // 遍历所有关键字
                 for (String key : keys) {
-                    // 检查异常消息中是否包含当前关键字（不区分大小写）
                     if (msg.toLowerCase().contains(key.toLowerCase())) {
                         return true;
                     }
@@ -293,18 +266,15 @@ public class DatabaseInitRunner {
      * 判断表是否存在
      */
     private boolean isTableExist(String dbType, String tableName) {
-        String sql;
-        switch (dbType) {
-            case SQLite -> sql = "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?";
-            case PostgreSQL -> sql = "SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = current_schema() AND TABLE_NAME = ? LIMIT 1";
-            default -> sql = "SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? LIMIT 1";
-        }
+        String sql = switch (dbType) {
+            case SQLite -> "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?";
+            case PostgreSQL -> "SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = current_schema() AND TABLE_NAME = ? LIMIT 1";
+            default -> "SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? LIMIT 1";
+        };
 
         try {
-            Integer count = jdbcTemplate.queryForObject(sql, Integer.class, tableName);
-            return count != null;
-        } catch (org.springframework.dao.EmptyResultDataAccessException ex) {
-            return false;
+            // 查空列表判断存在性，避免用 EmptyResultDataAccessException 做流程控制
+            return !jdbcTemplate.queryForList(sql, tableName).isEmpty();
         } catch (Exception ex) {
             log.warn("检查表{}存在性异常:{}", tableName, ex.getMessage());
             return false;
@@ -315,38 +285,20 @@ public class DatabaseInitRunner {
      * 判断字段是否存在
      */
     private boolean isColumnExist(String dbType, String tableName, String columnName) {
-        switch (dbType) {
-            case SQLite -> {
+        try {
+            if (SQLite.equals(dbType)) {
                 // sqlite pragma 无法预编译参数
                 List<Map<String, Object>> list = jdbcTemplate.queryForList("PRAGMA table_info(" + escapeIdentifier(tableName) + ")");
                 return list.stream().anyMatch(row -> columnName.equalsIgnoreCase(String.valueOf(row.get("name"))));
             }
-            case PostgreSQL -> {
-                String sql = "SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS " +
-                        "WHERE TABLE_SCHEMA = current_schema() AND TABLE_NAME = ? AND COLUMN_NAME = ? LIMIT 1";
-                try {
-                    Integer cnt = jdbcTemplate.queryForObject(sql, Integer.class, tableName, columnName);
-                    return cnt != null;
-                } catch (org.springframework.dao.EmptyResultDataAccessException ex) {
-                    return false;
-                } catch (Exception e) {
-                    log.warn("检查字段{}.{}存在性异常:{}", tableName, columnName, e.getMessage());
-                    return false;
-                }
-            }
-            default -> { // MySQL
-                String sql = "SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS " +
-                        "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ? LIMIT 1";
-                try {
-                    Integer cnt = jdbcTemplate.queryForObject(sql, Integer.class, tableName, columnName);
-                    return cnt != null;
-                } catch (org.springframework.dao.EmptyResultDataAccessException ex) {
-                    return false;
-                } catch (Exception e) {
-                    log.warn("检查字段{}.{}存在性异常:{}", tableName, columnName, e.getMessage());
-                    return false;
-                }
-            }
+            String schemaCondition = PostgreSQL.equals(dbType) ? "current_schema()" : "DATABASE()";
+            String sql = "SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS " +
+                    "WHERE TABLE_SCHEMA = " + schemaCondition + " AND TABLE_NAME = ? AND COLUMN_NAME = ? LIMIT 1";
+            // 查空列表判断存在性，避免用 EmptyResultDataAccessException 做流程控制
+            return !jdbcTemplate.queryForList(sql, tableName, columnName).isEmpty();
+        } catch (Exception e) {
+            log.warn("检查字段{}.{}存在性异常:{}", tableName, columnName, e.getMessage());
+            return false;
         }
     }
 
@@ -362,89 +314,95 @@ public class DatabaseInitRunner {
 
     @PostConstruct
     public void init() {
-        // 1. 检测数据库类型并执行脚本
         log.info("====================================");
+        // 1. 检测数据库类型并执行脚本
+        executeDbScript();
+        log.info("====================================");
+        // 2. 手动启动 Quartz 调度器
+        startQuartzScheduler();
+        // 3. 执行数据库字段兼容性处理
+        migrateAutoPlanData();
+    }
+
+    /**
+     * 执行建表脚本与字段迁移（先判断表/字段存在再执行DDL）
+     */
+    private void executeDbScript() {
         String dbType = detectDatabaseType();
-        if (dbType != null) {
-            DbScript dbScript = DB_SCRIPT_LIST.stream()
-                    .filter(script -> script.dbType().equals(dbType))
-                    .findFirst()
-                    .orElse(null);
-
-            if (dbScript != null) {
-                String location = dbScript.scriptFileName();
-                Resource resource = resourceLoader.getResource(location);
-
-                if (resource.exists()) {
-                    log.info("开始执行数据库脚本：{}", location);
-                    try (Connection connection = dataSource.getConnection()) {
-                        ScriptUtils.executeSqlScript(connection, resource);
-                        log.info("脚本执行完成：{}", location);
-                    } catch (Exception e) {
-                        log.error("执行数据库脚本失败：{}", location, e);
-                    }
-                } else {
-                    log.info("脚本文件 {} 不存在，跳过执行", location);
-                }
-                List<ColumnSql> skipList = CollUtil.newArrayList();
-                List<ColumnSql> successList = CollUtil.newArrayList();
-                List<ColumnSql> sqlList = dbScript.scriptSqlList();
-                log.info("准备处理字段迁移，待处理SQL数量：{}", sqlList.size());
-
-                for (ColumnSql columnSql : sqlList) {
-                    String table = columnSql.table();
-                    String column = columnSql.column();
-                    String sqlText = columnSql.sql();
-
-                    if (StrUtil.isBlank(sqlText)) {
-                        continue;
-                    }
-
-                    // ----------------核心改造：先判断再执行----------------
-                    boolean tableExists = isTableExist(dbType, table);
-                    if (!tableExists) {
-                        log.warn("[跳过] 表 `{}` 不存在，不执行SQL:{}", table, sqlText);
-                        skipList.add(columnSql);
-                        continue;
-                    }
-                    // COMMENT ON COLUMN语句不需要判断字段，直接执行
-                    boolean isCommentSql = sqlText.startsWith("COMMENT ON COLUMN");
-                    if (!isCommentSql && isColumnExist(dbType, table, column)) {
-                        //log.warn("[跳过] `{}.{}` 字段已存在", table, column);
-                        skipList.add(columnSql);
-                        continue;
-                    }
-                    // ------------------------------------------------------
-
-                    try {
-                        log.info("[执行DDL] `{}.{}`,备注:{},sql:{}", table, column, columnSql.remark(), sqlText);
-                        jdbcTemplate.execute(sqlText);
-                        successList.add(columnSql);
-                    } catch (Exception e) {
-                        // 兜底捕获，防止极端情况
-                        if (isColumnAlreadyExistsError(e, List.of("duplicate column", "Duplicate column", "duplicate column name", "already exists", "column already exists"))) {
-                            skipList.add(columnSql);
-                        } else {
-                            log.warn("执行迁移脚本失败: {}", sqlText, e);
-                        }
-                    }
-                }
-
-                successList.forEach(sql -> log.info("[字段执行成功] `{}.{}`,备注:{}", sql.table, sql.column, sql.remark));
-                skipList.forEach(sql -> log.warn("[已跳过] `{}.{}`", sql.table, sql.column));
-
-                log.info("====================================");
-            } else {
-                log.info("数据库类型 {} 未配置对应脚本，跳过", dbType);
-            }
-        } else {
+        if (dbType == null) {
             log.warn("无法识别数据库类型，跳过脚本执行");
+            return;
+        }
+        DbScript dbScript = DB_SCRIPT_LIST.stream()
+                .filter(script -> script.dbType().equals(dbType))
+                .findFirst()
+                .orElse(null);
+        if (dbScript == null) {
+            log.info("数据库类型 {} 未配置对应脚本，跳过", dbType);
+            return;
         }
 
-        // 2. 手动启动 Quartz 调度器
+        String location = dbScript.scriptFileName();
+        Resource resource = resourceLoader.getResource(location);
+        if (resource.exists()) {
+            log.info("开始执行数据库脚本：{}", location);
+            try (Connection connection = dataSource.getConnection()) {
+                ScriptUtils.executeSqlScript(connection, resource);
+                log.info("脚本执行完成：{}", location);
+            } catch (Exception e) {
+                log.error("执行数据库脚本失败：{}", location, e);
+            }
+        } else {
+            log.info("脚本文件 {} 不存在，跳过执行", location);
+        }
+
+        List<ColumnSql> sqlList = dbScript.scriptSqlList();
+        log.info("准备处理字段迁移，待处理SQL数量：{}", sqlList.size());
+        List<ColumnSql> skipList = CollUtil.newArrayList();
+        List<ColumnSql> successList = CollUtil.newArrayList();
+        // 同表存在性缓存，避免每条DDL重复查询
+        Map<String, Boolean> tableExistCache = Maps.newHashMap();
+        for (ColumnSql columnSql : sqlList) {
+            String table = columnSql.table();
+            String column = columnSql.column();
+            String sqlText = columnSql.sql();
+            if (StrUtil.isBlank(sqlText)) {
+                continue;
+            }
+            if (!tableExistCache.computeIfAbsent(table, t -> isTableExist(dbType, t))) {
+                log.warn("[跳过] 表 `{}` 不存在，不执行SQL:{}", table, sqlText);
+                skipList.add(columnSql);
+                continue;
+            }
+            // COMMENT ON COLUMN语句不需要判断字段，直接执行
+            boolean isCommentSql = sqlText.startsWith("COMMENT ON COLUMN");
+            if (!isCommentSql && isColumnExist(dbType, table, column)) {
+                skipList.add(columnSql);
+                continue;
+            }
+            try {
+                log.info("[执行DDL] `{}.{}`,备注:{},sql:{}", table, column, columnSql.remark(), sqlText);
+                jdbcTemplate.execute(sqlText);
+                successList.add(columnSql);
+            } catch (Exception e) {
+                // 兜底捕获，防止极端情况
+                if (isColumnAlreadyExistsError(e, List.of("duplicate column", "already exists"))) {
+                    skipList.add(columnSql);
+                } else {
+                    log.warn("执行迁移脚本失败: {}", sqlText, e);
+                }
+            }
+        }
+        successList.forEach(sql -> log.info("[字段执行成功] `{}.{}`,备注:{}", sql.table(), sql.column(), sql.remark()));
+        skipList.forEach(sql -> log.warn("[已跳过] `{}.{}`", sql.table(), sql.column()));
+    }
+
+    /**
+     * 按配置延迟手动启动 Quartz 调度器
+     */
+    private void startQuartzScheduler() {
         try {
             Duration startupDelay = SpringUtil.getBean(QuartzProperties.class).getStartupDelay();
-            // 线程休眠实现延迟
             long delaySeconds = startupDelay.toSeconds();
             log.info("Quartz 调度器延迟[{}s]", delaySeconds);
             TimeUnit.SECONDS.sleep(delaySeconds);
@@ -456,31 +414,35 @@ public class DatabaseInitRunner {
             Thread.currentThread().interrupt();
             throw new RuntimeException(e);
         }
-        //3.执行数据库字段兼容性处理
+    }
+
+    /**
+     * 数据库字段兼容性处理：将旧字段配置迁移为 json 字段
+     */
+    private void migrateAutoPlanData() {
         AutoPlanService planService = SpringUtil.getBean(AutoPlanService.class);
-        // 分页查询，每次处理 500 条
+        // 先一次性取出待迁移记录ID：边更新边翻页会因 isNull 条件结果集变化而漏处理
+        List<Long> ids = planService.lambdaQuery()
+                .select(AutoPlanConfig::getId)
+                .isNull(AutoPlanConfig::getJson)
+                .list().stream().map(AutoPlanConfig::getId).toList();
+        if (CollUtil.isEmpty(ids)) {
+            return;
+        }
         int pageSize = 500;
-        int page = 0;
         long totalUpdated = 0;
-        List<AutoPlanConfig> pageRecords;
         long start = System.currentTimeMillis();
-        do {
-            pageRecords = planService.lambdaQuery()
-                    // 可增加条件过滤已迁移的记录，例如只处理 json 为空的
-                    .isNull(AutoPlanConfig::getJson)
-                    .last("limit " + page * pageSize + "," + pageSize)
-                    .list();
-            List<AutoPlanConfig> updated = pageRecords.stream()
+        for (List<Long> batchIds : CollUtil.split(ids, pageSize)) {
+            List<AutoPlanConfig> updated = planService.listByIds(batchIds).stream()
                     .map(info -> {
                         AutoPlanVo convert = ClassConvert.convert(AutoPlanConfig.class, AutoPlanVo.class, info);
                         return ClassConvert.convert(AutoPlanVo.class, AutoPlanConfig.class, convert);
-                    }).collect(Collectors.toList());
+                    }).toList();
             if (CollUtil.isNotEmpty(updated)) {
-                planService.saveOrUpdateBatch(updated, pageSize); // 指定批次大小
+                planService.saveOrUpdateBatch(updated, pageSize);
                 totalUpdated += updated.size();
             }
-            page++;
-        } while (CollUtil.isNotEmpty(pageRecords));
+        }
         if (totalUpdated > 0) log.info("数据兼容性迁移耗时: {} ms，更新记录数: {}", System.currentTimeMillis() - start, totalUpdated);
     }
 
@@ -491,30 +453,21 @@ public class DatabaseInitRunner {
      * @return String 返回匹配到的数据库类型，如果无法确定则返回null
      */
     private String detectDatabaseType() {
-        // 尝试获取数据库连接
         try (Connection connection = dataSource.getConnection()) {
-            // 获取数据库产品名称
             String productName = connection.getMetaData().getDatabaseProductName();
-            // 记录调试信息，输出检测到的数据库产品名
             log.debug("检测到数据库产品名：{}", productName);
-            // 如果产品名不为空，则进行后续处理
             if (productName != null) {
-                // 将产品名转换为小写，以便进行不区分大小写的比较
+                // 不区分大小写匹配预定义的数据库类型
                 String lower = productName.toLowerCase();
-                // 遍历预定义的数据库脚本列表
                 for (DbScript dbScript : DB_SCRIPT_LIST) {
-                    // 检查当前数据库产品名是否包含数据库类型标识
                     if (lower.contains(dbScript.dbType().toLowerCase())) {
-                        // 如果匹配成功，返回对应的数据库类型
                         return dbScript.dbType();
                     }
                 }
             }
         } catch (Exception e) {
-            // 捕获并记录可能发生的异常
             log.error("获取数据库连接失败", e);
         }
-        // 如果无法确定数据库类型，返回null
         return null;
     }
 }
