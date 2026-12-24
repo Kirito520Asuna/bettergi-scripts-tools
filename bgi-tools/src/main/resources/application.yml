@@ -104,7 +104,7 @@ spring:
       - optional:file:./application-prod.yml
       - optional:file:/app/application-prod.yml #docker加载异常处理
   profiles:
-    active: @spring.profiles.active@
+    active: '@spring.profiles.active@' #**单引号包裹**，Maven 过滤仍然正常生效，同时兼容 go‑yaml/yq 解析器
   quartz:
     auto-startup: false # 禁止自动启动调度器Delay
     startup-delay: 3s
