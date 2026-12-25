@@ -35,6 +35,7 @@ import GlobalInfoDialog from "@component/auto-plan/GlobalInfoDialog.vue";
 import ResultDrawer from "@component/auto-plan/ResultDrawer.vue";
 import BatchDrawer from "@component/auto-plan/BatchDrawer.vue";
 import {handleSundaySelection} from "@component/auto-plan/helpers.js";
+import PageLoading from "@component/PageLoading.vue";
 
 const cloud = ref({
   UidList: [],
@@ -45,8 +46,14 @@ const cloud = ref({
 })
 const handleCloud = async (action) => {
   if (action === 'sync') await submitConfigToBackend()
-  else if (action === 'load') await findDomains()
-  else if (action === 'remove') await removeConfigToBackend()
+  else if (action === 'load') {
+    isLoading.value = true
+    try{
+      await findDomains()
+    } finally {
+      isLoading.value = false
+    }
+  } else if (action === 'remove') await removeConfigToBackend()
 }
 const filters = reactive({
   execTypes: [],// 执行类型 "地脉","幽境"...
@@ -1273,7 +1280,8 @@ const editPlanGlobalInfo = async (show = true) => {
           启用数：{{ enabledCount }} / {{ totalCount }}
         </div>
         <div class="config-list">
-          <ConfigCard
+          <PageLoading v-if="isLoading" :loading="isLoading"/>
+          <ConfigCard v-else
               v-for="(config,index) in configs"
               :key="index"
               v-show="!isHidden(config)"

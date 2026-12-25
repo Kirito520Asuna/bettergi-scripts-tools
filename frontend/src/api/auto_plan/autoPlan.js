@@ -51,8 +51,8 @@ async function postUidPlan(uid, autoPlanList = []) {
 async function getUidJson(uid, order = true) {
     const source = "WEB_API"
     const {code, data} = await AutoJwt.get('/jwt/auto/plan/json', {params: {uid: uid, order: order, source: source}})
-    if (code === 200) {
-        ElMessage.success("加载成功");
+    if (code !== 200) {
+        ElMessage.error("加载失败")
     }
     // 返回响应数据
     return data;
@@ -66,8 +66,8 @@ async function getUidJson(uid, order = true) {
  */
 export async function getUidGlobalInfo(uid) {
     const {code, data} = await AutoJwt.get('/jwt/auto/plan/uid/global/info', {params: {uid: uid}})
-    if (code === 200) {
-        ElMessage.success("加载成功");
+    if (code !== 200) {
+        ElMessage.error("加载失败")
     }
     return data;
 }
@@ -82,8 +82,8 @@ export async function postUidGlobalInfo(json = {uid: "", cultivate: false}) {
         uid: json.uid,
         cultivate: json.cultivate
     })
-    if (code === 200) {
-        ElMessage.success("加载成功");
+    if (code !== 200) {
+        ElMessage.error("加载失败")
     }
     return data;
 }
@@ -98,6 +98,9 @@ async function getAllUid() {
     //     ElMessage.success("加载成功");  // 如果成功，显示成功消息
     // }
     // 返回响应数据
+    if (code !== 200) {
+        ElMessage.error("加载失败")
+    }
     return data;
 }
 
@@ -120,8 +123,8 @@ async function removeUidList(uidStr) {
  */
 async function getBaseJsonAll() {
     const {code, data} = await AutoJwt.get('/jwt/auto/plan/domain/json/all');
-    if (code === 200) {
-        ElMessage.success("全部加载成功");
+    if (code !== 200) {
+        ElMessage.error("全部加载失败")
     }
     return data;
 }
@@ -132,8 +135,8 @@ async function getBaseJsonAll() {
  */
 export async function getBaseBossListJsonAll() {
     const {code, data} = await AutoJwt.get('/jwt/auto/plan/boss/json/all');
-    if (code === 200) {
-        ElMessage.success("全部加载成功");
+    if (code !== 200) {
+        ElMessage.error("全部加载失败")
     }
     return data;
 }
@@ -144,8 +147,8 @@ export async function getBaseBossListJsonAll() {
  */
 async function getBaseCountryJsonAll() {
     const {code, data} = await AutoJwt.get('/jwt/auto/plan/country/json/all');
-    if (code === 200) {
-        ElMessage.success("全部加载成功");
+    if (code !== 200) {
+        ElMessage.error("全部加载失败")
     }
     return data;
 }
