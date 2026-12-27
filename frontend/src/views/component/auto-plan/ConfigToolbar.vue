@@ -186,7 +186,7 @@
 
       <template #footer>
         <button class="btn" @click="resetFilters" :disabled="!hasActiveFilter">重置</button>
-        <button class="btn" @click="filterDialogVisible = false">完成</button>
+        <button class="btn" @click="filterEnd">完成</button>
       </template>
     </el-dialog>
 
@@ -255,6 +255,8 @@ const props = defineProps({
   configsCount: {type: Number, default: 0},
   /** 已选中配置数 */
   selectedCount: {type: Number, default: 0},
+  /** 已选中配置 Set */
+  selectedConfigs: {type: Set, default: () => new Set()},
 })
 const emit = defineEmits([
   'uid-select', 'load-uid-list', 'cloud', 'show-api', 'edit-global',
@@ -300,8 +302,12 @@ const resetFilters = () => {
   props.filters.enablePlan = []
   props.filters.recordPlan = []
   props.filters.cultivatePlan = []
+  props.selectedConfigs.clear()
 }
-
+const filterEnd = () => {
+  props.selectedConfigs.clear()
+  filterDialogVisible.value = false
+}
 /**
  * UID 自动补全建议
  * @param {string} queryString 当前输入内容

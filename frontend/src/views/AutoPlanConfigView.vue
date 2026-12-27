@@ -62,6 +62,9 @@ const filters = reactive({
   recordPlan: [],// 记录计划 true, false
   cultivatePlan: [],// 培养计划 true, false
 })
+const filterEnabled = computed(() => {
+  return filters.execTypes.length > 0 || filters.execDays.length > 0 || filters.enablePlan.length > 0 || filters.recordPlan.length > 0 || filters.cultivatePlan.length > 0
+})
 const isHidden = (config) => {
   const days = config.days ?? []
   if (filters.execTypes.length > 0) {
@@ -1599,13 +1602,19 @@ const changeMultipleChoices = debounce(async () => {
 
 const isAllSelectedComputed = computed({
   get() {
+    if (filterEnabled){
+      return configs.value.filter(config => !isHidden(config)).length === batchJson.value.selectedConfigs.size
+    }
     return isAllSelected.value
   },
   set(value) {
     if (value) {
       // 全选
       configs.value.forEach(config => {
-        batchJson.value.selectedConfigs.add(config.id)
+        if (filterEnabled){
+          !isHidden(config) && batchJson.value.selectedConfigs.add(config.id)
+        }
+        else batchJson.value.selectedConfigs.add(config.id)
       })
     } else {
       // 取消全选
@@ -1699,7 +1708,9 @@ const batchUpdate = () => {
 const selectedCount = computed(() => {
   return batchJson.value.selectedConfigs.size
 })
-
+const filteredCount = computed(() => {
+  return configs.value.filter(c => !isHidden(c)).length
+})
 const enabledCount = computed(() => {
   return configs.value.filter(c => c.enable).length
 })
@@ -1759,6 +1770,7 @@ const editPlanGlobalInfo = async (show = true) => {
           :week-days="weekDays"
           :configs-count="configs.length"
           :selected-count="selectedCount"
+          :selected-configs="batchJson.selectedConfigs"
           @uid-select="handleUidSelect"
           @load-uid-list="loadCloudUidListIfNeeded"
           @cloud="handleCloud"
@@ -1776,6 +1788,9 @@ const editPlanGlobalInfo = async (show = true) => {
       <div class="content-area">
         <div class="selected-count-badge" v-if="multiSelectEnabled">
           选中数：{{ selectedCount }} / {{ totalCount }}
+        </div>
+        <div class="filtered-count-badge" v-if="filterEnabled">
+          已过滤：{{ filteredCount }} / {{ totalCount }}
         </div>
         <div class="enabled-count-badge">
           启用数：{{ enabledCount }} / {{ totalCount }}
@@ -2016,6 +2031,23 @@ h2 {
   top: 10px;
   left: 10px;
   background: rgba(0, 3, 255, 0.9);
+  color: #ffffff;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  backdrop-filter: blur(10px);
+  z-index: 10;
+}
+
+/* 已过滤统计徽章（居中） */
+.filtered-count-badge {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255, 130, 0, 0.9);
   color: #ffffff;
   padding: 8px 16px;
   border-radius: 20px;
