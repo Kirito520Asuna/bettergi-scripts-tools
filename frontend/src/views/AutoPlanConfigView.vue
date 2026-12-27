@@ -1603,24 +1603,19 @@ const changeMultipleChoices = debounce(async () => {
 
 const isAllSelectedComputed = computed({
   get() {
-    if (filterEnabled){
-      return configs.value.filter(config => !isHidden(config)).length === batchJson.value.selectedConfigs.size
-    }
+    if (filterEnabled) return configs.value.filter(config => !isHidden(config)).length === batchJson.value.selectedConfigs.size
     return isAllSelected.value
   },
   set(value) {
-    if (value) {
+    if (value)
       // 全选
       configs.value.forEach(config => {
-        if (filterEnabled){
-          !isHidden(config) && batchJson.value.selectedConfigs.add(config.id)
-        }
+        if (filterEnabled)!isHidden(config) && batchJson.value.selectedConfigs.add(config.id)
         else batchJson.value.selectedConfigs.add(config.id)
       })
-    } else {
+    else
       // 取消全选
       batchJson.value.selectedConfigs.clear()
-    }
 
     // 强制更新状态
     nextTick(() => {
@@ -1638,11 +1633,11 @@ const isConfigSelected = (configId) => {
 // 处理选中状态变化
 const handleConfigSelection = (configId, isSelected) => {
   if (multiSelectEnabled.value) {
-    if (isSelected) {
+    if (isSelected)
       batchJson.value.selectedConfigs.add(configId)
-    } else {
+    else
       batchJson.value.selectedConfigs.delete(configId)
-    }
+
     // 强制更新状态
     nextTick(() => {
       updateSelectAllState()
@@ -1777,7 +1772,7 @@ const editPlanGlobalInfo = async (show = true) => {
           @cloud="handleCloud"
           @show-api="handleApi"
           @edit-global="editPlanGlobalInfo"
-          @add-config="openConfigAdd()"
+          @add-config="openConfigAdd"
           @remove-all="removeConfigAll"
           @sort="debouncedSort"
           @remove-multiple="removeConfigMultiple"
