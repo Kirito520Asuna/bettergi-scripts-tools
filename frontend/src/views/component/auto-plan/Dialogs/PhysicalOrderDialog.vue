@@ -23,7 +23,7 @@
             <div class="physical-count" v-if="showCount">
               <span class="physical-count-label">运行次数:</span>
               <el-input-number class="physical-count-number" width="10px" v-model="element.count" min="0"
-                               placeholder="运行次数" style="width: 100px;"></el-input-number>
+                               placeholder="运行次数"></el-input-number>
             </div>
             <el-switch class="switch-common"
                        v-model="element.open"
@@ -33,7 +33,7 @@
         </template>
       </draggable>
 
-      <div class="dialog-actions" style="margin-top: 24px; text-align: right;">
+      <div class="dialog-actions">
         <el-button @click="visible = false">关闭</el-button>
       </div>
     </div>
@@ -56,6 +56,8 @@ const visible = defineModel({type: Boolean, default: false})
 </script>
 
 <style scoped lang="scss">
+@use "@scss/auto-plan/section-theme" as *;
+
 /* 隐藏所有滚动条，但保持可滚动功能 */
 * {
   -ms-overflow-style: none !important;
@@ -68,107 +70,192 @@ const visible = defineModel({type: Boolean, default: false})
   height: 0 !important;
 }
 
-.drag-handle {
-  cursor: move;
-  margin-right: 12px;
-  font-size: 1.2rem;
-  color: #999;
+.dialog-content {
+  padding: 2px 0;
+}
+
+.selector-title {
+  margin-bottom: 8px;
+  color: #1d4ed8;
+  font-size: 0.78rem;
+  font-weight: 700;
 }
 
 .draggable-item {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 8px 12px;
-  background: #fff;
-  border: 1px solid #eee;
-  border-radius: 6px;
+  gap: 10px;
   margin-bottom: 8px;
-}
+  padding: 7px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #f8fafc;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04);
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 
-.draggable-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
-  background: #fff;
-  border: 1px solid #ebeef5;
-  border-radius: 6px;
-  margin-bottom: 8px;
+  &:hover {
+    border-color: #409eff;
+    background: #ffffff;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04), 0 0 4px rgba(64, 158, 255, 0.35);
+  }
 }
 
 .drag-handle {
+  margin-right: 2px;
+  color: #64748b;
+  font-size: 1.15rem;
+  line-height: 1;
   cursor: move;
-  font-size: 1.3rem;
-  color: #909399;
+  transition: color 0.2s ease;
+
+  &:hover {
+    color: #1d4ed8;
+  }
 }
 
 .physical-name {
-  font-weight: 500;
+  flex: 1;
+  color: #1e293b;
+  font-size: 0.82rem;
+  font-weight: 600;
 }
 
-.switch-common {
-  --el-switch-on-color: #04f8e1;
-  --el-switch-off-color: #787878;
+.physical-count {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
-/* 讓 switch 看起來更精緻（可選） */
-:deep(.el-switch__core) {
-  border-color: rgba(96, 165, 250, 0.5) !important;
+.physical-count-label {
+  color: #1d4ed8;
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
-:deep(.el-switch.is-checked .el-switch__core) {
-  border-color: #60a5fa !important;
-  background-color: #3b82f6 !important;
+.physical-count-number {
+  width: 104px !important;
 }
 
-.el-button.is-disabled {
-  background-color: #e0e0e0;
-  color: #999;
-  cursor: not-allowed;
+:deep(.physical-count-number .el-input__wrapper) {
+  min-height: 28px;
+  padding: 2px 8px;
+  border-radius: 5px;
+  background: #f8fafc;
+  box-shadow: 0 0 0 1px #cbd5e1 inset, inset 0 1px 2px rgba(0, 0, 0, 0.04);
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    background: #ffffff;
+  }
+
+  &.is-focus {
+    background: #ffffff;
+    box-shadow: 0 0 0 1px #409eff inset, 0 0 4px rgba(64, 158, 255, 0.4);
+  }
+}
+
+:deep(.physical-count-number .el-input__inner) {
+  color: #1e293b;
+  font-size: 0.82rem;
+}
+
+:deep(.physical-count-number .el-input-number__decrease),
+:deep(.physical-count-number .el-input-number__increase) {
+  border-color: #cbd5e1;
+  background: #eef2f7;
+  color: #475569;
+
+  &:hover {
+    color: #1d4ed8;
+  }
+}
+
+@include auto-plan-switch;
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.55);
+
+  :deep(.el-button) {
+    height: auto;
+    min-height: 30px;
+    margin-left: 0;
+    padding: 7px 16px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background: #f8fafc;
+    color: #475569;
+    font-size: 0.82rem;
+    font-weight: 700;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    transition: all 0.22s ease;
+
+    &:hover,
+    &:focus {
+      border-color: #409eff;
+      background: #ffffff;
+      color: #1d4ed8;
+      transform: translateY(-1px);
+    }
+  }
 }
 
 /* 响应式设计 */
 @media (max-width: 768px) {
   .draggable-item {
-    padding: 6px 10px;
     gap: 8px;
     margin-bottom: 6px;
-    border-radius: 5px;
+    padding: 6px 9px;
   }
 
   .drag-handle {
-    font-size: 1.1rem;
-    margin-right: 8px;
+    font-size: 1.05rem;
   }
 
   .physical-name {
-    font-size: 0.9rem;
+    font-size: 0.8rem;
+  }
+
+  .physical-count-number {
+    width: 92px !important;
   }
 }
 
 @media (max-width: 480px) {
   .draggable-item {
-    padding: 5px 8px;
+    flex-wrap: wrap;
     gap: 6px;
     margin-bottom: 5px;
-    border-radius: 4px;
-    border-width: 0.5px;
+    padding: 5px 8px;
   }
 
   .drag-handle {
     font-size: 1rem;
-    margin-right: 6px;
   }
 
   .physical-name {
-    font-size: 0.85rem;
+    font-size: 0.78rem;
+  }
+
+  .physical-count {
+    order: 3;
+    width: 100%;
+    padding-left: 20px;
+  }
+
+  .physical-count-number {
+    width: 88px !important;
   }
 }
 </style>
 
 <style lang="scss">
-@use "@scss/config-edit-light.scss" as *;
+@use "@scss/config-edit-light" as *;
 
 /* 浅色外壳：全局暗色已按 config-edit-sub-dialog 标记排除（global-popup） */
 .el-dialog.physical-order-dialog {

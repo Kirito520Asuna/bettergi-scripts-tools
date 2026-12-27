@@ -6,7 +6,7 @@
       :close-on-press-escape="true"
       :modal="true"
       append-to-body
-      class="batch-drawer"
+      class="batch-drawer auto-plan-drawer"
   >
     <template #header>
       <div class="drawer-title">
@@ -125,6 +125,7 @@
           <el-select
               v-model="batch.autoBoss.bossName"
               class="boss-select"
+              popper-class="config-edit-popper"
               placeholder="请选择或输入 Boss"
               allow-create
               filterable
@@ -195,6 +196,8 @@ const visible = defineModel({type: Boolean, default: false})
 </script>
 
 <style scoped lang="scss">
+@use "@scss/auto-plan/section-theme" as *;
+
 /* 隐藏所有滚动条，但保持可滚动功能 */
 * {
   -ms-overflow-style: none !important;
@@ -207,134 +210,183 @@ const visible = defineModel({type: Boolean, default: false})
   height: 0 !important;
 }
 
-/* 抽屉标题：渐变文字 + 发光图标 */
+/* 抽屉标题：浅色青绿底上的蓝色标签 */
 .drawer-title {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 1.05rem;
+  color: #1d4ed8;
+  font-size: 1rem;
   font-weight: 700;
   letter-spacing: 0.5px;
 
   svg {
-    color: #22d3ee;
-    filter: drop-shadow(0 0 6px rgba(34, 211, 238, 0.6));
+    color: #1d4ed8;
   }
 
   span {
-    background: linear-gradient(90deg, #22d3ee, #818cf8 55%, #e879f9);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: #1d4ed8;
   }
 }
 
 .drawer-content {
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  padding: 4px 20px 24px;
-  height: 100%;
+  gap: 14px;
+  padding: 6px 20px 20px;
   overflow-y: auto;
 }
 
 .batch-card {
   flex-shrink: 0;
   overflow: hidden;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: rgba(248, 250, 252, 0.82);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04), 0 1px 6px rgba(0, 0, 0, 0.06);
 }
 
-/* 卡片头：青→蓝→紫渐变带 */
 .card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px 16px;
-  background: linear-gradient(120deg, #06b6d4, #3b82f6 52%, #a21caf);
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid #cbd5e1;
+  background: rgba(255, 255, 255, 0.52);
+}
+
+.result-key {
+  padding: 2px 10px;
+  border: 1px solid #bfdbfe;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.5;
 }
 
 .batch-item {
-  padding: 12px 16px;
+  padding: 8px 12px;
 
   & + .batch-item {
     padding-top: 0;
   }
 
-  label {
+  & > label {
     display: block;
-    margin-bottom: 8px;
-    font-weight: 500;
+    margin-bottom: 4px;
+    color: #1d4ed8;
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1.2;
   }
 
   .limited-input {
-    width: 20%;
-    padding: 10px 12px;
-    border-radius: 10px;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    width: 100%;
+    max-width: 360px;
+    padding: 4px 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    background: #f8fafc;
+    color: #1e293b;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04);
+    transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+
+    &::placeholder {
+      color: #94a3b8;
+    }
+
+    &:hover {
+      background: #ffffff;
+    }
 
     &:focus {
       outline: none;
-      border-color: #38bdf8;
-      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+      background: #ffffff;
+      border-color: #409eff;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04), 0 0 4px rgba(64, 158, 255, 0.4);
     }
   }
 
   .count-input {
     width: 120px;
+    max-width: 120px;
   }
 
   select {
-    width: 25%;
-    padding: 10px 12px;
-    border-radius: 10px;
+    width: 100%;
+    max-width: 360px;
+    padding: 4px 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    background: #f8fafc;
+    color: #1e293b;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color-scheme: light;
     cursor: pointer;
-    color-scheme: dark;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04);
+    transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+
+    &:hover {
+      background: #ffffff;
+    }
 
     &:focus {
       outline: none;
-      border-color: #38bdf8;
-      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
-    }
-
-    &:hover {
-      border-color: #38bdf8;
+      background: #ffffff;
+      border-color: #409eff;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04), 0 0 4px rgba(64, 158, 255, 0.4);
     }
   }
 }
 
 /* Boss 名称下拉：与输入框同宽比例 */
 .boss-select {
-  width: 40%;
+  width: 100%;
+  max-width: 420px;
 }
 
-/* 执行日展示盒：暗玻璃点击盒，选中青色高亮 */
+/* 执行日展示盒：与只读值盒同款的浅色点击盒，选中蓝色高亮 */
 .days-display {
-  width: 40%;
-  min-height: 40px;
-  padding: 10px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 10px;
-  background: rgba(0, 0, 0, 0.35);
-  color: #e5e7eb;
+  width: 100%;
+  max-width: 420px;
+  min-height: 28px;
+  padding: 4px 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 0.82rem;
   cursor: pointer;
   display: flex;
   align-items: center;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04);
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 
   &:hover {
-    border-color: #38bdf8;
-    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+    border-color: #409eff;
+    background: #ffffff;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04), 0 0 4px rgba(64, 158, 255, 0.35);
   }
 
   &.has-selection {
-    color: #7dd3fc;
-    font-weight: 500;
+    border-color: #93c5fd;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-weight: 600;
   }
 }
 
 /* 表单项通用样式 */
 .form-group {
-  margin-bottom: 8px;
+  margin-bottom: 0;
 
   &.switch {
     display: flex;
@@ -344,29 +396,11 @@ const visible = defineModel({type: Boolean, default: false})
   }
 
   label {
-    font-size: 0.9rem;
-  }
-
-  select,
-  input {
-    width: 60%;
-    padding: 8px 10px;
-    border-radius: 8px;
-    font-size: 1rem;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
-  }
-
-  input {
-    width: 40% !important;
-  }
-
-  select:focus,
-  input:focus {
-    outline: none;
-    border-color: #38bdf8;
-    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+    font-size: 0.78rem;
   }
 }
+
+@include auto-plan-switch;
 
 .limited-input {
   /* 禁止超出框限制*/
@@ -375,47 +409,19 @@ const visible = defineModel({type: Boolean, default: false})
   white-space: nowrap;
 }
 
-.switch-common {
-  --el-switch-on-color: #04f8e1;
-  --el-switch-off-color: #787878;
-}
-
-/* 讓 switch 看起來更精緻（可選） */
-:deep(.el-switch__core) {
-  border-color: rgba(96, 165, 250, 0.5) !important;
-}
-
-:deep(.el-switch.is-checked .el-switch__core) {
-  border-color: #60a5fa !important;
-  background-color: #3b82f6 !important;
-}
-
-/* 底部提交：蓝渐变胶囊，醒目 */
 .drawer-footer {
   display: flex;
   justify-content: flex-end;
-  padding: 0 8px 8px;
 }
 
 .drawer-submit-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: auto;
-  border: none;
-  border-radius: 999px;
-  padding: 10px 28px;
-  font-size: 0.95rem;
-  font-weight: 600;
-  letter-spacing: 1px;
-  background: linear-gradient(135deg, #3b82f6, #2563eb);
-  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
-  transition: all 0.2s ease;
+  min-width: 118px;
 
-  &:hover {
-    transform: translateY(-1px);
-    background: linear-gradient(135deg, #60a5fa, #3b82f6);
-    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.55);
+  svg {
+    flex-shrink: 0;
   }
 }
 
@@ -423,59 +429,60 @@ const visible = defineModel({type: Boolean, default: false})
 @media (max-width: 768px) {
   .drawer-content {
     padding: 4px 12px 16px;
-    gap: 14px;
+    gap: 12px;
   }
 
   .card-header {
-    padding: 10px 12px;
+    padding: 7px 10px;
   }
 
   .batch-item {
-    padding: 10px 12px;
+    padding: 8px 10px;
+
+    & + .batch-item {
+      padding-top: 0;
+    }
 
     .limited-input,
-    select {
-      width: 100%;
-      padding: 8px 10px;
-      font-size: 0.9rem;
-    }
-  }
-
-  .boss-select {
-    width: 100%;
-  }
-
-  .days-display {
-    width: 100%;
-    padding: 8px 10px;
-    font-size: 0.9rem;
-  }
-
-  .form-group {
     select,
-    input {
-      width: 60%;
-      padding: 7px;
-      font-size: 0.9rem;
-    }
-
-    input {
-      width: 40% !important;
+    .days-display,
+    .boss-select {
+      max-width: 100%;
     }
   }
 }
 
 @media (max-width: 480px) {
-  .batch-item {
-    .limited-input,
-    select {
-      padding: 7px 9px;
-      font-size: 0.85rem;
-    }
+  .drawer-content {
+    padding: 4px 10px 12px;
   }
 
-  .drawer-submit-btn {
-    padding: 9px 22px;
+  .batch-item {
+    padding: 7px 9px;
+
+    & + .batch-item {
+      padding-top: 0;
+    }
+
+    & > label {
+      font-size: 0.74rem;
+    }
+
+    .limited-input,
+    select,
+    .days-display {
+      padding: 3px 7px;
+      font-size: 0.78rem;
+    }
   }
+}
+</style>
+
+<style lang="scss">
+@use "../../../../assets/style/scss/auto-plan/drawer-theme" as *;
+
+/* 浅色抽屉外壳：全局暗色已按 auto-plan-drawer 标记排除（global-popup） */
+.el-drawer.batch-drawer.auto-plan-drawer {
+  @include auto-plan-drawer-shell;
 }
 </style>

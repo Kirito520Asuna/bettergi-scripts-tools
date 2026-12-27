@@ -37,7 +37,7 @@
         title="云端配置"
         width="420px"
         append-to-body
-        class="cloud-dialog"
+        class="cloud-dialog config-edit-sub-dialog"
     >
       <div class="cloud-actions">
         <button class="btn btn-submit" @click="handleCloud('sync')">
@@ -57,13 +57,14 @@
         title="筛选配置"
         width="420px"
         append-to-body
-        class="filter-dialog"
+        class="filter-dialog config-edit-sub-dialog"
     >
       <div class="filter-bar">
         <div class="filter-field">
           <span class="filter-field__label">执行类型</span>
           <el-select
               v-model="filters.execTypes"
+              popper-class="config-edit-popper"
               placeholder="请选择执行类型"
               multiple
               collapse-tags
@@ -83,6 +84,7 @@
           <span class="filter-field__label">执行日</span>
           <el-select
               v-model="filters.execDays"
+              popper-class="config-edit-popper"
               multiple
               placeholder="请选择执行日"
               collapse-tags
@@ -102,6 +104,7 @@
           <span class="filter-field__label">计划启用</span>
           <el-select
               v-model="filters.enablePlan"
+              popper-class="config-edit-popper"
               multiple
               placeholder="计划启用"
               collapse-tags
@@ -121,6 +124,7 @@
           <span class="filter-field__label">记录计划</span>
           <el-select
               v-model="filters.recordPlan"
+              popper-class="config-edit-popper"
               multiple
               placeholder="记录计划"
               collapse-tags
@@ -140,6 +144,7 @@
           <span class="filter-field__label">培养计划</span>
           <el-select
               v-model="filters.cultivatePlan"
+              popper-class="config-edit-popper"
               multiple
               placeholder="培养计划"
               collapse-tags
@@ -318,58 +323,66 @@ const handleCloud = (action) => {
   height: 0 !important;
 }
 
-/* config-header 深色毛玻璃工具栏 */
+/* 工具栏：与 ConfigCard 同源的浅色青绿渐变 + 轻毛玻璃 */
 .config-header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   justify-content: flex-start;
-  padding: 12px 14px;
+  padding: 10px 12px;
   margin-bottom: 12px;
-  background: rgba(22, 26, 34, 0.72);
-  backdrop-filter: blur(14px) saturate(1.4);
-  -webkit-backdrop-filter: blur(14px) saturate(1.4);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 14px;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+  background: linear-gradient(135deg, rgba(182, 178, 182, 0.92), rgba(145, 220, 214, 0.92));
+  backdrop-filter: blur(14px) saturate(1.25);
+  -webkit-backdrop-filter: blur(14px) saturate(1.25);
+  border: 1px solid #b9bcc6;
+  border-radius: 12px;
+  box-shadow: 0 1px 8px rgba(0, 0, 0, 0.08);
 }
 
 .control-card {
-  width: 220px;
-  max-height: 50px;
+  width: 230px;
+  max-height: 42px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 4px 8px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 10px;
-  transition: all 0.3s ease;
+  gap: 8px;
+  padding: 3px 8px;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 
   &:hover {
-    border-color: rgba(64, 158, 255, 0.4);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+    background: rgba(255, 255, 255, 0.75);
+    border-color: #94a3b8;
   }
 
-  /* UID 输入框暗色化：class 会透传到内层 el-input（不带本组件 scope id），
-     故从原生 div .control-card 上 :deep 才能命中 */
   :deep(.el-input__wrapper) {
-    background: rgba(255, 255, 255, 0.06);
-    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15) inset;
-    border-radius: 8px;
+    background: #f8fafc;
+    box-shadow: 0 0 0 1px #cbd5e1 inset, inset 0 1px 2px rgba(0, 0, 0, 0.04);
+    border-radius: 5px;
+    padding: 1px 8px;
+    min-height: 26px;
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  :deep(.el-input__wrapper:hover) {
+    background: #ffffff;
   }
 
   :deep(.el-input__wrapper.is-focus) {
-    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.6) inset, 0 0 12px rgba(56, 189, 248, 0.25);
+    background: #ffffff;
+    box-shadow: 0 0 0 1px #409eff inset, 0 0 4px rgba(64, 158, 255, 0.4);
   }
 
   :deep(.el-input__inner) {
-    color: #e5e7eb;
+    color: #1e293b;
+    font-size: 0.82rem;
+    height: 24px;
 
     &::placeholder {
-      color: #6b7280;
+      color: #64748b;
     }
   }
 }
@@ -377,31 +390,32 @@ const handleCloud = (action) => {
 .toolbar-triggers {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
 }
 
-/* 触发按钮：蓝色玻璃 */
+/* 触发按钮：与只读值盒同款的浅色描边按钮 */
 .btn-trigger {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-width: 120px;
-  padding: 8px 16px;
-  font-size: 14px;
+  min-width: 110px;
+  padding: 6px 12px;
+  font-size: 0.82rem;
   line-height: 1.4;
-  font-weight: 500;
-  color: #7dd3fc;
-  background: rgba(64, 158, 255, 0.08);
-  border: 1px solid rgba(64, 158, 255, 0.35);
-  border-radius: 10px;
+  font-weight: 700;
+  color: #1d4ed8;
+  background: rgba(248, 250, 252, 0.82);
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
   cursor: pointer;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04);
   transition: all 0.2s ease;
 
   &:hover {
-    background: rgba(64, 158, 255, 0.18);
-    border-color: rgba(64, 158, 255, 0.6);
+    background: #ffffff;
+    border-color: #409eff;
+    box-shadow: 0 2px 8px rgba(64, 158, 255, 0.18);
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(64, 158, 255, 0.2);
   }
 
   &:active {
@@ -409,123 +423,139 @@ const handleCloud = (action) => {
   }
 }
 
-/* 排序/多选/全选：胶囊分段组，与工具栏玻璃语言统一 */
+/* 排序/多选/全选：浅色胶囊分段组 */
 .sort-group {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 4px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 3px;
+  background: rgba(255, 255, 255, 0.45);
+  border: 1px solid #cbd5e1;
   border-radius: 999px;
 }
 
 .sort-chip {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 5px 12px;
+  gap: 7px;
+  padding: 4px 10px;
   border: 1px solid transparent;
   border-radius: 999px;
-  transition: all 0.25s ease;
+  transition: all 0.2s ease;
 
   .sort-label {
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 0.5px;
-    color: #9ca3af;
-    transition: color 0.25s ease;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    color: #64748b;
+    transition: color 0.2s ease;
   }
 
   &:hover {
-    background: rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.65);
   }
 
   &.active {
-    background: rgba(59, 130, 246, 0.16);
+    background: rgba(59, 130, 246, 0.12);
     border-color: rgba(59, 130, 246, 0.45);
-    box-shadow: 0 2px 10px rgba(59, 130, 246, 0.25);
+    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.18);
 
     .sort-label {
-      color: #7dd3fc;
+      color: #1d4ed8;
     }
   }
 }
 
 .switch-select {
   --el-switch-on-color: #3b82f6;
-  --el-switch-off-color: rgba(255, 255, 255, 0.22);
+  --el-switch-off-color: #94a3b8;
 
   :deep(.el-switch__core) {
     border-color: transparent;
   }
 }
 
-/* 动作按钮统一基座：玻璃底 + 类型着色 */
-.btn.btn-add,
-.btn.btn-submit,
-.btn.danger {
-  padding: 8px 18px;
-  border-radius: 10px;
-  font-size: 14px;
-  font-weight: 600;
-  border: 1px solid transparent;
+/* 按钮统一基座：默认浅色描边，主操作用 ConfigCard 青色，危险操作用橙色 */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 12px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #475569;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
   cursor: pointer;
-  transition: all 0.25s ease;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  transition: all 0.22s ease;
 
   &:hover {
-    transform: translateY(-2px);
+    background: #ffffff;
+    border-color: #409eff;
+    color: #1d4ed8;
+    transform: translateY(-1px);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
   }
 }
 
-.btn.btn-add {
-  background: rgba(103, 194, 58, 0.16);
-  border-color: rgba(103, 194, 58, 0.45);
-  color: #95d475;
-
-  &:hover {
-    background: rgba(103, 194, 58, 0.28);
-    box-shadow: 0 6px 16px rgba(103, 194, 58, 0.25);
-  }
-}
-
+.btn.btn-add,
 .btn.btn-submit {
-  background: rgba(14, 165, 233, 0.16);
-  border-color: rgba(14, 165, 233, 0.45);
-  color: #7dd3fc;
+  color: #000000;
+  background: #18c3e8;
+  border-color: transparent;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
 
   &:hover {
-    background: rgba(14, 165, 233, 0.28);
-    box-shadow: 0 6px 16px rgba(14, 165, 233, 0.25);
+    background: #28d0f4;
+    border-color: transparent;
+    color: #000000;
+    box-shadow: 0 3px 10px rgba(24, 195, 232, 0.32);
   }
 }
 
 .btn.danger {
-  background: rgba(245, 108, 108, 0.14);
-  border-color: rgba(245, 108, 108, 0.45);
-  color: #f89898;
+  color: #000000;
+  background: #e19025;
+  border-color: transparent;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
 
   &:hover {
-    background: rgba(245, 108, 108, 0.26);
-    box-shadow: 0 6px 16px rgba(245, 108, 108, 0.25);
+    color: #ffffff;
+    background: #c0392b;
+    border-color: transparent;
+    box-shadow: 0 3px 10px rgba(192, 57, 43, 0.3);
   }
 }
 
-/* 批量操作组：与排序分段组同款胶囊轨道容器 */
+.btn.btn-add,
+.btn.danger {
+  padding: 7px 14px;
+  font-size: 0.85rem;
+}
+
+/* 批量操作组：与排序分段组同款胶囊轨道 */
 .batch-group {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 4px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 3px;
+  background: rgba(255, 255, 255, 0.45);
+  border: 1px solid #cbd5e1;
   border-radius: 999px;
 
   .btn {
-    padding: 6px 14px;
+    padding: 4px 11px;
     border-radius: 999px;
-    font-size: 13px;
+    font-size: 12px;
     box-shadow: none;
 
     &:hover {
@@ -534,85 +564,172 @@ const handleCloud = (action) => {
   }
 }
 
+.cloud-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  .btn {
+    width: 100%;
+  }
+
+  &__hint {
+    margin: 10px 0 0;
+    font-size: 12px;
+    color: #64748b;
+    text-align: center;
+  }
+}
+
 /* 响应式设计 */
 @media (max-width: 768px) {
   .config-header {
-    gap: 15px;
-    padding: 12px 8px;
-    margin-bottom: 15px;
+    gap: 10px;
+    padding: 10px 8px;
+    margin-bottom: 12px;
   }
 
   .control-card {
-    max-height: 45px;
+    width: 100%;
+    max-height: 42px;
     padding: 3px 6px;
     gap: 8px;
+  }
+
+  .toolbar-triggers {
+    gap: 6px;
+  }
+
+  .btn-trigger {
+    min-width: auto;
+    padding: 6px 10px;
+    font-size: 0.8rem;
   }
 
   .btn.btn-add,
   .btn.btn-submit,
   .btn.danger {
-    padding: 8px 16px;
-    font-size: 0.9rem;
-    border-radius: 7px;
+    padding: 7px 12px;
+    font-size: 0.82rem;
   }
 
   .batch-group .btn {
-    padding: 6px 12px;
-    border-radius: 999px;
+    padding: 4px 10px;
   }
 }
 
 @media (max-width: 480px) {
   .config-header {
-    gap: 12px;
-    padding: 10px 6px;
-    margin-bottom: 12px;
+    gap: 8px;
+    padding: 8px 6px;
+    margin-bottom: 10px;
+    border-radius: 10px;
   }
 
   .control-card {
-    max-height: 40px;
+    max-height: 38px;
     padding: 2px 5px;
     gap: 6px;
     border-radius: 6px;
   }
 
+  .btn-trigger {
+    padding: 5px 9px;
+    font-size: 0.76rem;
+  }
+
   .btn.btn-add,
   .btn.btn-submit,
   .btn.danger {
-    padding: 7px 14px;
-    font-size: 0.85rem;
+    padding: 6px 10px;
+    font-size: 0.78rem;
     border-radius: 6px;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
-
-    &:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
-    }
   }
 
   .batch-group .btn {
-    padding: 5px 10px;
-    border-radius: 999px;
+    padding: 4px 8px;
+    font-size: 0.72rem;
+  }
+
+  .sort-chip {
+    padding: 3px 8px;
+
+    .sort-label {
+      font-size: 11px;
+    }
   }
 }
 </style>
 
 <style lang="scss">
+@use "@scss/config-edit-light" as *;
+
+/* 云端/筛选弹窗：沿用配置编辑链路的浅色青绿渐变外壳 */
+.el-dialog.cloud-dialog,
+.el-dialog.filter-dialog {
+  @include config-edit-shell;
+}
+
+.el-dialog.filter-dialog {
+  .el-select__wrapper {
+    background: #f8fafc;
+    box-shadow: 0 0 0 1px #cbd5e1 inset, inset 0 1px 2px rgba(0, 0, 0, 0.04);
+    border-radius: 5px;
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+
+    &:hover {
+      background: #ffffff;
+    }
+
+    &.is-focused {
+      background: #ffffff;
+      box-shadow: 0 0 0 1px #409eff inset, 0 0 4px rgba(64, 158, 255, 0.4);
+    }
+  }
+
+  .el-select__selected-item {
+    color: #1e293b;
+    font-size: 0.82rem;
+  }
+
+  .el-select__placeholder {
+    color: #64748b;
+    font-size: 0.82rem;
+  }
+
+  .filter-field__label {
+    color: #1d4ed8;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .el-dialog__footer {
+    .btn {
+      min-width: 72px;
+    }
+  }
+}
+
 /* UID 建议下拉：teleport 到 body，需全局样式 */
 .uid-suggestion-popper {
-  background: rgba(22, 26, 34, 0.92) !important;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  background: rgba(248, 250, 252, 0.98) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid #cbd5e1 !important;
   border-radius: 10px !important;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16) !important;
+
+  .el-autocomplete-suggestion__wrap {
+    padding: 4px 0;
+  }
 
   li {
-    color: #e5e7eb;
+    color: #1e293b;
+    font-size: 0.82rem;
 
     &:hover,
     &.highlighted {
-      background: rgba(64, 158, 255, 0.15) !important;
+      background: #eff6ff !important;
     }
   }
 
@@ -624,17 +741,17 @@ const handleCloud = (action) => {
 
   .uid-text {
     font-family: 'Consolas', 'Monaco', monospace;
-    color: #7dd3fc;
+    color: #1d4ed8;
   }
 
   .uid-as {
-    color: #9ca3af;
+    color: #64748b;
     font-size: 12px;
   }
 
   .el-popper__arrow::before {
-    background: rgba(22, 26, 34, 0.92) !important;
-    border-color: rgba(255, 255, 255, 0.12) !important;
+    background: #f8fafc !important;
+    border-color: #cbd5e1 !important;
   }
 }
 </style>

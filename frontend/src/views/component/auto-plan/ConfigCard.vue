@@ -6,7 +6,7 @@
         v-if="multiSelectEnabled"
     ></el-checkbox>
     <h3>#{{ index }} 配置</h3>
-    <hr/>
+    <hr />
     <div class="view-grid">
       <!-- 展示态：只读摘要，编辑走弹窗 -->
       <div class="view-group inline-row">
@@ -28,7 +28,6 @@
         <label>执行类型：</label>
         <div class="view-value">{{ config.runType || '未选择' }}</div>
       </div>
-
       <!-- 秘境摘要 -->
       <template v-if="config.runType === runTypes[0]">
         <div class="view-group inline-row">
@@ -52,7 +51,6 @@
           <div class="view-value">{{ domainPhysicalText }}</div>
         </div>
       </template>
-
       <!-- 地脉摘要 -->
       <template v-else-if="config.runType === runTypes[1]">
         <div class="view-group inline-row">
@@ -76,7 +74,6 @@
           <div class="view-value">{{ config.autoLeyLineOutcrop.friendshipTeam }}</div>
         </div>
       </template>
-
       <!-- 幽境摘要 -->
       <template v-else-if="config.runType === runTypes[2]">
         <div class="view-group inline-row">
@@ -87,12 +84,11 @@
           <label>刷取战场：</label>
           <div class="view-value">{{ bossNumText }}</div>
         </div>
-        <div class="view-group full-row" v-if="config.autoStygianOnslaught?.specifyResinUse">
+        <div class="view-group full-inline-row" v-if="config.autoStygianOnslaught?.specifyResinUse">
           <label>树脂使用顺序：</label>
           <div class="view-value">{{ stygianPhysicalText }}</div>
         </div>
       </template>
-
       <!-- Boss 摘要 -->
       <template v-else-if="config.runType === runTypes[3]">
         <div class="view-group inline-row">
@@ -117,10 +113,8 @@
     </div>
   </div>
 </template>
-
 <script setup>
 import {computed} from 'vue'
-
 const props = defineProps({
   /** 单条计划配置（reactive 对象，展示态只读） */
   config: {type: Object, required: true},
@@ -134,7 +128,6 @@ const props = defineProps({
   selected: {type: Boolean, default: false},
 })
 const emit = defineEmits(['select', 'remove', 'copy'])
-
 /** 秘境树脂使用顺序摘要 */
 const domainPhysicalText = computed(() =>
     props.config.autoDomain?.physical?.filter(p => p.open).map(p => p.name).join(' → ') || '未选择'
@@ -148,125 +141,91 @@ const bossNumText = computed(() =>
     ({1: '战场一', 2: '战场二', 3: '战场三'})[props.config.autoStygianOnslaught?.bossNum] || '未指定'
 )
 </script>
-
 <style scoped lang="scss">
 /* 隐藏所有滚动条，但保持可滚动功能 */
 * {
   -ms-overflow-style: none !important;
   scrollbar-width: none !important;
 }
-
 *::-webkit-scrollbar {
   display: none !important;
   width: 0 !important;
   height: 0 !important;
 }
-
-/* 配置项卡片：点击空白区进入编辑弹窗 */
+/* 配置项卡片：压缩内边距，美化 */
 .config-item {
   max-width: 300px;
   cursor: pointer;
   background: linear-gradient(135deg, #b6b2b6, #91dcd6);
   border: 1px solid #b9bcc6;
-  border-radius: 12px;
-  padding: 10px;
-  margin-bottom: 10px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-  /* 禁止超出框限制*/
+  border-radius: 10px;
+  padding: 8px;
+  margin-bottom: 8px;
+  box-shadow: 0 1px 8px rgba(0, 0, 0, 0.08);
+  transition: transform 0.24s ease, box-shadow 0.24s ease;
   overflow: visible;
-
   display: flex;
   flex-direction: column;
 
-  &:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-    /*选中时 卡片变边框环绕亮色*/
-    border: 4px solid #409eff;
+  h3 {
+    margin: 0 0 4px;
+    color: #333;
+    font-size: 0.92rem;
+  }
+  hr {
+    margin: 4px 0 6px;
+    border: none;
+    border-top: 1px solid #ccc;
   }
 
-  /* 配置标题 */
-  h3 {
-    margin-top: 0;
-    color: #333;
-    font-size: 1rem;
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 3px 14px rgba(0, 0, 0, 0.12);
+    border: 3px solid #409eff;
   }
 }
 
 .config-item {
   position: relative;
   border-left: 3px solid transparent;
-  transition: all 0.3s ease;
-
+  transition: all 0.24s ease;
   &:hover {
     border-left-color: #409eff;
   }
 }
 
-/* 展示态只读行：label + 白色值盒（沿用编辑态输入框观感） */
-/* 展示态只读行：压缩高度，仅展示，不占用大量页面空间 */
 .view-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 4px 8px; // 行间距、列间距
+  gap: 3px 6px;
   width: 100%;
 
-  // 窄屏自动切回单列
   @media (max-width: 768px) {
     grid-template-columns: 1fr;
-    gap: 3px 0;
+    gap: 2px 0;
   }
 
   .view-group {
-    &.full-row {
-      grid-column: 1 / -1;
-    }
-    &.full-inline-row {
-      grid-column: 1 / -1; /* 跨满两列 */
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      gap: 6px;
-      label {
-        display: inline;
-        margin-bottom: 0;
-        flex-shrink: 0;
-      }
-      .view-value {
-        flex: 1;
-      }
-    }
-    // ===== 新增 inline‑row：label 和 value 同行（用于执行顺序）=====
-    &.inline-row {
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      gap: 6px;
-      label {
-        display: inline;
-        margin-bottom: 0;
-        flex-shrink: 0;
-      }
-      .view-value {
-        flex: 1;
-      }
-    }
-    margin-bottom: 0; // 放到 grid 里，取消原来的 margin-bottom，交给 gap 控制
+    margin-bottom: 0;
+
     label {
       display: block;
-      font-size: 0.8rem;
-      color: #606266;
-      margin-bottom: 2px;
+      font-size: 0.78rem;
+      color: #1d4ed8;
+      font-weight: 700;
+      margin-bottom: 1px;
       line-height: 1.2;
+      flex-shrink: 0;
     }
+
     .view-value {
-      padding: 3px 8px;
-      border: 1px solid #dcdfe6;
-      border-radius: 4px;
-      background: #fff;
-      color: #333;
-      font-size: 0.85rem;
+      padding: 2px 7px;
+      /* 边框改柔和灰蓝，替代生硬#dcdfe6 */
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      background: #f8fafc; /* 不是纯白，浅灰底色，层次感更强 */
+      color: #1e293b;
+      font-size: 0.82rem;
       min-height: unset;
       height: auto;
       display: flex;
@@ -274,103 +233,139 @@ const bossNumText = computed(() =>
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      /* 微弱内阴影，模拟只读输入框质感 */
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.04);
+      transition: background 0.2s ease;
+
+      &:hover {
+        background: #ffffff;
+      }
+
+      &.narrow {
+        width: 40%;
+      }
+    }
+
+    &.full-row {
+      grid-column: 1 / -1;
+    }
+
+    &.full-inline-row {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 5px;
+      label {
+        display: inline;
+        margin-bottom: 0;
+      }
+      .view-value {
+        flex: 1;
+      }
+    }
+
+    &.inline-row {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 5px;
+      label {
+        display: inline;
+        margin-bottom: 0;
+      }
+      .view-value {
+        flex: 1;
+      }
     }
   }
-
-
 }
 
-/* 状态徽章：沿用开关药丸观感的静态 chip */
+/* 状态徽章 */
 .view-badges {
-  // 徽章栏：单独占满整行，跨两列
   &.full-row {
     grid-column: 1 / -1;
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     margin-bottom: 0;
     flex-wrap: wrap;
   }
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   margin-bottom: 4px;
+  flex-wrap: wrap;
 
   .view-badge {
-    padding: 2px 10px;
+    padding: 1px 8px;
     border-radius: 999px;
     background: #787878;
     color: #ffffff;
-    font-size: 12px;
-    font-weight: 600;
-
+    font-size: 11px;
+    font-weight: 500;
     &.on {
       background: #3b82f6;
     }
   }
 }
 
-/* 配置按钮容器 - 均匀分布 */
+/* 按钮容器，压缩高度 */
 .config-btn {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   margin-top: auto;
-  padding: 8px 0;
+  padding: 6px 0 2px;
 
-  /* 两按钮均分卡片宽度 */
   .btn {
     flex: 1;
-    min-width: 120px;
+    min-width: 100px;
     text-align: center;
   }
-}
-
-.btn.btn-submit:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
 .btn.btn-submit {
   background-color: #18c3e8;
   color: #000000;
-  padding: 10px 20px;
-  border-radius: 8px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  padding: 6px 10px;
+  border-radius: 7px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
   border: none;
   font-weight: bold;
-  transition: all 0.3s ease;
+  font-size: 0.8rem;
+  transition: all 0.24s ease;
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+  }
 }
 
 .btn.danger {
   background-color: #e19025;
   color: #000000;
-  padding: 10px 20px;
-  border-radius: 8px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  padding: 6px 10px;
+  border-radius: 7px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
   border: none;
   font-weight: bold;
-  transition: all 0.3s ease;
+  font-size: 0.8rem;
+  transition: all 0.24s ease;
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+    background: #c0392b;
+    transform: scale(1.03);
+  }
 }
 
-.btn.danger:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-}
-
-.btn.danger:hover {
-  background: #c0392b;
-  transform: scale(1.05);
-}
-
-/* 响应式设计 */
-/* 响应式设计 */
+/* 移动端：移除多余margin‑bottom，grid已经控制间距 */
 @media (max-width: 768px) {
   .view-group {
-    margin-bottom: 3px;
+    margin-bottom: 0;
     label {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
     }
     .view-value {
       padding: 2px 6px;
@@ -380,9 +375,9 @@ const bossNumText = computed(() =>
 }
 @media (max-width: 480px) {
   .view-group {
-    margin-bottom: 2px;
+    margin-bottom: 0;
     label {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
     }
     .view-value {
       padding: 2px 5px;

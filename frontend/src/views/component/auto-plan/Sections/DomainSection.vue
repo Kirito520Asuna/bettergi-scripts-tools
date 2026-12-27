@@ -10,7 +10,7 @@
       >
         {{ config.showDaysButton ? '启用' : '已启用' }}
       </el-button>
-      <span style="color: red;">默认包含周日</span>
+      <span class="domain-hint">默认包含周日</span>
     </div>
     <!-- 秘境选择 -->
     <!-- 新增 type 选择器 -->
@@ -20,7 +20,7 @@
                  v-model="config.selectedType"
                  @change="handleSundaySelection(config)"
                  placeholder="请选择秘境类型"
-                 clearable style="width: 80%"
+                 clearable 
       >
         <el-option
             v-for="type in domainTypes"
@@ -38,7 +38,7 @@
                  placeholder="请选择或输入秘境"
                  clearable
                  filterable
-                 allow-create style="width: 80%"
+                 allow-create 
       >
         <el-option
             v-for="d in filteredDomainsType(config.selectedType)"
@@ -55,7 +55,7 @@
                  placeholder="请选择或输入秘境"
                  clearable
                  filterable
-                 allow-create style="width: 80%"
+                 allow-create 
       >
         <el-option
             v-for="d in filteredDomainsType(config.selectedType)"
@@ -72,7 +72,7 @@
       <el-select popper-class="config-edit-popper"
                  v-model="config.autoDomain.sundaySelectedValue"
                  placeholder="请选择材料"
-                 clearable style="width: 80%"
+                 clearable 
       >
         <el-option
             v-for="(item,index) in domainMap.get(config.autoDomain.domainName)?.list || []"
@@ -92,7 +92,7 @@
                  clearable
                  filterable
                  allow-create
-                 style="width: 80%"
+                 
       >
         <el-option
             v-for="(item) in getFilteredMaterials(config)|| []"
@@ -192,6 +192,8 @@ function getFilteredMaterials(config) {
 </script>
 
 <style scoped lang="scss">
+@use "@scss/auto-plan/section-theme" as *;
+
 /* 隐藏所有滚动条，但保持可滚动功能 */
 * {
   -ms-overflow-style: none !important;
@@ -204,101 +206,60 @@ function getFilteredMaterials(config) {
   height: 0 !important;
 }
 
-/* 表单项通用样式 */
-.form-group {
-  margin-bottom: 8px;
+@include auto-plan-section-form;
+@include auto-plan-switch;
 
-  &.switch {
+.form-group.domain {
+  .domain-hint {
+    margin-left: 8px;
+    color: #b45309;
+    font-size: 0.74rem;
+    font-weight: 600;
+  }
+
+  ul {
     display: flex;
-    align-items: center;
-    gap: 12px;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 0;
+    padding: 4px 8px;
+    list-style: none;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    background: #f8fafc;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04);
+
+    li {
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #1d4ed8;
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
   }
-
-  label {
-    font-size: 0.9rem;
-    color: #606266;
-  }
-
-  select,
-  input {
-    align-items: center;
-    width: 60%;
-    padding: 8px;
-    border: 1px solid #dcdfe6;
-    border-radius: 6px;
-    font-size: 1rem;
-    transition: border-color 0.3s ease;
-  }
-
-  input {
-    width: 40% !important;
-  }
-
-  select:focus,
-  input:focus {
-    border-color: #409eff;
-    outline: none;
-    box-shadow: 0 0 5px rgba(64, 158, 255, 0.5);
-  }
-}
-
-.limited-input {
-  /* 禁止超出框限制*/
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.el-button.is-disabled {
-  background-color: #e0e0e0;
-  color: #999;
-  cursor: not-allowed;
 }
 
 .physical-display {
-  padding: 8px 12px;
-  border: 1px solid #dcdfe6;
-  border-radius: 6px;
-  background: #f5f7fa;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  transition: all 0.2s;
-  min-height: 36px;
-
-  &:hover {
-    border-color: #409eff;
-    background: #ecf5ff;
-  }
+  @include auto-plan-value-box;
 }
 
-/* 响应式设计 */
 @media (max-width: 768px) {
   .form-group {
     margin-bottom: 6px;
 
     label {
-      font-size: 0.85rem;
+      font-size: 0.76rem;
     }
 
     select,
     input {
-      width: 60%;
-      padding: 7px;
-      font-size: 0.9rem;
-      border-radius: 5px;
-    }
-
-    input {
-      width: 40% !important;
+      font-size: 0.8rem;
     }
   }
 
   .physical-display {
-    padding: 7px 10px;
-    min-height: 30px;
-    font-size: 0.9rem;
+    font-size: 0.8rem;
   }
 }
 
@@ -307,37 +268,17 @@ function getFilteredMaterials(config) {
     margin-bottom: 5px;
 
     label {
-      font-size: 0.8rem;
+      font-size: 0.74rem;
     }
 
     select,
     input {
-      width: 60%;
-      padding: 6px;
-      font-size: 0.85rem;
-      border-radius: 4px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-    }
-
-    input {
-      width: 40% !important;
-    }
-
-    select:focus,
-    input:focus {
-      box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.15);
+      font-size: 0.78rem;
     }
   }
 
   .physical-display {
-    padding: 6px 9px;
-    min-height: 28px;
-    font-size: 0.85rem;
-    border-radius: 5px;
-
-    &:hover {
-      border-color: #409eff;
-    }
+    font-size: 0.78rem;
   }
 }
 </style>

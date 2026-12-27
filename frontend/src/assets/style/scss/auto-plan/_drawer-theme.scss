@@ -1,0 +1,138 @@
+/* Auto-plan drawer shell, aligned with ConfigCard.vue light cyan-green theme. */
+@mixin auto-plan-drawer-shell {
+  --el-text-color-primary: #1e293b;
+  --el-text-color-regular: #334155;
+  --el-text-color-secondary: #64748b;
+  --el-text-color-placeholder: #94a3b8;
+  --el-text-color-disabled: #94a3b8;
+  --el-border-color: #cbd5e1;
+  --el-border-color-light: #dbe3ec;
+  --el-border-color-lighter: #e2e8f0;
+  --el-border-color-extra-light: #f1f5f9;
+  --el-fill-color: #f1f5f9;
+  --el-fill-color-light: #f8fafc;
+  --el-fill-color-lighter: #ffffff;
+  --el-fill-color-blank: #ffffff;
+  --el-bg-color: transparent;
+  --el-bg-color-overlay: #ffffff;
+  --el-drawer-bg-color: transparent;
+
+  background: linear-gradient(135deg, #b6b2b6, #b5e8e3);
+  backdrop-filter: blur(18px) saturate(1.25);
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+  border: 1px solid #b9bcc6;
+  box-shadow: -12px 0 36px rgba(0, 0, 0, 0.18);
+  overflow: hidden;
+
+  .el-drawer__header {
+    margin: 0;
+    padding: 16px 24px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.55);
+    color: #303133;
+  }
+
+  .el-drawer__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+    color: #334155;
+  }
+
+  .el-drawer__footer {
+    padding: 14px 24px;
+    border-top: 1px solid rgba(255, 255, 255, 0.55);
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  .el-drawer__close-btn {
+    color: #64748b;
+
+    &:hover {
+      color: #1d4ed8;
+    }
+  }
+
+  .el-drawer__footer .el-button {
+    height: auto;
+    min-height: 30px;
+    margin-left: 0;
+    padding: 7px 16px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background: #f8fafc;
+    color: #475569;
+    font-size: 0.82rem;
+    font-weight: 700;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    transition: all 0.22s ease;
+
+    &:hover,
+    &:focus {
+      border-color: #409eff;
+      background: #ffffff;
+      color: #1d4ed8;
+      transform: translateY(-1px);
+    }
+
+    &.el-button--primary {
+      border-color: transparent;
+      background: #18c3e8;
+      color: #000000;
+
+      &:hover,
+      &:focus {
+        border-color: transparent;
+        background: #28d0f4;
+        color: #000000;
+        box-shadow: 0 3px 10px rgba(24, 195, 232, 0.32);
+      }
+    }
+
+    &.el-button--danger {
+      border-color: transparent;
+      background: #e19025;
+      color: #000000;
+
+      &:hover,
+      &:focus {
+        border-color: transparent;
+        background: #c0392b;
+        color: #ffffff;
+        box-shadow: 0 3px 10px rgba(192, 57, 43, 0.3);
+      }
+    }
+  }
+
+  .el-select__wrapper {
+    background: #f8fafc;
+    box-shadow: 0 0 0 1px #cbd5e1 inset, inset 0 1px 2px rgba(0, 0, 0, 0.04);
+    border-radius: 5px;
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+
+    &:hover {
+      background: #ffffff;
+    }
+
+    &.is-focused {
+      background: #ffffff;
+      box-shadow: 0 0 0 1px #409eff inset, 0 0 4px rgba(64, 158, 255, 0.4);
+    }
+  }
+
+  .el-select__selected-item {
+    color: #1e293b;
+    font-size: 0.82rem;
+  }
+
+  .el-select__placeholder {
+    color: #94a3b8;
+    font-size: 0.82rem;
+  }
+
+  .el-select__caret {
+    color: #64748b;
+  }
+}

@@ -4,6 +4,22 @@
  * 全局暗色排除靠组件上的标记类（global-popup.scss 的 :not 链）
  */
 @mixin config-edit-shell($bg: linear-gradient(135deg, #b6b2b6, #b5e8e3), $border: #b9bcc6) {
+  --el-text-color-primary: #1e293b;
+  --el-text-color-regular: #334155;
+  --el-text-color-secondary: #64748b;
+  --el-text-color-placeholder: #94a3b8;
+  --el-text-color-disabled: #94a3b8;
+  --el-border-color: #cbd5e1;
+  --el-border-color-light: #dbe3ec;
+  --el-border-color-lighter: #e2e8f0;
+  --el-border-color-extra-light: #f1f5f9;
+  --el-fill-color: #f1f5f9;
+  --el-fill-color-light: #f8fafc;
+  --el-fill-color-lighter: #ffffff;
+  --el-fill-color-blank: #ffffff;
+  --el-bg-color: transparent;
+  --el-bg-color-overlay: #ffffff;
+
   background: $bg;
   border: 1px solid $border;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
@@ -11,25 +27,25 @@
   .el-dialog__header {
     padding: 16px 24px;
     margin: 0;
-    border-bottom: 1px solid #ebeef5;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.55);
   }
 
   .el-dialog__title {
     color: #303133;
-    font-weight: 600;
+    font-weight: 700;
   }
 
   .el-dialog__headerbtn .el-dialog__close {
-    color: #909399;
+    color: #64748b;
 
     &:hover {
-      color: #409eff;
+      color: #1d4ed8;
     }
   }
 
   .el-dialog__body {
     padding: 16px 24px;
-    color: #606266;
+    color: #334155;
   }
 
   .el-dialog__footer {
@@ -38,6 +54,81 @@
     align-items: center;
     gap: 12px;
     padding: 14px 24px;
-    border-top: 1px solid #ebeef5;
+    border-top: 1px solid rgba(255, 255, 255, 0.55);
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  /* 统一弹窗底部按钮：默认浅色描边，主按钮青色，危险按钮橙色 */
+  .el-dialog__footer .el-button {
+    height: auto;
+    min-height: 30px;
+    margin-left: 0;
+    padding: 7px 16px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background: #f8fafc;
+    color: #475569;
+    font-size: 0.82rem;
+    font-weight: 700;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    transition: all 0.22s ease;
+
+    &:hover,
+    &:focus {
+      border-color: #409eff;
+      background: #ffffff;
+      color: #1d4ed8;
+      transform: translateY(-1px);
+    }
+
+    &.is-disabled,
+    &.is-disabled:hover {
+      border-color: #cbd5e1;
+      background: #e2e8f0;
+      color: #94a3b8;
+      transform: none;
+      box-shadow: none;
+    }
+  }
+
+  .el-dialog__footer .el-button--primary {
+    border-color: transparent;
+    background: #18c3e8;
+    color: #000000;
+
+    &:hover,
+    &:focus {
+      border-color: transparent;
+      background: #28d0f4;
+      color: #000000;
+      box-shadow: 0 3px 10px rgba(24, 195, 232, 0.32);
+    }
+  }
+
+  .el-dialog__footer .el-button--danger {
+    border-color: transparent;
+    background: #e19025;
+    color: #000000;
+
+    &:hover,
+    &:focus {
+      border-color: transparent;
+      background: #c0392b;
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(192, 57, 43, 0.3);
+    }
+
+    &.is-plain {
+      border-color: rgba(225, 144, 37, 0.55);
+      background: rgba(225, 144, 37, 0.14);
+      color: #b45309;
+
+      &:hover,
+      &:focus {
+        border-color: transparent;
+        background: #e19025;
+        color: #000000;
+      }
+    }
   }
 }

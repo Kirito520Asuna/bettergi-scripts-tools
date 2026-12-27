@@ -26,14 +26,14 @@ import {getHostPrefix} from "@utils/ApiRequest.js";
 import Fixed from "@component/Fixed.vue";
 import ConfigToolbar from "@component/auto-plan/ConfigToolbar.vue";
 import ConfigCard from "@component/auto-plan/ConfigCard.vue";
-import ConfigEditDialog from "@component/auto-plan/ConfigEditDialog.vue";
-import ApiDialog from "@component/auto-plan/ApiDialog.vue";
-import MoreSettingsDialog from "@component/auto-plan/MoreSettingsDialog.vue";
-import DaysDialog from "@component/auto-plan/DaysDialog.vue";
-import PhysicalOrderDialog from "@component/auto-plan/PhysicalOrderDialog.vue";
-import GlobalInfoDialog from "@component/auto-plan/GlobalInfoDialog.vue";
-import ResultDrawer from "@component/auto-plan/ResultDrawer.vue";
-import BatchDrawer from "@component/auto-plan/BatchDrawer.vue";
+import ConfigEditDialog from "@component/auto-plan/Dialogs/ConfigEditDialog.vue";
+import ApiDialog from "@component/auto-plan/Dialogs/ApiDialog.vue";
+import MoreSettingsDialog from "@component/auto-plan/Dialogs/MoreSettingsDialog.vue";
+import DaysDialog from "@component/auto-plan/Dialogs/DaysDialog.vue";
+import PhysicalOrderDialog from "@component/auto-plan/Dialogs/PhysicalOrderDialog.vue";
+import GlobalInfoDialog from "@component/auto-plan/Dialogs/GlobalInfoDialog.vue";
+import ResultDrawer from "@component/auto-plan/Drawers/ResultDrawer.vue";
+import BatchDrawer from "@component/auto-plan/Drawers/BatchDrawer.vue";
 import {handleSundaySelection} from "@component/auto-plan/helpers.js";
 import PageLoading from "@component/PageLoading.vue";
 
@@ -1785,177 +1785,46 @@ h2 {
 }
 </style>
 <style lang="scss">
-/* 抽屉自定义样式：外壳跟随全局黑色毛玻璃（global-popup.scss），此处仅保留宽度 */
+/* 抽屉宽度：浅色外壳由各抽屉组件的 auto-plan-drawer 主题提供 */
 .result-drawer {
   width: 80% !important;
 }
 
-/* 批量抽屉：外壳跟随全局黑色毛玻璃（global-popup.scss），此处仅保留宽度 */
 .batch-drawer {
   min-width: 60% !important;
 }
 
-/* ... existing code ... */
-
-.api-dialog-content {
-  padding: 4px 0;
-  max-height: calc(90vh - 200px);
-  overflow-y: auto;
-}
-
-.api-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.api-item {
-  background: linear-gradient(135deg, var(--el-fill-color-light) 0%, var(--el-fill-color) 100%);
-  border-radius: 8px;
-  padding: 12px 12px 12px 16px;
-  border: 1px solid var(--el-border-color-light);
-  border-left: 3px solid var(--el-color-primary);
-  transition: all 0.3s ease;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  overflow: hidden;
-
-  &:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
-    border-left-color: var(--el-color-primary-light-3);
-  }
-}
-
-.api-item-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 8px;
-}
-
-.api-name {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--el-text-color-primary);
-}
-
-.api-value-container {
-  background: var(--el-bg-color);
-  border-radius: 6px;
-  padding: 10px 12px;
-  border: 1px solid var(--el-border-color-extra-light);
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  margin-bottom: 10px;
-}
-
-.api-value {
-  font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
-  font-size: 11px;
-  color: var(--el-color-primary);
-  word-break: break-all;
-  line-height: 1.5;
-}
-
-.api-actions {
-  display: flex;
-  gap: 8px;
-
-  .el-button {
-    flex: 1;
-    min-width: 0;
-  }
-}
-
-.dialog-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-}
-
-.api-dialog-content {
-  &::-webkit-scrollbar {
-    width: 6px;
-  }
-
-  &::-webkit-scrollbar-track {
-    background: var(--el-fill-color-lighter);
-    border-radius: 3px;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    background: var(--el-color-info-light-5);
-    border-radius: 3px;
-
-    &:hover {
-      background: var(--el-color-info);
-    }
-  }
-}
-
-.empty-state {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  color: #a0aec0;
-  padding: 24px 0;
-
-  h3 {
-    margin: 0 0 0.5rem 0;
-    color: #718096;
-  }
-
-  p {
-    margin: 0;
-    font-size: 0.95rem;
-  }
-}
-
-@keyframes pulse {
-  0%, 100% {
-    opacity: 0.6;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
-
-/* 添加配置占位卡片样式 */
+/* 添加配置占位卡片：与 ConfigCard 浅色青绿卡片同源 */
 .add-config-placeholder {
   min-width: 280px;
   max-width: 300px;
   min-height: 400px;
-  border: 2px dashed rgba(100, 160, 255, 0.4);
-  background: rgba(255, 255, 255, 0.3);
-  backdrop-filter: blur(8px);
-  border-radius: 12px;
-  cursor: pointer;
-  transition: all 0.3s ease;
+  padding: 20px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 16px;
-  padding: 20px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  border: 2px dashed #93c5fd;
+  border-radius: 10px;
+  background: rgba(248, 250, 252, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04), 0 2px 8px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  transition: all 0.3s ease;
 
   &:hover {
-    border-color: rgba(100, 160, 255, 0.8);
-    background: rgba(255, 255, 255, 0.5);
+    border-color: #18c3e8;
+    background: rgba(255, 255, 255, 0.9);
     transform: translateY(-5px);
-    box-shadow: 0 8px 24px rgba(100, 160, 255, 0.2);
+    box-shadow: 0 8px 24px rgba(24, 195, 232, 0.24);
   }
 
   .placeholder-icon {
     font-size: 3rem;
-    color: #409eff;
-    opacity: 0.8;
+    color: #18c3e8;
+    opacity: 0.85;
     transition: all 0.3s ease;
   }
 
@@ -1965,55 +1834,16 @@ h2 {
   }
 
   .placeholder-text {
-    font-size: 1.1rem;
-    font-weight: 600;
-    color: #ff6a00;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #1d4ed8;
     letter-spacing: 0.5px;
   }
 
   .placeholder-hint {
-    font-size: 0.85rem;
-    color: #0abf13;
+    font-size: 0.82rem;
+    color: #64748b;
     text-align: center;
-  }
-}
-
-/* 抽屉自定义样式 */
-.checkbox-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  padding: 12px;
-  background: var(--el-fill-color-light);
-  border-radius: 8px;
-  border: 1px solid var(--el-border-color-light);
-}
-
-.checkbox-grid-item {
-  display: flex;
-  align-items: center;
-  padding: 8px 12px;
-  background: var(--el-bg-color);
-  border-radius: 6px;
-  border: 1px solid var(--el-border-color);
-  transition: all 0.3s ease;
-  min-height: 40px;
-
-  &:hover {
-    background: var(--el-fill-color);
-    border-color: var(--el-color-primary-light-7);
-    box-shadow: 0 2px 8px rgba(64, 158, 255, 0.1);
-  }
-
-  .el-checkbox {
-    width: 100%;
-  }
-
-  .el-checkbox__label {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    font-size: 13px;
   }
 }
 
@@ -2039,26 +1869,6 @@ h2 {
   .add-config-placeholder .placeholder-text {
     font-size: 1rem;
   }
-
-  .api-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .api-item {
-    padding: 12px 12px 12px 14px;
-  }
-
-  .dialog-header {
-    font-size: 16px;
-  }
-
-  .dialog-header .el-icon {
-    font-size: 20px;
-  }
-
-  .api-dialog-content {
-    max-height: calc(95vh - 180px);
-  }
 }
 
 @media (max-width: 480px) {
@@ -2069,94 +1879,5 @@ h2 {
   .batch-drawer {
     min-width: 95% !important;
   }
-
-  .api-item {
-    padding: 10px 10px 10px 12px;
-  }
-
-  .api-name {
-    font-size: 13px;
-  }
-
-  .api-value {
-    font-size: 11px;
-  }
-
-  .api-actions .el-button {
-    font-size: 12px;
-    padding: 6px 10px;
-  }
-
-  .api-dialog-content {
-    max-height: calc(95vh - 160px);
-  }
 }
-
-/* ... existing code ... */
-.filter-entry {
-  margin-bottom: 12px;
-}
-.filter-dialog {
-  .el-dialog__body {
-    padding-top: 8px;
-  }
-}
-.filter-bar {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
-}
-.filter-field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-
-  &:last-child {
-    grid-column: 1 / -1;
-  }
-
-  &__label {
-    font-size: 13px;
-    color: var(--el-text-color-secondary, #909399);
-  }
-
-  .el-select {
-    width: 100%;
-  }
-}
-.filter-bar {
-  .el-select__wrapper {
-    border-radius: 8px;
-    transition: box-shadow 0.2s ease;
-  }
-
-  .el-select__wrapper.is-focused {
-    box-shadow: 0 0 0 1px var(--el-color-primary, #409eff) inset;
-  }
-
-  .el-tag {
-    border-radius: 6px;
-    max-width: 120px;
-  }
-}
-/* ... existing code ... */
-/* ... existing code ... */
-.cloud-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-
-  .btn {
-    width: 100%;
-  }
-
-  &__hint {
-    margin: 14px 0 0;
-    font-size: 12px;
-    color: var(--el-text-color-secondary, #909399);
-    text-align: center;
-  }
-}
-/* ... existing code ... */
-/* ... existing code ... */
 </style>

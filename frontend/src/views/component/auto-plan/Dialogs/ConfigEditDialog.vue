@@ -54,11 +54,11 @@
 
 <script setup>
 import {computed} from 'vue'
-import CommonSection from "@component/auto-plan/CommonSection.vue";
-import DomainSection from "@component/auto-plan/DomainSection.vue";
-import LeyLineSection from "@component/auto-plan/LeyLineSection.vue";
-import StygianSection from "@component/auto-plan/StygianSection.vue";
-import BossSection from "@component/auto-plan/BossSection.vue";
+import CommonSection from "@component/auto-plan/Sections/CommonSection.vue";
+import DomainSection from "@component/auto-plan/Sections/DomainSection.vue";
+import LeyLineSection from "@component/auto-plan/Sections/LeyLineSection.vue";
+import StygianSection from "@component/auto-plan/Sections/StygianSection.vue";
+import BossSection from "@component/auto-plan/Sections/BossSection.vue";
 
 const props = defineProps({
   /** 弹窗显隐 */
@@ -131,43 +131,61 @@ const handleSave = () => {
   overflow-y: auto;
 }
 
-/* footer 按钮：保存沿用卡片青色按钮观感 */
+/* footer 按钮：与 ConfigCard 操作按钮同源（青色主按钮 / 浅色次按钮 / 橙色危险按钮） */
 .btn {
-  padding: 10px 24px;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: bold;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px 20px;
   border: none;
+  border-radius: 7px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.2;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: all 0.22s ease;
+
+  & + .btn {
+    margin-left: 8px;
+  }
 
   &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    transform: translateY(0);
   }
 }
 
 .btn-save {
   background-color: #18c3e8;
   color: #000000;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+
+  &:hover {
+    background-color: #28d0f4;
+    box-shadow: 0 3px 10px rgba(24, 195, 232, 0.32);
+  }
 }
 
 .btn-cancel {
-  background: #ffffff;
-  border: 1px solid #dcdfe6;
-  color: #606266;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  color: #475569;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 
   &:hover {
-    background: #ecf5ff;
-    border-color: #c6e2ff;
-    color: #409eff;
+    background: #ffffff;
+    border-color: #409eff;
+    color: #1d4ed8;
   }
 }
 </style>
 
 <style lang="scss">
-@use "@scss/config-edit-light.scss" as *;
+@use "@scss/config-edit-light" as *;
 
 /* 浅色外壳：全局暗色已按 config-edit-dialog 标记排除（global-popup） */
 .el-dialog.config-edit-dialog {

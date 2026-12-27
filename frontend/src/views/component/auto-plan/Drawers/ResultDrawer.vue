@@ -6,7 +6,7 @@
       :close-on-press-escape="true"
       :modal="true"
       append-to-body
-      class="result-drawer"
+      class="result-drawer auto-plan-drawer"
   >
     <template #header>
       <div class="drawer-title">
@@ -108,62 +108,80 @@ const copyToClipboard = (text) => {
   height: 0 !important;
 }
 
-/* 抽屉标题：渐变文字 + 发光代码图标 */
+/* 抽屉标题：浅色青绿底上的蓝色标签 */
 .drawer-title {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 1.05rem;
+  color: #1d4ed8;
+  font-size: 1rem;
   font-weight: 700;
   letter-spacing: 0.5px;
 
   svg {
-    color: #22d3ee;
-    filter: drop-shadow(0 0 6px rgba(34, 211, 238, 0.6));
+    color: #1d4ed8;
   }
 
   span {
-    background: linear-gradient(90deg, #22d3ee, #818cf8 55%, #e879f9);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: #1d4ed8;
   }
 }
 
 .drawer-content {
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  padding: 4px 20px 24px;
-  height: 100%;
+  gap: 14px;
+  padding: 6px 20px 20px;
   overflow-y: auto;
 }
 
 .result-card {
   flex-shrink: 0;
   overflow: hidden;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: rgba(248, 250, 252, 0.82);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04), 0 1px 6px rgba(0, 0, 0, 0.06);
 }
 
-/* 卡片头：青→蓝→紫渐变带 */
 .card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px 16px;
-  background: linear-gradient(120deg, #06b6d4, #3b82f6 52%, #a21caf);
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid #cbd5e1;
+  background: rgba(255, 255, 255, 0.52);
 }
 
-/* 复制按钮：渐变胶囊 + 光晕 */
+.result-key {
+  padding: 2px 10px;
+  border: 1px solid #bfdbfe;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+/* 复制按钮：蓝色/青色小按钮，与 ConfigCard 操作按钮同源 */
 .card-header .el-button {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  height: auto;
+  min-height: 26px;
+  margin-left: 0;
+  padding: 4px 12px;
   border: none;
-  border-radius: 999px;
-  padding: 8px 16px;
-  font-weight: 600;
-  letter-spacing: 0.5px;
-  transition: all 0.2s ease;
+  border-radius: 7px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+  transition: all 0.22s ease;
 
   &:hover {
     transform: translateY(-1px);
@@ -171,100 +189,99 @@ const copyToClipboard = (text) => {
 }
 
 .card-header .el-button--primary {
-  background: linear-gradient(135deg, #38bdf8, #2563eb);
-  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.45);
+  background: #3b82f6;
+  color: #ffffff;
 
-  &:hover {
-    background: linear-gradient(135deg, #38bdf8, #2563eb);
-    box-shadow: 0 5px 14px rgba(37, 99, 235, 0.6);
+  &:hover,
+  &:focus {
+    background: #2563eb;
+    color: #ffffff;
+    box-shadow: 0 3px 10px rgba(59, 130, 246, 0.3);
   }
 }
 
 .card-header .el-button--success {
-  background: linear-gradient(135deg, #4ade80, #16a34a);
-  box-shadow: 0 3px 10px rgba(22, 163, 74, 0.45);
+  background: #18c3e8;
+  color: #000000;
 
-  &:hover {
-    background: linear-gradient(135deg, #4ade80, #16a34a);
-    box-shadow: 0 5px 14px rgba(22, 163, 74, 0.6);
+  &:hover,
+  &:focus {
+    background: #28d0f4;
+    color: #000000;
+    box-shadow: 0 3px 10px rgba(24, 195, 232, 0.32);
   }
 }
 
 .code-block {
   margin: 0;
-  padding: 16px 18px;
+  padding: 12px 14px;
+  max-height: 42vh;
+  overflow-y: auto;
+  background: #f8fafc;
+  color: #1e293b;
   font-family: 'Consolas', 'Courier New', monospace;
-  font-size: 0.94rem;
+  font-size: 0.84rem;
   line-height: 1.6;
   white-space: pre-wrap;
   word-break: break-all;
-  max-height: 45vh;
-  overflow-y: auto;
 }
 
 /* 空数据占位 */
 .empty-tip {
   display: block;
   padding: 10px 0;
-  text-align: center;
-  color: #6b7280;
+  color: #64748b;
+  font-size: 0.82rem;
   font-style: italic;
   letter-spacing: 1px;
+  text-align: center;
 }
 
-/* 底部关闭：蓝渐变胶囊，醒目 */
 .drawer-footer {
   display: flex;
   justify-content: flex-end;
-  padding: 0 8px 8px;
 }
 
 .drawer-close-btn {
-  height: auto;
-  border: none;
-  border-radius: 999px;
-  padding: 10px 32px;
-  font-size: 0.95rem;
-  font-weight: 600;
-  letter-spacing: 2px;
-  background: linear-gradient(135deg, #3b82f6, #2563eb);
-  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
-  transition: all 0.2s ease;
-
-  &:hover {
-    transform: translateY(-1px);
-    background: linear-gradient(135deg, #60a5fa, #3b82f6);
-    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.55);
-  }
+  min-width: 96px;
 }
 
 /* 响应式设计 */
 @media (max-width: 768px) {
   .drawer-content {
     padding: 4px 12px 16px;
-    gap: 14px;
+    gap: 12px;
   }
 
   .card-header {
-    padding: 10px 12px;
+    padding: 7px 10px;
   }
 
   .code-block {
-    padding: 12px;
-    font-size: 0.85rem;
+    padding: 10px 12px;
+    font-size: 0.8rem;
     max-height: 40vh;
   }
 }
 
 @media (max-width: 480px) {
-  .code-block {
-    padding: 10px;
-    font-size: 0.8rem;
-    max-height: 35vh;
+  .drawer-content {
+    padding: 4px 10px 12px;
   }
 
-  .drawer-close-btn {
-    padding: 9px 24px;
+  .code-block {
+    padding: 9px 10px;
+    font-size: 0.78rem;
+    max-height: 35vh;
   }
+}
+</style>
+
+<style lang="scss">
+@use "../../../../assets/style/scss/auto-plan/drawer-theme" as *;
+
+/* 浅色抽屉外壳：全局暗色已按 auto-plan-drawer 标记排除（global-popup） */
+.el-drawer.result-drawer.auto-plan-drawer {
+  @include auto-plan-drawer-shell;
 }
 </style>
