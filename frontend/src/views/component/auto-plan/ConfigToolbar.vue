@@ -27,6 +27,7 @@
       <button class="btn btn-trigger" @click="cloudDialogVisible = true">☁️ 云端配置</button>
       <button class="btn btn-trigger" @click="emit('show-api')">查看JS及配置API</button>
       <button class="btn btn-trigger" @click="emit('edit-global')">查看全局配置</button>
+      <button class="btn btn-trigger" @click="loadDialogVisible = true">📥 从Key/JSON加载</button>
     </div>
     <!-- 添加配置按钮 -->
     <button @click="emit('add-config')" class="btn btn-add">➕ 添加一条配置</button>
@@ -51,6 +52,28 @@
         </button>
       </div>
       <p class="cloud-actions__hint">移除云端配置为危险操作,请谨慎执行</p>
+    </el-dialog>
+    <el-dialog
+        v-model="loadDialogVisible"
+        title="从 Key / JSON 加载配置"
+        width="560px"
+        append-to-body
+        class="load-dialog config-edit-sub-dialog"
+    >
+      <p class="load-dialog__hint">
+        粘贴「语法key」（来自查看JS及配置API / 结果抽屉）或「Json配置」后点击确定，将解析并替换当前配置列表。
+      </p>
+      <el-input
+          v-model="loadInputText"
+          type="textarea"
+          :rows="10"
+          resize="vertical"
+          placeholder="示例 key：秘境|1/3|1|1|队伍|秘境名|1|1|浓缩树脂/原粹树脂&#10;或 JSON：{&quot;order&quot;:1,&quot;days&quot;:[1],&quot;runType&quot;:&quot;秘境&quot;,...}"
+      />
+      <template #footer>
+        <button class="btn" @click="loadDialogVisible = false">取消</button>
+        <button class="btn btn-submit" @click="handleLoadConfig">确定</button>
+      </template>
     </el-dialog>
     <el-dialog
         v-model="filterDialogVisible"
@@ -217,6 +240,7 @@
 
 <script setup>
 import {ref, computed} from 'vue'
+import {ElMessage} from 'element-plus'
 
 const props = defineProps({
   /** 云端 UID 列表状态：{ UidList, LoadingUidList, ... } */
@@ -235,6 +259,7 @@ const props = defineProps({
 const emit = defineEmits([
   'uid-select', 'load-uid-list', 'cloud', 'show-api', 'edit-global',
   'add-config', 'remove-all', 'sort', 'remove-multiple', 'batch-copy', 'batch-edit',
+  'load-config',
 ])
 
 const uid = defineModel('uid', {type: String, default: ''})
@@ -244,6 +269,8 @@ const allSelected = defineModel('allSelected', {type: Boolean, default: false})
 
 const cloudDialogVisible = ref(false)
 const filterDialogVisible = ref(false)
+const loadDialogVisible = ref(false)
+const loadInputText = ref('')
 
 const boolOptions = [
   { label: '启用', value: 'true' },
@@ -307,6 +334,20 @@ const handleUidSelect = (item) => {
 const handleCloud = (action) => {
   cloudDialogVisible.value = false
   emit('cloud', action)
+}
+
+/**
+ * 将弹窗中输入的 key / JSON 交给父组件解析加载
+ * @returns {void}
+ */
+const handleLoadConfig = () => {
+  const text = loadInputText.value.trim()
+  if (!text) {
+    ElMessage.warning('请输入要加载的 key 或 JSON')
+    return
+  }
+  emit('load-config', text)
+  loadDialogVisible.value = false
 }
 </script>
 
@@ -664,10 +705,46 @@ const handleCloud = (action) => {
 <style lang="scss">
 @use "@scss/config-edit-light" as *;
 
-/* 云端/筛选弹窗：沿用配置编辑链路的浅色青绿渐变外壳 */
+/* 云端/筛选/加载弹窗：沿用配置编辑链路的浅色青绿渐变外壳 */
 .el-dialog.cloud-dialog,
-.el-dialog.filter-dialog {
+.el-dialog.filter-dialog,
+.el-dialog.load-dialog {
   @include config-edit-shell;
+}
+
+.el-dialog.load-dialog {
+  .load-dialog__hint {
+    margin: 0 0 10px;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .el-textarea__inner {
+    background: #f8fafc;
+    color: #1e293b;
+    font-family: 'Consolas', 'Monaco', monospace;
+    font-size: 12px;
+    line-height: 1.5;
+    border-radius: 6px;
+    box-shadow: 0 0 0 1px #cbd5e1 inset, inset 0 1px 2px rgba(0, 0, 0, 0.04);
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+
+    &:hover {
+      background: #ffffff;
+    }
+
+    &:focus {
+      background: #ffffff;
+      box-shadow: 0 0 0 1px #409eff inset, 0 0 4px rgba(64, 158, 255, 0.4);
+    }
+  }
+
+  .el-dialog__footer {
+    .btn {
+      min-width: 72px;
+    }
+  }
 }
 
 .el-dialog.filter-dialog {

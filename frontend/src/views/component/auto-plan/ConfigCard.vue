@@ -92,18 +92,18 @@
       <!-- Boss 摘要 -->
       <template v-else-if="config.runType === runTypes[3]">
         <div class="view-group inline-row">
+          <label>讨伐次数：</label>
+          <div class="view-value">
+            {{ config.autoBoss?.specifyRunCount ? (config.autoBoss?.runCount ?? 1) + ' 次' : '刷至树脂耗尽' }}
+          </div>
+        </div>
+        <div class="view-group full-inline-row">
           <label>Boss 名称：</label>
           <div class="view-value">{{ config.autoBoss?.bossName || '未选择' }}</div>
         </div>
         <div class="view-group inline-row">
           <label>队伍名称：</label>
           <div class="view-value">{{ config.autoBoss?.teamName || '默认队伍' }}</div>
-        </div>
-        <div class="view-group inline-row">
-          <label>讨伐次数：</label>
-          <div class="view-value">
-            {{ config.autoBoss?.specifyRunCount ? (config.autoBoss?.runCount ?? 1) + ' 次' : '刷至树脂耗尽' }}
-          </div>
         </div>
       </template>
     </div>
