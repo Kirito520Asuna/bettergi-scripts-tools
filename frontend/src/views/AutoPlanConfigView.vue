@@ -561,6 +561,7 @@ const removeConfigAll = async () => {
     type: 'warning'
   })
   configs.value = []
+  batchJson.value.selectedConfigs.clear()
   // 强制更新状态
   await nextTick(() => {
     updateSelectAllState()
