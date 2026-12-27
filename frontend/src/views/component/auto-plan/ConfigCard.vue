@@ -7,110 +7,110 @@
     ></el-checkbox>
     <h3>#{{ index }} 配置</h3>
     <hr/>
-
-    <!-- 展示态：只读摘要，编辑走弹窗 -->
-    <div class="view-group">
-      <label>执行顺序：</label>
-      <div class="view-value narrow">{{ config.order }}</div>
-    </div>
-    <div class="view-badges">
-      <span class="view-badge" :class="{ on: config.enable }">{{ config.enable ? '启用计划' : '忽略计划' }}</span>
-      <span class="view-badge" :class="{ on: config.record }">{{ config.record ? '记录计划' : '忽略记录' }}</span>
-      <span class="view-badge" :class="{ on: config.cultivate }">{{ config.cultivate ? '培养计划' : '日常计划' }}</span>
-    </div>
-    <div class="view-group">
-      <label>执行日：</label>
-      <div class="view-value">
-        {{ config.days?.length > 0 ? (config.dayName || '已选择 ' + config.days.length + ' 天') : '每天执行' }}
+    <div class="view-grid">
+      <!-- 展示态：只读摘要，编辑走弹窗 -->
+      <div class="view-group inline-row">
+        <label>执行顺序：</label>
+        <div class="view-value narrow">{{ config.order }}</div>
       </div>
-    </div>
-    <div class="view-group">
-      <label>执行类型：</label>
-      <div class="view-value">{{ config.runType || '未选择' }}</div>
-    </div>
-
-    <!-- 秘境摘要 -->
-    <template v-if="config.runType === runTypes[0]">
-      <div class="view-group">
-        <label>秘境类型：</label>
-        <div class="view-value">{{ config.selectedType || '未选择' }}</div>
+      <div class="view-badges full-row">
+        <span class="view-badge" :class="{ on: config.enable }">{{ config.enable ? '启用计划' : '忽略计划' }}</span>
+        <span class="view-badge" :class="{ on: config.record }">{{ config.record ? '记录计划' : '忽略记录' }}</span>
+        <span class="view-badge" :class="{ on: config.cultivate }">{{ config.cultivate ? '培养计划' : '日常计划' }}</span>
       </div>
-      <div class="view-group">
-        <label>秘境：</label>
-        <div class="view-value">{{ config.autoDomain?.domainName || '未选择' }}</div>
-      </div>
-      <div class="view-group">
-        <label>队伍名称：</label>
-        <div class="view-value">{{ config.autoDomain?.partyName || '默认队伍' }}</div>
-      </div>
-      <div class="view-group">
-        <label>副本轮数：</label>
-        <div class="view-value narrow">{{ config.autoDomain?.domainRoundNum ?? 1 }}</div>
-      </div>
-      <div class="view-group">
-        <label>树脂使用顺序：</label>
-        <div class="view-value">{{ domainPhysicalText }}</div>
-      </div>
-    </template>
-
-    <!-- 地脉摘要 -->
-    <template v-else-if="config.runType === runTypes[1]">
-      <div class="view-group">
-        <label>地脉类型：</label>
-        <div class="view-value">{{ config.autoLeyLineOutcrop?.leyLineOutcropType || '未选择' }}</div>
-      </div>
-      <div class="view-group">
-        <label>国家/地区：</label>
-        <div class="view-value">{{ config.autoLeyLineOutcrop?.country || '未选择' }}</div>
-      </div>
-      <div class="view-group">
-        <label>刷取次数：</label>
-        <div class="view-value narrow">{{ config.autoLeyLineOutcrop?.count ?? 1 }}</div>
-      </div>
-      <div class="view-group">
-        <label>使用队伍：</label>
-        <div class="view-value">{{ config.autoLeyLineOutcrop?.team || '默认队伍' }}</div>
-      </div>
-      <div class="view-group" v-if="config.autoLeyLineOutcrop?.friendshipTeam">
-        <label>好感队伍：</label>
-        <div class="view-value">{{ config.autoLeyLineOutcrop.friendshipTeam }}</div>
-      </div>
-    </template>
-
-    <!-- 幽境摘要 -->
-    <template v-else-if="config.runType === runTypes[2]">
-      <div class="view-group">
-        <label>队伍名称：</label>
-        <div class="view-value">{{ config.autoStygianOnslaught?.fightTeamName || '默认队伍' }}</div>
-      </div>
-      <div class="view-group">
-        <label>刷取战场：</label>
-        <div class="view-value">{{ bossNumText }}</div>
-      </div>
-      <div class="view-group" v-if="config.autoStygianOnslaught?.specifyResinUse">
-        <label>树脂使用顺序：</label>
-        <div class="view-value">{{ stygianPhysicalText }}</div>
-      </div>
-    </template>
-
-    <!-- Boss 摘要 -->
-    <template v-else-if="config.runType === runTypes[3]">
-      <div class="view-group">
-        <label>Boss 名称：</label>
-        <div class="view-value">{{ config.autoBoss?.bossName || '未选择' }}</div>
-      </div>
-      <div class="view-group">
-        <label>队伍名称：</label>
-        <div class="view-value">{{ config.autoBoss?.teamName || '默认队伍' }}</div>
-      </div>
-      <div class="view-group">
-        <label>讨伐次数：</label>
+      <div class="view-group full-inline-row">
+        <label>执行日：</label>
         <div class="view-value">
-          {{ config.autoBoss?.specifyRunCount ? (config.autoBoss?.runCount ?? 1) + ' 次' : '刷至树脂耗尽' }}
+          {{ config.days?.length > 0 ? (config.dayName || '已选择 ' + config.days.length + ' 天') : '每天执行' }}
         </div>
       </div>
-    </template>
+      <div class="view-group inline-row">
+        <label>执行类型：</label>
+        <div class="view-value">{{ config.runType || '未选择' }}</div>
+      </div>
 
+      <!-- 秘境摘要 -->
+      <template v-if="config.runType === runTypes[0]">
+        <div class="view-group inline-row">
+          <label>秘境类型：</label>
+          <div class="view-value">{{ config.selectedType || '未选择' }}</div>
+        </div>
+        <div class="view-group inline-row">
+          <label>秘境：</label>
+          <div class="view-value">{{ config.autoDomain?.domainName || '未选择' }}</div>
+        </div>
+        <div class="view-group inline-row">
+          <label>队伍名称：</label>
+          <div class="view-value">{{ config.autoDomain?.partyName || '默认队伍' }}</div>
+        </div>
+        <div class="view-group inline-row">
+          <label>副本轮数：</label>
+          <div class="view-value narrow">{{ config.autoDomain?.domainRoundNum ?? 1 }}</div>
+        </div>
+        <div class="view-group full-row">
+          <label>树脂使用顺序：</label>
+          <div class="view-value">{{ domainPhysicalText }}</div>
+        </div>
+      </template>
+
+      <!-- 地脉摘要 -->
+      <template v-else-if="config.runType === runTypes[1]">
+        <div class="view-group inline-row">
+          <label>地脉类型：</label>
+          <div class="view-value">{{ config.autoLeyLineOutcrop?.leyLineOutcropType || '未选择' }}</div>
+        </div>
+        <div class="view-group inline-row">
+          <label>国家/地区：</label>
+          <div class="view-value">{{ config.autoLeyLineOutcrop?.country || '未选择' }}</div>
+        </div>
+        <div class="view-group inline-row">
+          <label>刷取次数：</label>
+          <div class="view-value narrow">{{ config.autoLeyLineOutcrop?.count ?? 1 }}</div>
+        </div>
+        <div class="view-group inline-row">
+          <label>使用队伍：</label>
+          <div class="view-value">{{ config.autoLeyLineOutcrop?.team || '默认队伍' }}</div>
+        </div>
+        <div class="view-group inline-row" v-if="config.autoLeyLineOutcrop?.friendshipTeam">
+          <label>好感队伍：</label>
+          <div class="view-value">{{ config.autoLeyLineOutcrop.friendshipTeam }}</div>
+        </div>
+      </template>
+
+      <!-- 幽境摘要 -->
+      <template v-else-if="config.runType === runTypes[2]">
+        <div class="view-group inline-row">
+          <label>队伍名称：</label>
+          <div class="view-value">{{ config.autoStygianOnslaught?.fightTeamName || '默认队伍' }}</div>
+        </div>
+        <div class="view-group inline-row">
+          <label>刷取战场：</label>
+          <div class="view-value">{{ bossNumText }}</div>
+        </div>
+        <div class="view-group full-row" v-if="config.autoStygianOnslaught?.specifyResinUse">
+          <label>树脂使用顺序：</label>
+          <div class="view-value">{{ stygianPhysicalText }}</div>
+        </div>
+      </template>
+
+      <!-- Boss 摘要 -->
+      <template v-else-if="config.runType === runTypes[3]">
+        <div class="view-group inline-row">
+          <label>Boss 名称：</label>
+          <div class="view-value">{{ config.autoBoss?.bossName || '未选择' }}</div>
+        </div>
+        <div class="view-group inline-row">
+          <label>队伍名称：</label>
+          <div class="view-value">{{ config.autoBoss?.teamName || '默认队伍' }}</div>
+        </div>
+        <div class="view-group inline-row">
+          <label>讨伐次数：</label>
+          <div class="view-value">
+            {{ config.autoBoss?.specifyRunCount ? (config.autoBoss?.runCount ?? 1) + ' 次' : '刷至树脂耗尽' }}
+          </div>
+        </div>
+      </template>
+    </div>
     <div class="config-btn">
       <button class="btn danger" @click="emit('remove')">🗑️ 删除</button>
       <button class="btn btn-submit" @click="emit('copy')">拷贝一份</button>
@@ -205,42 +205,96 @@ const bossNumText = computed(() =>
 }
 
 /* 展示态只读行：label + 白色值盒（沿用编辑态输入框观感） */
-.view-group {
-  margin-bottom: 8px;
+/* 展示态只读行：压缩高度，仅展示，不占用大量页面空间 */
+.view-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px 8px; // 行间距、列间距
+  width: 100%;
 
-  label {
-    display: block;
-    font-size: 0.9rem;
-    color: #606266;
-    margin-bottom: 4px;
+  // 窄屏自动切回单列
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+    gap: 3px 0;
   }
 
-  .view-value {
-    padding: 8px 12px;
-    border: 1px solid #dcdfe6;
-    border-radius: 6px;
-    background: #fff;
-    color: #333;
-    font-size: 1rem;
-    min-height: 32px;
-    display: flex;
-    align-items: center;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-
-    &.narrow {
-      width: 40%;
+  .view-group {
+    &.full-row {
+      grid-column: 1 / -1;
+    }
+    &.full-inline-row {
+      grid-column: 1 / -1; /* 跨满两列 */
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 6px;
+      label {
+        display: inline;
+        margin-bottom: 0;
+        flex-shrink: 0;
+      }
+      .view-value {
+        flex: 1;
+      }
+    }
+    // ===== 新增 inline‑row：label 和 value 同行（用于执行顺序）=====
+    &.inline-row {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 6px;
+      label {
+        display: inline;
+        margin-bottom: 0;
+        flex-shrink: 0;
+      }
+      .view-value {
+        flex: 1;
+      }
+    }
+    margin-bottom: 0; // 放到 grid 里，取消原来的 margin-bottom，交给 gap 控制
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: #606266;
+      margin-bottom: 2px;
+      line-height: 1.2;
+    }
+    .view-value {
+      padding: 3px 8px;
+      border: 1px solid #dcdfe6;
+      border-radius: 4px;
+      background: #fff;
+      color: #333;
+      font-size: 0.85rem;
+      min-height: unset;
+      height: auto;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
   }
+
+
 }
 
 /* 状态徽章：沿用开关药丸观感的静态 chip */
 .view-badges {
+  // 徽章栏：单独占满整行，跨两列
+  &.full-row {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 0;
+    flex-wrap: wrap;
+  }
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
+  gap: 6px;
+  margin-bottom: 4px;
 
   .view-badge {
     padding: 2px 10px;
@@ -311,32 +365,28 @@ const bossNumText = computed(() =>
 }
 
 /* 响应式设计 */
+/* 响应式设计 */
 @media (max-width: 768px) {
   .view-group {
-    margin-bottom: 6px;
-
+    margin-bottom: 3px;
     label {
-      font-size: 0.85rem;
+      font-size: 0.78rem;
     }
-
     .view-value {
-      padding: 7px 10px;
-      font-size: 0.9rem;
+      padding: 2px 6px;
+      font-size: 0.8rem;
     }
   }
 }
-
 @media (max-width: 480px) {
   .view-group {
-    margin-bottom: 5px;
-
+    margin-bottom: 2px;
     label {
-      font-size: 0.8rem;
+      font-size: 0.75rem;
     }
-
     .view-value {
-      padding: 6px 9px;
-      font-size: 0.85rem;
+      padding: 2px 5px;
+      font-size: 0.78rem;
     }
   }
 }
