@@ -382,7 +382,7 @@ const handleLoadConfig = () => {
 }
 
 .control-card {
-  width: 230px;
+  width: 160px;
   max-height: 42px;
   display: flex;
   align-items: center;
