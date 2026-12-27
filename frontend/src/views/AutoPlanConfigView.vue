@@ -1497,6 +1497,16 @@ h2 {
   max-width: 100%;
 
   margin: 15px;
+
+  /* 统一宽度：配置卡片与占位卡片固定为同一宽度 */
+  > :deep(.config-item),
+  > .add-config-placeholder {
+    flex: 0 0 300px;
+    width: 300px;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
 }
 
 /* 选中数统计徽章 */
@@ -1651,6 +1661,13 @@ h2 {
     gap: 15px;
     padding: 12px 8px;
     margin: 12px;
+
+    /* 小屏统一占满整行 */
+    > :deep(.config-item),
+    > .add-config-placeholder {
+      flex-basis: 100%;
+      width: 100%;
+    }
   }
 
   .fixed-trigger {
