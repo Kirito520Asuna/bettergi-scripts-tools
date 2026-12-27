@@ -1485,7 +1485,7 @@ h2 {
 .config-list {
   display: flex;
   flex-wrap: wrap;
-  /* 行高按卡片内容自适应：不再让唯一的 flex 行被拉伸到整个列表高度，卡片高度约为原来的 1/2 */
+  /* 高度自适应：行高由卡片内容决定，不再被拉伸到整个列表高度 */
   align-content: flex-start;
   align-items: stretch;
   gap: 20px;
@@ -1801,7 +1801,7 @@ h2 {
 .add-config-placeholder {
   min-width: 280px;
   max-width: 300px;
-  min-height: 360px; /* 与压缩后的配置卡片保持同一行高 */
+  /* 不设固定最小高度：随同行最高的配置卡片自适应拉伸 */
   padding: 20px;
   display: flex;
   flex-direction: column;
