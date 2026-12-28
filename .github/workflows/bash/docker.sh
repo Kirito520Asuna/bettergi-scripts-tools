@@ -112,6 +112,19 @@ fi
 }
 createDockerfile(){
 local java_version=$1
+local jar_version=$2
+local jar_name=${3:-"bgi-tools"}
+local run_jar_name="${jar_name}"
+local project=$4
+local base_work_path="/home/runner/work"
+local work_path="${base_work_path}/${project}/${project}"
+
+if [ -f "$jar_version" ]; then
+  run_jar_name="${jar_name}-${jar_version}"
+fi
+if [ -f "$project" ]; then
+    run_jar_name="${work_path}/${run_jar_name}"
+fi
 local DOCKER_FILE_NAME="Dockerfile"
 if [ -f "$DOCKER_FILE_NAME" ]; then
   echo "$DOCKER_FILE_NAME already exists"
@@ -133,8 +146,8 @@ RUN apt-get update && \
 
 RUN chmod 777 /tmp
 
-COPY *.jar app.jar
-ENTRYPOINT ["java","-jar","app.jar"]
+COPY ${run_jar_name}.jar ${jar_name}.jar
+ENTRYPOINT ["java","-jar","${jar_name}.jar"]
 EOF
   if [ -f "$DOCKER_FILE_NAME" ]; then
     echo "📄 创建 $DOCKER_FILE_NAME 完成"
