@@ -1782,15 +1782,23 @@ const editPlanGlobalInfo = async (show = true) => {
       />
 
       <div class="content-area">
-        <div class="selected-count-badge" v-if="multiSelectEnabled">
-          选中数：{{ selectedCount }} / {{ totalCount }}
+
+        <div class="badge-container">
+          <div class="badge-left-group">
+            <div class="selected-count-badge" v-if="multiSelectEnabled">
+              选中数：{{ selectedCount }} / {{ totalCount }}
+            </div>
+            <div class="filtered-count-badge" v-if="filterEnabled">
+              已过滤：{{ filteredCount }} / {{ totalCount }}
+            </div>
+          </div>
+          <div class="badge-right-group">
+            <div class="enabled-count-badge">
+              启用数：{{ enabledCount }} / {{ totalCount }}
+            </div>
+          </div>
         </div>
-        <div class="filtered-count-badge" v-if="filterEnabled">
-          已过滤：{{ filteredCount }} / {{ totalCount }}
-        </div>
-        <div class="enabled-count-badge">
-          启用数：{{ enabledCount }} / {{ totalCount }}
-        </div>
+
         <div class="config-list">
           <PageLoading v-if="isLoading" :loading="isLoading"/>
           <ConfigCard v-else
@@ -2021,53 +2029,61 @@ h2 {
   }
 }
 
-/* 选中数统计徽章 */
-.selected-count-badge {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  background: rgba(0, 3, 255, 0.9);
-  color: #ffffff;
-  padding: 8px 16px;
-  border-radius: 20px;
-  font-size: 0.9rem;
-  font-weight: 600;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-  backdrop-filter: blur(10px);
+/* ========= badge-container 左右两端对齐美化 ========= */
+.badge-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 16px;
+  position: relative;
   z-index: 10;
-}
+  justify-content: space-between; /* 左右两端推开 */
+  align-items: center; /* 垂直居中 */
 
-/* 已过滤统计徽章（居中） */
-.filtered-count-badge {
-  position: absolute;
-  top: 10px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: rgba(255, 130, 0, 0.9);
-  color: #ffffff;
-  padding: 8px 16px;
-  border-radius: 20px;
-  font-size: 0.9rem;
-  font-weight: 600;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-  backdrop-filter: blur(10px);
-  z-index: 10;
-}
+  .badge-left-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+  }
+  .badge-right-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+  }
 
-/* 启用数统计徽章 */
-.enabled-count-badge {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  background: rgba(64, 158, 255, 0.9);
-  color: white;
-  padding: 8px 16px;
-  border-radius: 20px;
-  font-size: 0.9rem;
-  font-weight: 600;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-  backdrop-filter: blur(10px);
-  z-index: 10;
+  > div > div {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #ffffff;
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    transition: transform 0.24s ease, box-shadow 0.24s ease;
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+    }
+  }
+
+  .selected-count-badge {
+    background: rgba(0, 3, 255, 0.65);
+  }
+  .filtered-count-badge {
+    background: rgba(255, 130, 0, 0.65);
+  }
+  .enabled-count-badge {
+    background: rgba(64, 158, 255, 0.65);
+  }
 }
 
 /* 右侧固定触发按钮 */
@@ -2237,6 +2253,19 @@ h2 {
       padding: 14px 18px;
     }
   }
+
+  .badge-container {
+    gap:8px;
+    padding: 8px 10px;
+    .badge-left-group,
+    .badge-right-group {
+      gap:8px;
+    }
+    > div > div {
+      padding: 6px 12px;
+      font-size: 0.8rem;
+    }
+  }
 }
 
 @media (max-width: 480px) {
@@ -2331,6 +2360,23 @@ h2 {
       padding: 12px 16px;
     }
   }
+
+  .badge-container {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 8px;
+
+    .badge-left-group,
+    .badge-right-group {
+      justify-content: center;
+    }
+    > div > div {
+      flex: 1;
+      min-width: 110px;
+      text-align:center;
+    }
+  }
 }
 </style>
 <style lang="scss">
@@ -2409,14 +2455,14 @@ h2 {
   .add-config-placeholder {
     min-width: 100%;
     min-height: 200px;
-  }
 
-  .add-config-placeholder .placeholder-icon {
-    font-size: 2.5rem;
-  }
+    .placeholder-icon {
+      font-size: 2.5rem;
+    }
 
-  .add-config-placeholder .placeholder-text {
-    font-size: 1rem;
+    .placeholder-text {
+      font-size: 1rem;
+    }
   }
 }
 
