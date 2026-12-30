@@ -468,6 +468,25 @@ const defaultConfig = {
     timeout: 240,
   }
 }
+// 将配置与默认结构逐层合并：缺失/为 null 的对象与字段用默认值补齐，已存在的值（含数组）保持原样。
+// 后端云端返回的配置只包含当前 runType 对应的 auto* 子对象，缺失其余子对象时编辑弹窗切换 runType 会渲染报错。
+const mergeConfigDefaults = (defaults, config) => {
+  if (Array.isArray(defaults)) {
+    return Array.isArray(config) ? config : JSON.parse(JSON.stringify(defaults))
+  }
+  if (defaults && typeof defaults === 'object') {
+    const source = config && typeof config === 'object' && !Array.isArray(config) ? config : {}
+    const merged = {}
+    Object.keys(defaults).forEach((key) => {
+      merged[key] = mergeConfigDefaults(defaults[key], source[key])
+    })
+    Object.keys(source).forEach((key) => {
+      if (!(key in merged)) merged[key] = source[key]
+    })
+    return merged
+  }
+  return config === undefined ? defaults : config
+}
 // 新增一条空白配置
 const addConfig = (config = undefined) => {
   let newConfig;
@@ -505,7 +524,8 @@ const openConfigEdit = (config, index) => {
   editingTarget.value = config
   editingIsNew.value = false
   editingIndex.value = index
-  editingConfig.value = JSON.parse(JSON.stringify(config))
+  // 云端/旧数据可能缺少其它 runType 的 auto* 子对象，用默认结构补齐后再编辑
+  editingConfig.value = mergeConfigDefaults(defaultConfig, JSON.parse(JSON.stringify(config)))
   showConfigEditDialog.value = true
 }
 /**
