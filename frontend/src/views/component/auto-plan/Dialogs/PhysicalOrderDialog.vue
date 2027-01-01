@@ -57,7 +57,7 @@ const visible = defineModel({type: Boolean, default: false})
 
 <style scoped lang="scss">
 @use "@scss/auto-plan/section-theme" as *;
-
+@use '@scss/common/common-theme' as *;
 /* 隐藏所有滚动条，但保持可滚动功能 */
 * {
   -ms-overflow-style: none !important;
@@ -171,7 +171,7 @@ const visible = defineModel({type: Boolean, default: false})
   }
 }
 
-@include auto-plan-switch;
+@include common-switch;
 
 .dialog-actions {
   display: flex;

@@ -139,7 +139,7 @@ const visible = defineModel({type: Boolean, default: false})
 </script>
 <style scoped lang="scss">
 @use "@scss/auto-plan/section-theme" as *;
-
+@use '@scss/common/common-theme' as *;
 /* 隐藏所有滚动条，但保持可滚动功能 */
 * {
   -ms-overflow-style: none !important;
@@ -265,8 +265,8 @@ const visible = defineModel({type: Boolean, default: false})
   }
 }
 
-@include auto-plan-section-form;
-@include auto-plan-switch;
+@include common-form-group;
+@include common-switch;
 
 .form-group {
   select,

@@ -8,11 +8,11 @@
       class="global-info-dialog config-edit-sub-dialog"
   >
     <div class="dialog-content" v-if="info">
-      <div class="form-group">
+      <div class="form-group global-title">
         <label>UID:</label>
         <span class="uid-value">{{ info.uid }}</span>
       </div>
-      <div class="form-group switch">
+      <div class="form-group global-common">
         <el-tooltip content="培养计划" placement="top">
           <el-switch
               class="switch-common"
@@ -42,7 +42,8 @@
               inline-prompt
           />
         </el-tooltip>
-
+      </div>
+      <div class="form-group global-common">
         <el-tooltip content="循环体力" placement="top">
           <el-switch
               class="switch-common"
@@ -52,8 +53,7 @@
               inline-prompt
           />
         </el-tooltip>
-      </div>
-      <div class="form-group">
+
         <el-tooltip content="圣遗物" placement="top">
           <el-switch
               class="switch-common"
@@ -69,7 +69,6 @@
         <label>圣遗物空间检查设置剩余阈值:</label>
         <el-input-number v-model="info.holyRelicJson.threshold_count" :min="1" :max="999999999"/>
       </div>
-
     </div>
     <template #footer>
     <span class="dialog-footer">
@@ -85,7 +84,7 @@
 <script setup>
 import {watch} from "vue";
 
-const props =defineProps({
+const props = defineProps({
   /** UID 全局信息（reactive 对象，直接修改 cultivate 字段） */
   info: {type: Object, default: null},
 })
@@ -119,7 +118,12 @@ watch(
 
 <style scoped lang="scss">
 @use "@scss/auto-plan/section-theme" as *;
+@use '@scss/common/common-theme' as *;
 
+@include common-view-grid;
+@include common-view-badges;
+@include common-form-group;
+@include common-switch;
 /* 隐藏所有滚动条，但保持可滚动功能 */
 * {
   -ms-overflow-style: none !important;
@@ -136,8 +140,6 @@ watch(
   padding: 2px 0;
 }
 
-@include auto-plan-section-form;
-@include auto-plan-switch;
 
 .form-group {
   margin-bottom: 12px;
@@ -146,10 +148,40 @@ watch(
     margin-top: 4px;
     margin-bottom: 4px;
   }
+
+  &.global-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    label {
+      margin-bottom: 0;
+      white-space: nowrap;
+    }
+    .uid-value {
+      flex: 1;
+    }
+  }
+
+  &.global-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  &.global-common {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
 }
 
 .uid-value {
-  @include auto-plan-value-box;
+  @include value-box;
   font-family: 'Consolas', 'Monaco', monospace;
   font-weight: 600;
   cursor: default;

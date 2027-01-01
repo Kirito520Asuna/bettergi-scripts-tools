@@ -142,6 +142,9 @@ const bossNumText = computed(() =>
 )
 </script>
 <style scoped lang="scss">
+@use '@scss/common/common-theme' as *;
+@include common-view-grid;
+@include common-view-badges;
 /* 隐藏所有滚动条，但保持可滚动功能 */
 * {
   -ms-overflow-style: none !important;
@@ -194,6 +197,7 @@ const bossNumText = computed(() =>
   }
 }
 
+/*
 .view-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -220,10 +224,10 @@ const bossNumText = computed(() =>
 
     .view-value {
       padding: 2px 7px;
-      /* 边框改柔和灰蓝，替代生硬#dcdfe6 */
+      !* 边框改柔和灰蓝，替代生硬#dcdfe6 *!
       border: 1px solid #cbd5e1;
       border-radius: 5px;
-      background: #f8fafc; /* 不是纯白，浅灰底色，层次感更强 */
+      background: #f8fafc; !* 不是纯白，浅灰底色，层次感更强 *!
       color: #1e293b;
       font-size: 0.82rem;
       min-height: unset;
@@ -233,7 +237,7 @@ const bossNumText = computed(() =>
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      /* 微弱内阴影，模拟只读输入框质感 */
+      !* 微弱内阴影，模拟只读输入框质感 *!
       box-shadow: inset 0 1px 2px rgba(0,0,0,0.04);
       transition: background 0.2s ease;
 
@@ -279,10 +283,9 @@ const bossNumText = computed(() =>
       }
     }
   }
-}
-
+}*/
 /* 状态徽章 */
-.view-badges {
+/*.view-badges {
   &.full-row {
     grid-column: 1 / -1;
     display: flex;
@@ -308,7 +311,7 @@ const bossNumText = computed(() =>
       background: #3b82f6;
     }
   }
-}
+}*/
 
 /* 按钮容器，压缩高度 */
 .config-btn {
@@ -359,8 +362,8 @@ const bossNumText = computed(() =>
     transform: scale(1.03);
   }
 }
-
-/* 移动端：移除多余margin‑bottom，grid已经控制间距 */
+/*
+!* 移动端：移除多余margin‑bottom，grid已经控制间距 *!
 @media (max-width: 768px) {
   .view-group {
     margin-bottom: 0;
@@ -384,5 +387,5 @@ const bossNumText = computed(() =>
       font-size: 0.78rem;
     }
   }
-}
+}*/
 </style>

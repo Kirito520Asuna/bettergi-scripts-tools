@@ -65,6 +65,7 @@ const emit = defineEmits(['open-physical'])
 
 <style scoped lang="scss">
 @use "@scss/auto-plan/section-theme" as *;
+@use '@scss/common/common-theme' as *;
 
 /* 隐藏所有滚动条，但保持可滚动功能 */
 * {
@@ -78,11 +79,11 @@ const emit = defineEmits(['open-physical'])
   height: 0 !important;
 }
 
-@include auto-plan-section-form;
-@include auto-plan-switch;
+@include common-form-group;
+@include common-switch;
 
 .physical-display {
-  @include auto-plan-value-box;
+  @include value-box;
 }
 
 @media (max-width: 768px) {
