@@ -65,9 +65,25 @@ public class AutoPlanController {
                         throw new GlobalException("UID不能为空");
                     }
                     Boolean cultivate = Boolean.TRUE.equals(info.cultivate());
-                    return new AutoPlanUidGlobalConfig(uid, cultivate);
+                   return AutoPlanUidGlobalConfig.builder()
+                            .uid(uid)
+                            .cultivate(cultivate)
+                            .checkStygianOnslaught(info.checkStygianOnslaught())
+                            .checkHolyRelic(info.checkHolyRelic())
+                            .holyRelicJson(info.holyRelicJson())
+                            .cyclePlan(info.cyclePlan())
+                            .retryCount(info.retryCount())
+                            .excludeRunException(info.excludeRunException())
+                            .build();
                 },
-                info -> new UidGlobalInfo(info.getUid(), info.getCultivate())
+                info -> {
+                    UidGlobalInfo globalInfo = new UidGlobalInfo(
+                            info.getUid(), info.getCultivate(), info.getCheckStygianOnslaught(),
+                            info.getCheckHolyRelic(), info.getHolyRelicJson(), info.getCyclePlan(),
+                            info.getRetryCount(), info.getExcludeRunException()
+                    );
+                    return globalInfo;
+                }
         );
         // 注册转换
         ClassConvert.register(AutoPlan.class,AutoPlanConfig.class,

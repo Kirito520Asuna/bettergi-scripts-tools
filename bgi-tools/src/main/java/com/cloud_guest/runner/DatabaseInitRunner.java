@@ -5,6 +5,7 @@ import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.cloud_guest.entitys.ClassConvert;
 import com.cloud_guest.entitys.pojo.AutoPlanConfig;
+import com.cloud_guest.entitys.pojo.AutoPlanUidGlobalConfig;
 import com.cloud_guest.entitys.pojo.UidInfoConfig;
 import com.cloud_guest.entitys.vo.AutoPlanVo;
 import com.cloud_guest.service.AutoPlanService;
@@ -151,46 +152,98 @@ public class DatabaseInitRunner {
                                 )
                         )
                 )
-        ),
-                autoPlanSQL = new SqlTable(
-                        AutoPlanConfig.TABLE_NAME,
-                        List.of(
-                                new SqlColumn(
-                                        AutoPlanConfig.COL_JSON, AutoPlanConfig.REMARK_COL_JSON,
-                                        List.of(
-                                                new DbSqlType(SQLite, "TEXT", "NULL"),
-                                                new DbSqlType(MySQL, "TEXT", "NULL"),
-                                                new DbSqlType(PostgreSQL, "TEXT", "NULL")
-                                        )
-                                ),
-                                new SqlColumn(
-                                        AutoPlanConfig.COL_AUTO_BOSS, AutoPlanConfig.REMARK_COL_AUTO_BOSS,
-                                        List.of(
-                                                new DbSqlType(SQLite, "TEXT", "NULL"),
-                                                new DbSqlType(MySQL, "TEXT", "NULL"),
-                                                new DbSqlType(PostgreSQL, "TEXT", "NULL")
-                                        )
-                                ),
-                                new SqlColumn(
-                                        AutoPlanConfig.COL_RECORD, AutoPlanConfig.REMARK_COL_RECORD,
-                                        List.of(
-                                                new DbSqlType(SQLite, "INTEGER", "0"),
-                                                new DbSqlType(MySQL, "TINYINT(1)", "1"),
-                                                new DbSqlType(PostgreSQL, "BOOLEAN", "false")
-                                        )
-                                ),
-                                new SqlColumn(
-                                        AutoPlanConfig.COL_CULTIVATE, AutoPlanConfig.REMARK_COL_CULTIVATE,
-                                        List.of(
-                                                new DbSqlType(SQLite, "INTEGER", "0"),
-                                                new DbSqlType(MySQL, "TINYINT(1)", "0"),
-                                                new DbSqlType(PostgreSQL, "BOOLEAN", "false")
-                                        )
+        );
+        sqlTableList.add(uidSQL);
+        SqlTable autoPlanSQL = new SqlTable(AutoPlanConfig.TABLE_NAME,
+                List.of(
+                        new SqlColumn(
+                                AutoPlanConfig.COL_JSON, AutoPlanConfig.REMARK_COL_JSON,
+                                List.of(
+                                        new DbSqlType(SQLite, "TEXT", "NULL"),
+                                        new DbSqlType(MySQL, "TEXT", "NULL"),
+                                        new DbSqlType(PostgreSQL, "TEXT", "NULL")
+                                )
+                        ),
+                        new SqlColumn(
+                                AutoPlanConfig.COL_AUTO_BOSS, AutoPlanConfig.REMARK_COL_AUTO_BOSS,
+                                List.of(
+                                        new DbSqlType(SQLite, "TEXT", "NULL"),
+                                        new DbSqlType(MySQL, "TEXT", "NULL"),
+                                        new DbSqlType(PostgreSQL, "TEXT", "NULL")
+                                )
+                        ),
+                        new SqlColumn(
+                                AutoPlanConfig.COL_RECORD, AutoPlanConfig.REMARK_COL_RECORD,
+                                List.of(
+                                        new DbSqlType(SQLite, "INTEGER", "0"),
+                                        new DbSqlType(MySQL, "TINYINT(1)", "1"),
+                                        new DbSqlType(PostgreSQL, "BOOLEAN", "false")
+                                )
+                        ),
+                        new SqlColumn(
+                                AutoPlanConfig.COL_CULTIVATE, AutoPlanConfig.REMARK_COL_CULTIVATE,
+                                List.of(
+                                        new DbSqlType(SQLite, "INTEGER", "0"),
+                                        new DbSqlType(MySQL, "TINYINT(1)", "0"),
+                                        new DbSqlType(PostgreSQL, "BOOLEAN", "false")
                                 )
                         )
-                );
-        sqlTableList.add(uidSQL);
+                )
+        );
         sqlTableList.add(autoPlanSQL);
+        SqlTable autoPlanUidGlobalConfig = new SqlTable(AutoPlanUidGlobalConfig.TABLE_NAME,
+                List.of(
+                        new SqlColumn(AutoPlanUidGlobalConfig.COL_STYGIAN_ONSLAUGHT, AutoPlanUidGlobalConfig.REMARK_STYGIAN_ONSLAUGHT,
+                                List.of(
+                                        new DbSqlType(SQLite, "INTEGER", "0"),
+                                        new DbSqlType(MySQL, "TINYINT(1)", "0"),
+                                        new DbSqlType(PostgreSQL, "BOOLEAN", "false")
+                                )
+                        ),
+                        new SqlColumn(AutoPlanUidGlobalConfig.COL_HOLY_RELIC, AutoPlanUidGlobalConfig.REMARK_HOLY_RELIC,
+                                List.of(
+                                        new DbSqlType(SQLite, "INTEGER", "0"),
+                                        new DbSqlType(MySQL, "TINYINT(1)", "0"),
+                                        new DbSqlType(PostgreSQL, "BOOLEAN", "false")
+                                )
+                        ),
+
+                        new SqlColumn(AutoPlanUidGlobalConfig.COL_HOLY_RELIC_JSON, AutoPlanUidGlobalConfig.REMARK_HOLY_RELIC_JSON,
+                                List.of(
+                                        new DbSqlType(SQLite, "TEXT", "NULL"),
+                                        new DbSqlType(MySQL, "TEXT", "NULL"),
+                                        new DbSqlType(PostgreSQL, "TEXT", "NULL")
+                                )
+
+                        ),
+                        new SqlColumn(AutoPlanUidGlobalConfig.COL_RETRY_COUNT, AutoPlanUidGlobalConfig.REMARK_RETRY_COUNT,
+                                List.of(
+                                        new DbSqlType(SQLite, "INTEGER", "3"),
+                                        new DbSqlType(MySQL, "INT", "3"),
+                                        new DbSqlType(PostgreSQL, "INT", "3")
+                                )
+
+                        ),
+
+                        new SqlColumn(AutoPlanUidGlobalConfig.COL_CYCLE_PLAN, AutoPlanUidGlobalConfig.REMARK_CYCLE_PLAN,
+                                List.of(
+                                        new DbSqlType(SQLite, "INTEGER", "0"),
+                                        new DbSqlType(MySQL, "TINYINT(1)", "0"),
+                                        new DbSqlType(PostgreSQL, "BOOLEAN", "false")
+                                )
+                        ),
+
+                        new SqlColumn(AutoPlanUidGlobalConfig.COL_EXCLUDE_RUN_EXCEPTION, AutoPlanUidGlobalConfig.REMARK_EXCLUDE_RUN_EXCEPTION,
+                                List.of(
+                                        new DbSqlType(SQLite, "INTEGER", "0"),
+                                        new DbSqlType(MySQL, "TINYINT(1)", "0"),
+                                        new DbSqlType(PostgreSQL, "BOOLEAN", "false")
+                                )
+                        )
+
+                )
+        );
+        sqlTableList.add(autoPlanUidGlobalConfig);
         //=================================================================================================================
         Map<String, List<ColumnSql>> SqlScriptMap = Maps.newLinkedHashMap();
         List<ColumnSql> SQLiteScripts = CollUtil.newArrayList(),
@@ -262,14 +315,17 @@ public class DatabaseInitRunner {
     }
 
     // ===================== 新增：元数据判断方法 =====================
+
     /**
      * 判断表是否存在
      */
     private boolean isTableExist(String dbType, String tableName) {
         String sql = switch (dbType) {
             case SQLite -> "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?";
-            case PostgreSQL -> "SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = current_schema() AND TABLE_NAME = ? LIMIT 1";
-            default -> "SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? LIMIT 1";
+            case PostgreSQL ->
+                    "SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = current_schema() AND TABLE_NAME = ? LIMIT 1";
+            default ->
+                    "SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? LIMIT 1";
         };
 
         try {
@@ -443,7 +499,8 @@ public class DatabaseInitRunner {
                 totalUpdated += updated.size();
             }
         }
-        if (totalUpdated > 0) log.info("数据兼容性迁移耗时: {} ms，更新记录数: {}", System.currentTimeMillis() - start, totalUpdated);
+        if (totalUpdated > 0)
+            log.info("数据兼容性迁移耗时: {} ms，更新记录数: {}", System.currentTimeMillis() - start, totalUpdated);
     }
 
     /**

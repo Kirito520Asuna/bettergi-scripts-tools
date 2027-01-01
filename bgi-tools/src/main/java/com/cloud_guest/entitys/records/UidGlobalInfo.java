@@ -14,5 +14,17 @@ public record UidGlobalInfo(
         @NotBlank(message = "UID不能为空")
         String uid,
         @Schema(description = "是否启用培养计划")
-        Boolean cultivate) {
-}
+        Boolean cultivate,
+        @Schema(description = "启用幽境检查")
+        Boolean checkStygianOnslaught,
+        @Schema(description = "启用圣遗物检查")
+        Boolean checkHolyRelic,
+        @Schema(description = "启用圣遗物检查")
+        String holyRelicJson,
+        @Schema(description = "启用循环计划")
+        Boolean cyclePlan,
+        @Schema(description = "重试次数")
+        Integer retryCount,
+        @Schema(description = "是否排除运行异常")
+        Boolean excludeRunException
+) { }
