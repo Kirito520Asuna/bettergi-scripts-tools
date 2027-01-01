@@ -13,7 +13,7 @@
         <span class="uid-value">{{ info.uid }}</span>
       </div>
       <div class="form-group switch">
-        <el-tooltip content="启用培养计划" placement="top">
+        <el-tooltip content="培养计划" placement="top">
           <el-switch
               class="switch-common"
               v-model="info.cultivate"
@@ -22,7 +22,54 @@
               inline-prompt
           />
         </el-tooltip>
+
+        <el-tooltip content="幽境" placement="top">
+          <el-switch
+              class="switch-common"
+              v-model="info.checkStygianOnslaught"
+              active-text="启用幽境检查"
+              inactive-text="关闭幽境检查"
+              inline-prompt
+          />
+        </el-tooltip>
+
+        <el-tooltip content="运行异常" placement="top">
+          <el-switch
+              class="switch-common"
+              v-model="info.excludeRunException"
+              active-text="忽悠运行异常"
+              inactive-text="启用运行异常"
+              inline-prompt
+          />
+        </el-tooltip>
+
+        <el-tooltip content="循环体力" placement="top">
+          <el-switch
+              class="switch-common"
+              v-model="info.cyclePlan"
+              active-text="启用循环体力"
+              inactive-text="关闭循环体力"
+              inline-prompt
+          />
+        </el-tooltip>
       </div>
+      <div class="form-group">
+        <el-tooltip content="圣遗物" placement="top">
+          <el-switch
+              class="switch-common"
+              v-model="info.checkHolyRelic"
+              active-text="启用圣遗物检查"
+              inactive-text="关闭圣遗物检查"
+              inline-prompt
+              @change="onHolyRelicChange"
+          />
+        </el-tooltip>
+      </div>
+      <div class="form-group" v-if="info.checkHolyRelic">
+        <label>圣遗物空间检查设置剩余阈值:</label>
+        <el-input-number v-model="info.holyRelicJson.threshold_count" :min="1" :max="999999999"/>
+      </div>
+
     </div>
     <template #footer>
     <span class="dialog-footer">
@@ -36,12 +83,38 @@
 </template>
 
 <script setup>
-defineProps({
+import {watch} from "vue";
+
+const props =defineProps({
   /** UID 全局信息（reactive 对象，直接修改 cultivate 字段） */
   info: {type: Object, default: null},
 })
 const emit = defineEmits(['confirm'])
 const visible = defineModel({type: Boolean, default: false})
+const onHolyRelicChange = (enable) => {
+  if (!props.info) return
+  if (enable && !props.info.holyRelicJson) {
+    props.info.holyRelicJson = {
+      threshold_count: 20
+    }
+  }
+}
+
+// 监听圣遗物开关变化
+watch(
+    () => props.info?.checkHolyRelic,
+    (val) => {
+      if (val) {
+        // 开启时，如果 holyRelicJson 不存在，初始化默认结构
+        if (!props.info.holyRelicJson) {
+          props.info.holyRelicJson = {
+            threshold_count: 20 // 你想要的默认阈值
+          }
+        }
+      }
+      // 关闭时不删除，保留上次填写的值，交互更友好
+    }
+)
 </script>
 
 <style scoped lang="scss">

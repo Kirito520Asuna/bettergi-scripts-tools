@@ -37,7 +37,8 @@ public class AutoPlanUidGlobalConfig extends BaseEntity {
     private Boolean checkHolyRelic;
     @TableField(value = COL_HOLY_RELIC_JSON)
     @Schema(description = REMARK_HOLY_RELIC_JSON)
-    private String holyRelicJson;
+    @Builder.Default
+    private String holyRelicJson="{\"threshold_count\":10}";
     @TableField(value = COL_CYCLE_PLAN)
     @Schema(description = REMARK_CYCLE_PLAN)
     private Boolean cyclePlan;

@@ -69,6 +69,7 @@ export async function getUidGlobalInfo(uid) {
     if (code !== 200) {
         ElMessage.error("加载失败")
     }
+    data.holyRelicJson = data.holyRelicJson?{threshold_count:3}:JSON.parse(data.holyRelicJson)
     return data;
 }
 
@@ -77,10 +78,22 @@ export async function getUidGlobalInfo(uid) {
  * @param json
  * @returns {Promise<any>}
  */
-export async function postUidGlobalInfo(json = {uid: "", cultivate: false}) {
+export async function postUidGlobalInfo(json = {uid: "", cultivate: false,}) {
+    //{
+    //   "uid": "1",
+    //   "cultivate": true,
+    //   "checkStygianOnslaught": false,
+    //   "checkHolyRelic": false,
+    //   "holyRelicJson": null,
+    //   "cyclePlan": false,
+    //   "retryCount": 3,
+    //   "excludeRunException": false
+    // }
     const {code, data} = await AutoJwt.post('/jwt/auto/plan/uid/global/info', {
         uid: json.uid,
-        cultivate: json.cultivate
+        cultivate: json.cultivate,
+        ...json,
+        holyRelicJson: json.holyRelicJson?null:JSON.stringify(json.holyRelicJson),
     })
     if (code !== 200) {
         ElMessage.error("加载失败")

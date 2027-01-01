@@ -48,7 +48,7 @@ const handleCloud = async (action) => {
   if (action === 'sync') await submitConfigToBackend()
   else if (action === 'load') {
     isLoading.value = true
-    try{
+    try {
       await findDomains()
     } finally {
       isLoading.value = false
@@ -695,6 +695,11 @@ watchEffect(
     {deep: true}
 )
 
+watch(
+    ()=>uid.value,
+    (uid)=>planUidGlobalInfo.value.uid=uid
+)
+
 /*
 // 初始化时至少有一条（可选）
 if (configs.value.length === 0) {
@@ -722,7 +727,8 @@ class AutoPlanConfigCodec {
     this.defaultConfig = defaultConfig
     this.domainTypes = Array.isArray(domainTypes) ? domainTypes : []
     this.runTypes = Array.isArray(runTypes) && runTypes.length >= 4 ? runTypes : runTypesDefault()
-    this.prepareConfig = typeof prepareConfig === 'function' ? prepareConfig : () => {}
+    this.prepareConfig = typeof prepareConfig === 'function' ? prepareConfig : () => {
+    }
   }
 
   // ==================== 分析：configs -> Json配置 / 语法key ====================
@@ -787,6 +793,7 @@ class AutoPlanConfigCodec {
       return json
     })
   }
+
   getFinalConfigsMapShow() {
     const finalConfigs = this.getFinalConfigs();
     if (this.getUid() !== "") {
@@ -796,6 +803,7 @@ class AutoPlanConfigCodec {
     }
     return finalConfigs
   }
+
   getFinalConfigsMap() {
     const finalConfigs = this.getFinalConfigs();
     if (this.getUid() !== "") {
@@ -805,6 +813,7 @@ class AutoPlanConfigCodec {
     }
     return finalConfigs
   }
+
   getFinalConfigsToKey() {
     let key = ""
 
@@ -908,343 +917,343 @@ class AutoPlanConfigCodec {
 
   // ==================== 反分析：Json配置 / 语法key -> configs ====================
 
-    isPlainObject(value) {
-      return value !== null && typeof value === 'object' && !Array.isArray(value)
-    }
+  isPlainObject(value) {
+    return value !== null && typeof value === 'object' && !Array.isArray(value)
+  }
 
-    deepClone(value) {
-      return JSON.parse(JSON.stringify(value))
-    }
+  deepClone(value) {
+    return JSON.parse(JSON.stringify(value))
+  }
 
-    toNumber(value, fallback) {
-      if (value === '' || value === null || value === undefined) return fallback
-      const n = Number(value)
-      return Number.isFinite(n) ? n : fallback
-    }
+  toNumber(value, fallback) {
+    if (value === '' || value === null || value === undefined) return fallback
+    const n = Number(value)
+    return Number.isFinite(n) ? n : fallback
+  }
 
-    toBoolean(value, fallback) {
-      if (typeof value === 'boolean') return value
-      if (value === 1 || value === '1' || value === 'true') return true
-      if (value === 0 || value === '0' || value === 'false') return false
-      return fallback
-    }
+  toBoolean(value, fallback) {
+    if (typeof value === 'boolean') return value
+    if (value === 1 || value === '1' || value === 'true') return true
+    if (value === 0 || value === '0' || value === 'false') return false
+    return fallback
+  }
 
-    stringOr(value, fallback) {
-      if (value === null || value === undefined) return fallback
-      return String(value)
-    }
+  stringOr(value, fallback) {
+    if (value === null || value === undefined) return fallback
+    return String(value)
+  }
 
-    stringOrFallback(value, fallback) {
-      if (value === null || value === undefined || value === '') return fallback
-      return String(value)
-    }
+  stringOrFallback(value, fallback) {
+    if (value === null || value === undefined || value === '') return fallback
+    return String(value)
+  }
 
   /**
    * 周日/限时材料值：JSON 与 key 中都是 1 起始的下标；兼容旧数据里的材料名字符串
    */
-    normalizeSundaySelectedValue(value) {
-      if (value === null || value === undefined || value === '') return undefined
-      if (typeof value === 'number') return value
-      const n = Number(value)
-      return Number.isFinite(n) ? n : value
-    }
+  normalizeSundaySelectedValue(value) {
+    if (value === null || value === undefined || value === '') return undefined
+    if (typeof value === 'number') return value
+    const n = Number(value)
+    return Number.isFinite(n) ? n : value
+  }
 
   /**
    * 规整树脂顺序数组：
    *  - rawList 缺省（undefined/null）时使用默认列表（默认开启状态）
    *  - rawList 为数组时按其条目重建（显式空数组表示全部关闭），缺失的默认项以关闭状态追加
    */
-    normalizePhysical(rawList, baseList, withCount) {
-      const base = Array.isArray(baseList) ? baseList : []
-      if (rawList === undefined || rawList === null) {
-        return base.map(item => {
-          const entry = {order: this.toNumber(item.order, 0), name: item.name, open: !!item.open}
-          if (withCount) entry.count = this.toNumber(item.count, 1)
-          return entry
-        })
-      }
-      const entries = Array.isArray(rawList) ? rawList : []
-      const result = []
-      const seen = new Set()
-      let maxOrder = -1
-      entries.forEach((item, index) => {
-        if (!this.isPlainObject(item) || !item.name || seen.has(item.name)) return
-        seen.add(item.name)
-        const order = this.toNumber(item.order, index)
-        if (order > maxOrder) maxOrder = order
-        const entry = {
-          order,
-          name: String(item.name),
-          open: this.toBoolean(item.open, true),
-        }
+  normalizePhysical(rawList, baseList, withCount) {
+    const base = Array.isArray(baseList) ? baseList : []
+    if (rawList === undefined || rawList === null) {
+      return base.map(item => {
+        const entry = {order: this.toNumber(item.order, 0), name: item.name, open: !!item.open}
         if (withCount) entry.count = this.toNumber(item.count, 1)
-        result.push(entry)
+        return entry
       })
-      let appendedOrder = Math.max(maxOrder + 1, result.length)
-      base.forEach(item => {
-        if (seen.has(item.name)) return
-        seen.add(item.name)
-        const entry = {order: appendedOrder++, name: item.name, open: false}
-        if (withCount) entry.count = this.toNumber(item.count, 1)
-        result.push(entry)
-      })
-      return result
     }
+    const entries = Array.isArray(rawList) ? rawList : []
+    const result = []
+    const seen = new Set()
+    let maxOrder = -1
+    entries.forEach((item, index) => {
+      if (!this.isPlainObject(item) || !item.name || seen.has(item.name)) return
+      seen.add(item.name)
+      const order = this.toNumber(item.order, index)
+      if (order > maxOrder) maxOrder = order
+      const entry = {
+        order,
+        name: String(item.name),
+        open: this.toBoolean(item.open, true),
+      }
+      if (withCount) entry.count = this.toNumber(item.count, 1)
+      result.push(entry)
+    })
+    let appendedOrder = Math.max(maxOrder + 1, result.length)
+    base.forEach(item => {
+      if (seen.has(item.name)) return
+      seen.add(item.name)
+      const entry = {order: appendedOrder++, name: item.name, open: false}
+      if (withCount) entry.count = this.toNumber(item.count, 1)
+      result.push(entry)
+    })
+    return result
+  }
 
   /**
    * 将一条原始配置（来自 JSON 或由语法key构造）合并默认值后输出完整的内部配置结构
    */
-    normalizeConfig(raw, index) {
-      const defaultConfig = this.defaultConfig
-      const domains = this.getDomains() || []
-      const runTypes = this.runTypes
-      const domainTypes = this.domainTypes
-      const label = index !== undefined ? `第 ${index + 1} 条配置` : '配置'
-      if (!this.isPlainObject(raw)) throw new Error(`${label}不是有效的配置对象`)
-      const [typeDomain, typeLeyLine, typeStygian, typeBoss] = runTypes
+  normalizeConfig(raw, index) {
+    const defaultConfig = this.defaultConfig
+    const domains = this.getDomains() || []
+    const runTypes = this.runTypes
+    const domainTypes = this.domainTypes
+    const label = index !== undefined ? `第 ${index + 1} 条配置` : '配置'
+    if (!this.isPlainObject(raw)) throw new Error(`${label}不是有效的配置对象`)
+    const [typeDomain, typeLeyLine, typeStygian, typeBoss] = runTypes
 
-      const runType = raw.runType === undefined || raw.runType === null || raw.runType === ''
-          ? defaultConfig.runType
-          : raw.runType
-      if (!runTypes.includes(runType)) {
-        throw new Error(`${label}的执行类型无效：${raw.runType}`)
-      }
-
-      const config = this.deepClone(defaultConfig)
-      // JSON 深拷贝会丢掉 undefined 字段，这里补回模板依赖的属性
-      config.selectedType = undefined
-      config.dayName = undefined
-
-      config.id = raw.id === null || raw.id === undefined || raw.id === '' ? undefined : raw.id
-      config.order = this.toNumber(raw.order, defaultConfig.order ?? 1)
-      config.days = Array.isArray(raw.days)
-          ? raw.days.map(d => Number(d)).filter(d => Number.isInteger(d) && d >= 0 && d <= 6)
-          : []
-      config.runType = runType
-      config.enable = this.toBoolean(raw.enable, defaultConfig.enable)
-      config.record = this.toBoolean(raw.record, defaultConfig.record)
-      config.cultivate = this.toBoolean(raw.cultivate, defaultConfig.cultivate)
-      if (raw.dayName !== undefined && raw.dayName !== null) config.dayName = raw.dayName
-
-      if (runType === typeDomain) {
-        const baseAuto = defaultConfig.autoDomain
-        const rawAuto = this.isPlainObject(raw.autoDomain) ? raw.autoDomain : {}
-        const domainName = rawAuto.domainName === null || rawAuto.domainName === undefined || rawAuto.domainName === ''
-            ? undefined
-            : String(rawAuto.domainName)
-        const autoDomain = {
-          physical: this.normalizePhysical(rawAuto.physical, baseAuto.physical, false),
-          domainName,
-          partyName: rawAuto.partyName === null || rawAuto.partyName === undefined ? undefined : String(rawAuto.partyName),
-          sundaySelectedValue: this.normalizeSundaySelectedValue(rawAuto.sundaySelectedValue),
-          sundaySelectedDomain: undefined,
-          domainRoundNum: this.toNumber(rawAuto.domainRoundNum, baseAuto.domainRoundNum ?? 1),
-        }
-        if (rawAuto.sundaySelectedName !== undefined && rawAuto.sundaySelectedName !== null) {
-          autoDomain.sundaySelectedName = rawAuto.sundaySelectedName
-        }
-        config.autoDomain = autoDomain
-      } else if (runType === typeLeyLine) {
-        const baseAuto = defaultConfig.autoLeyLineOutcrop
-        const rawAuto = this.isPlainObject(raw.autoLeyLineOutcrop) ? raw.autoLeyLineOutcrop : {}
-        config.autoLeyLineOutcrop = {
-          count: this.toNumber(rawAuto.count, baseAuto.count),
-          country: this.stringOrFallback(rawAuto.country, baseAuto.country),
-          leyLineOutcropType: this.stringOrFallback(rawAuto.leyLineOutcropType, baseAuto.leyLineOutcropType),
-          friendshipTeam: this.stringOr(rawAuto.friendshipTeam, baseAuto.friendshipTeam ?? ''),
-          team: this.stringOr(rawAuto.team, baseAuto.team ?? ''),
-          timeout: this.toNumber(rawAuto.timeout, baseAuto.timeout),
-          isGoToSynthesizer: this.toBoolean(rawAuto.isGoToSynthesizer, baseAuto.isGoToSynthesizer),
-          useFragileResin: this.toBoolean(rawAuto.useFragileResin, baseAuto.useFragileResin),
-          useTransientResin: this.toBoolean(rawAuto.useTransientResin, baseAuto.useTransientResin),
-        }
-      } else if (runType === typeStygian) {
-        const baseAuto = defaultConfig.autoStygianOnslaught
-        const rawAuto = this.isPlainObject(raw.autoStygianOnslaught) ? raw.autoStygianOnslaught : {}
-        const bossNum = rawAuto.bossNum === null || rawAuto.bossNum === undefined || rawAuto.bossNum === ''
-            ? undefined
-            : this.toNumber(rawAuto.bossNum, undefined)
-        config.autoStygianOnslaught = {
-          physical: this.normalizePhysical(rawAuto.physical, baseAuto.physical, true),
-          specifyResinUse: this.toBoolean(rawAuto.specifyResinUse, baseAuto.specifyResinUse),
-          bossNum,
-          fightTeamName: this.stringOr(rawAuto.fightTeamName, baseAuto.fightTeamName ?? ''),
-        }
-      } else if (runType === typeBoss) {
-        const baseAuto = defaultConfig.autoBoss
-        const rawAuto = this.isPlainObject(raw.autoBoss) ? raw.autoBoss : {}
-        const baseTimeout = baseAuto.timeout ?? 240
-        config.autoBoss = {
-          bossName: this.stringOr(rawAuto.bossName, baseAuto.bossName),
-          strategyName: this.stringOr(rawAuto.strategyName, baseAuto.strategyName),
-          combatStrategyPath: this.stringOr(rawAuto.combatStrategyPath, baseAuto.combatStrategyPath),
-          teamName: this.stringOr(rawAuto.teamName, baseAuto.teamName),
-          specifyRunCount: this.toBoolean(rawAuto.specifyRunCount, baseAuto.specifyRunCount),
-          runCount: this.toNumber(rawAuto.runCount, baseAuto.runCount),
-          useTransientResin: this.toBoolean(rawAuto.useTransientResin, baseAuto.useTransientResin),
-          useFragileResin: this.toBoolean(rawAuto.useFragileResin, baseAuto.useFragileResin),
-          reviveRetryCount: this.toNumber(rawAuto.reviveRetryCount, baseAuto.reviveRetryCount),
-          returnToStatueAfterEachRound: this.toBoolean(rawAuto.returnToStatueAfterEachRound, baseAuto.returnToStatueAfterEachRound),
-          rewardRecognitionEnabled: this.toBoolean(rawAuto.rewardRecognitionEnabled, baseAuto.rewardRecognitionEnabled),
-          timeout: rawAuto.timeout === null || rawAuto.timeout === undefined || rawAuto.timeout === ''
-              ? baseTimeout
-              : this.toNumber(rawAuto.timeout, baseTimeout),
-        }
-      }
-
-      let selectedType = raw.selectedType === null || raw.selectedType === '' ? undefined : raw.selectedType
-      // 语法key 不含 selectedType，按秘境名称反查所属类型
-      if (!selectedType && runType === typeDomain && config.autoDomain?.domainName && Array.isArray(domains)) {
-        const info = domains.find(d => d && d.name === config.autoDomain.domainName)
-        if (info && info.type && (domainTypes.length === 0 || domainTypes.includes(info.type))) {
-          selectedType = info.type
-        }
-      }
-      config.selectedType = selectedType
-
-      return config
+    const runType = raw.runType === undefined || raw.runType === null || raw.runType === ''
+        ? defaultConfig.runType
+        : raw.runType
+    if (!runTypes.includes(runType)) {
+      throw new Error(`${label}的执行类型无效：${raw.runType}`)
     }
 
-    escapeRegExp(text) {
-      return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const config = this.deepClone(defaultConfig)
+    // JSON 深拷贝会丢掉 undefined 字段，这里补回模板依赖的属性
+    config.selectedType = undefined
+    config.dayName = undefined
+
+    config.id = raw.id === null || raw.id === undefined || raw.id === '' ? undefined : raw.id
+    config.order = this.toNumber(raw.order, defaultConfig.order ?? 1)
+    config.days = Array.isArray(raw.days)
+        ? raw.days.map(d => Number(d)).filter(d => Number.isInteger(d) && d >= 0 && d <= 6)
+        : []
+    config.runType = runType
+    config.enable = this.toBoolean(raw.enable, defaultConfig.enable)
+    config.record = this.toBoolean(raw.record, defaultConfig.record)
+    config.cultivate = this.toBoolean(raw.cultivate, defaultConfig.cultivate)
+    if (raw.dayName !== undefined && raw.dayName !== null) config.dayName = raw.dayName
+
+    if (runType === typeDomain) {
+      const baseAuto = defaultConfig.autoDomain
+      const rawAuto = this.isPlainObject(raw.autoDomain) ? raw.autoDomain : {}
+      const domainName = rawAuto.domainName === null || rawAuto.domainName === undefined || rawAuto.domainName === ''
+          ? undefined
+          : String(rawAuto.domainName)
+      const autoDomain = {
+        physical: this.normalizePhysical(rawAuto.physical, baseAuto.physical, false),
+        domainName,
+        partyName: rawAuto.partyName === null || rawAuto.partyName === undefined ? undefined : String(rawAuto.partyName),
+        sundaySelectedValue: this.normalizeSundaySelectedValue(rawAuto.sundaySelectedValue),
+        sundaySelectedDomain: undefined,
+        domainRoundNum: this.toNumber(rawAuto.domainRoundNum, baseAuto.domainRoundNum ?? 1),
+      }
+      if (rawAuto.sundaySelectedName !== undefined && rawAuto.sundaySelectedName !== null) {
+        autoDomain.sundaySelectedName = rawAuto.sundaySelectedName
+      }
+      config.autoDomain = autoDomain
+    } else if (runType === typeLeyLine) {
+      const baseAuto = defaultConfig.autoLeyLineOutcrop
+      const rawAuto = this.isPlainObject(raw.autoLeyLineOutcrop) ? raw.autoLeyLineOutcrop : {}
+      config.autoLeyLineOutcrop = {
+        count: this.toNumber(rawAuto.count, baseAuto.count),
+        country: this.stringOrFallback(rawAuto.country, baseAuto.country),
+        leyLineOutcropType: this.stringOrFallback(rawAuto.leyLineOutcropType, baseAuto.leyLineOutcropType),
+        friendshipTeam: this.stringOr(rawAuto.friendshipTeam, baseAuto.friendshipTeam ?? ''),
+        team: this.stringOr(rawAuto.team, baseAuto.team ?? ''),
+        timeout: this.toNumber(rawAuto.timeout, baseAuto.timeout),
+        isGoToSynthesizer: this.toBoolean(rawAuto.isGoToSynthesizer, baseAuto.isGoToSynthesizer),
+        useFragileResin: this.toBoolean(rawAuto.useFragileResin, baseAuto.useFragileResin),
+        useTransientResin: this.toBoolean(rawAuto.useTransientResin, baseAuto.useTransientResin),
+      }
+    } else if (runType === typeStygian) {
+      const baseAuto = defaultConfig.autoStygianOnslaught
+      const rawAuto = this.isPlainObject(raw.autoStygianOnslaught) ? raw.autoStygianOnslaught : {}
+      const bossNum = rawAuto.bossNum === null || rawAuto.bossNum === undefined || rawAuto.bossNum === ''
+          ? undefined
+          : this.toNumber(rawAuto.bossNum, undefined)
+      config.autoStygianOnslaught = {
+        physical: this.normalizePhysical(rawAuto.physical, baseAuto.physical, true),
+        specifyResinUse: this.toBoolean(rawAuto.specifyResinUse, baseAuto.specifyResinUse),
+        bossNum,
+        fightTeamName: this.stringOr(rawAuto.fightTeamName, baseAuto.fightTeamName ?? ''),
+      }
+    } else if (runType === typeBoss) {
+      const baseAuto = defaultConfig.autoBoss
+      const rawAuto = this.isPlainObject(raw.autoBoss) ? raw.autoBoss : {}
+      const baseTimeout = baseAuto.timeout ?? 240
+      config.autoBoss = {
+        bossName: this.stringOr(rawAuto.bossName, baseAuto.bossName),
+        strategyName: this.stringOr(rawAuto.strategyName, baseAuto.strategyName),
+        combatStrategyPath: this.stringOr(rawAuto.combatStrategyPath, baseAuto.combatStrategyPath),
+        teamName: this.stringOr(rawAuto.teamName, baseAuto.teamName),
+        specifyRunCount: this.toBoolean(rawAuto.specifyRunCount, baseAuto.specifyRunCount),
+        runCount: this.toNumber(rawAuto.runCount, baseAuto.runCount),
+        useTransientResin: this.toBoolean(rawAuto.useTransientResin, baseAuto.useTransientResin),
+        useFragileResin: this.toBoolean(rawAuto.useFragileResin, baseAuto.useFragileResin),
+        reviveRetryCount: this.toNumber(rawAuto.reviveRetryCount, baseAuto.reviveRetryCount),
+        returnToStatueAfterEachRound: this.toBoolean(rawAuto.returnToStatueAfterEachRound, baseAuto.returnToStatueAfterEachRound),
+        rewardRecognitionEnabled: this.toBoolean(rawAuto.rewardRecognitionEnabled, baseAuto.rewardRecognitionEnabled),
+        timeout: rawAuto.timeout === null || rawAuto.timeout === undefined || rawAuto.timeout === ''
+            ? baseTimeout
+            : this.toNumber(rawAuto.timeout, baseTimeout),
+      }
     }
+
+    let selectedType = raw.selectedType === null || raw.selectedType === '' ? undefined : raw.selectedType
+    // 语法key 不含 selectedType，按秘境名称反查所属类型
+    if (!selectedType && runType === typeDomain && config.autoDomain?.domainName && Array.isArray(domains)) {
+      const info = domains.find(d => d && d.name === config.autoDomain.domainName)
+      if (info && info.type && (domainTypes.length === 0 || domainTypes.includes(info.type))) {
+        selectedType = info.type
+      }
+    }
+    config.selectedType = selectedType
+
+    return config
+  }
+
+  escapeRegExp(text) {
+    return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  }
 
   /**
    * 拆分语法key为多条配置片段：
    * 兼容 "," 分隔、换行分隔，以及末尾多余的逗号
    */
-    splitKeySegments(text, runTypes) {
-      const normalized = String(text).replace(/\r\n?/g, '\n').trim()
-      const prefixPattern = runTypes.map(type => this.escapeRegExp(type)).join('|')
-      const splitter = new RegExp(`(?:,|\\n)\\s*(?=(?:${prefixPattern})\\s*\\|)`)
-      return normalized
-          .split(splitter)
-          .map(segment => segment.trim().replace(/,$/, '').trim())
-          .filter(Boolean)
-    }
+  splitKeySegments(text, runTypes) {
+    const normalized = String(text).replace(/\r\n?/g, '\n').trim()
+    const prefixPattern = runTypes.map(type => this.escapeRegExp(type)).join('|')
+    const splitter = new RegExp(`(?:,|\\n)\\s*(?=(?:${prefixPattern})\\s*\\|)`)
+    return normalized
+        .split(splitter)
+        .map(segment => segment.trim().replace(/,$/, '').trim())
+        .filter(Boolean)
+  }
 
   /**
    * 按 getFinalConfigsToKey 输出的字段顺序，将单个片段还原为原始配置对象
    */
-    buildRawFromKey(segment, runTypes) {
-      const tokens = String(segment).split('|')
-      const runType = tokens[0]
-      if (!runTypes.includes(runType)) {
-        throw new Error(`未知的执行类型「${runType}」`)
-      }
-      if (tokens.length < 5) {
-        throw new Error(`字段数量不足（${tokens.length} 段）`)
-      }
-      const [typeDomain, typeLeyLine, typeStygian, typeBoss] = runTypes
-      const daysText = tokens[1]
-      const days = daysText === '' ? [] : daysText.split('/').map(Number)
-      if (days.some(d => !Number.isInteger(d) || d < 0 || d > 6)) {
-        throw new Error(`执行日期格式不正确「${daysText}」`)
-      }
-      const order = this.toNumber(tokens[2], 1)
-      const raw = {
-        runType,
-        days,
-        order: order || 1,
-        record: tokens[3] === '1',
-        enable: true,
-        cultivate: false,
-      }
+  buildRawFromKey(segment, runTypes) {
+    const tokens = String(segment).split('|')
+    const runType = tokens[0]
+    if (!runTypes.includes(runType)) {
+      throw new Error(`未知的执行类型「${runType}」`)
+    }
+    if (tokens.length < 5) {
+      throw new Error(`字段数量不足（${tokens.length} 段）`)
+    }
+    const [typeDomain, typeLeyLine, typeStygian, typeBoss] = runTypes
+    const daysText = tokens[1]
+    const days = daysText === '' ? [] : daysText.split('/').map(Number)
+    if (days.some(d => !Number.isInteger(d) || d < 0 || d > 6)) {
+      throw new Error(`执行日期格式不正确「${daysText}」`)
+    }
+    const order = this.toNumber(tokens[2], 1)
+    const raw = {
+      runType,
+      days,
+      order: order || 1,
+      record: tokens[3] === '1',
+      enable: true,
+      cultivate: false,
+    }
 
-      if (runType === typeDomain) {
-        // runType|days|order|record|partyName|domainName|domainRoundNum|sundaySelectedValue|openPhysicalNames
-        if (tokens.length !== 9) {
-          throw new Error(`「${runType}」key 应为 9 段，实际 ${tokens.length} 段`)
-        }
-        const openNames = tokens[8] === '' ? [] : tokens[8].split('/')
-        raw.autoDomain = {
-          partyName: tokens[4] === '' ? undefined : tokens[4],
-          // getFinalConfigsToKey 未做空值保护，未设置秘境时会输出字符串 "undefined"
-          domainName: tokens[5] === 'undefined' || tokens[5] === '' ? undefined : tokens[5],
-          domainRoundNum: this.toNumber(tokens[6], 1),
-          sundaySelectedValue: tokens[7] === '' ? undefined : this.normalizeSundaySelectedValue(tokens[7]),
-          physical: openNames.filter(Boolean).map((name, index) => ({order: index, name, open: true})),
-        }
-      } else if (runType === typeLeyLine) {
-        // runType|days|order|record|team|country|count|leyLineOutcropType|friendshipTeam|useFragileResin|useTransientResin|isGoToSynthesizer|timeout
-        if (tokens.length !== 13) {
-          throw new Error(`「${runType}」key 应为 13 段，实际 ${tokens.length} 段`)
-        }
-        raw.autoLeyLineOutcrop = {
-          team: tokens[4],
-          country: tokens[5],
-          // 导出时 count||'' 会把 0（自动/无限）写成空串，这里按 0 还原
-          count: tokens[6] === '' ? 0 : this.toNumber(tokens[6], 0),
-          leyLineOutcropType: tokens[7],
-          friendshipTeam: tokens[8],
-          useFragileResin: tokens[9] === 'true',
-          useTransientResin: tokens[10] === 'true',
-          isGoToSynthesizer: tokens[11] === 'true',
-          timeout: this.toNumber(tokens[12], 120),
-        }
-      } else if (runType === typeStygian) {
-        // runType|days|order|record|bossNum|fightTeamName|specifyResinUse[|openPhysicalNames|openPhysicalCounts]
-        if (tokens.length !== 7 && tokens.length !== 9) {
-          throw new Error(`「${runType}」key 应为 7 或 9 段，实际 ${tokens.length} 段`)
-        }
-        const specifyResinUse = tokens[6] === '1'
-        const rawAuto = {
-          bossNum: tokens[4] === '' ? undefined : this.toNumber(tokens[4], undefined),
-          fightTeamName: tokens[5],
-          specifyResinUse,
-        }
-        if (tokens.length === 9) {
-          const names = tokens[7] === '' ? [] : tokens[7].split('/')
-          const counts = tokens[8] === '' ? [] : tokens[8].split('/')
-          rawAuto.physical = []
-          names.forEach((name, index) => {
-            if (!name) return
-            rawAuto.physical.push({
-              order: rawAuto.physical.length,
-              name,
-              open: true,
-              count: this.toNumber(counts[index], 1),
-            })
+    if (runType === typeDomain) {
+      // runType|days|order|record|partyName|domainName|domainRoundNum|sundaySelectedValue|openPhysicalNames
+      if (tokens.length !== 9) {
+        throw new Error(`「${runType}」key 应为 9 段，实际 ${tokens.length} 段`)
+      }
+      const openNames = tokens[8] === '' ? [] : tokens[8].split('/')
+      raw.autoDomain = {
+        partyName: tokens[4] === '' ? undefined : tokens[4],
+        // getFinalConfigsToKey 未做空值保护，未设置秘境时会输出字符串 "undefined"
+        domainName: tokens[5] === 'undefined' || tokens[5] === '' ? undefined : tokens[5],
+        domainRoundNum: this.toNumber(tokens[6], 1),
+        sundaySelectedValue: tokens[7] === '' ? undefined : this.normalizeSundaySelectedValue(tokens[7]),
+        physical: openNames.filter(Boolean).map((name, index) => ({order: index, name, open: true})),
+      }
+    } else if (runType === typeLeyLine) {
+      // runType|days|order|record|team|country|count|leyLineOutcropType|friendshipTeam|useFragileResin|useTransientResin|isGoToSynthesizer|timeout
+      if (tokens.length !== 13) {
+        throw new Error(`「${runType}」key 应为 13 段，实际 ${tokens.length} 段`)
+      }
+      raw.autoLeyLineOutcrop = {
+        team: tokens[4],
+        country: tokens[5],
+        // 导出时 count||'' 会把 0（自动/无限）写成空串，这里按 0 还原
+        count: tokens[6] === '' ? 0 : this.toNumber(tokens[6], 0),
+        leyLineOutcropType: tokens[7],
+        friendshipTeam: tokens[8],
+        useFragileResin: tokens[9] === 'true',
+        useTransientResin: tokens[10] === 'true',
+        isGoToSynthesizer: tokens[11] === 'true',
+        timeout: this.toNumber(tokens[12], 120),
+      }
+    } else if (runType === typeStygian) {
+      // runType|days|order|record|bossNum|fightTeamName|specifyResinUse[|openPhysicalNames|openPhysicalCounts]
+      if (tokens.length !== 7 && tokens.length !== 9) {
+        throw new Error(`「${runType}」key 应为 7 或 9 段，实际 ${tokens.length} 段`)
+      }
+      const specifyResinUse = tokens[6] === '1'
+      const rawAuto = {
+        bossNum: tokens[4] === '' ? undefined : this.toNumber(tokens[4], undefined),
+        fightTeamName: tokens[5],
+        specifyResinUse,
+      }
+      if (tokens.length === 9) {
+        const names = tokens[7] === '' ? [] : tokens[7].split('/')
+        const counts = tokens[8] === '' ? [] : tokens[8].split('/')
+        rawAuto.physical = []
+        names.forEach((name, index) => {
+          if (!name) return
+          rawAuto.physical.push({
+            order: rawAuto.physical.length,
+            name,
+            open: true,
+            count: this.toNumber(counts[index], 1),
           })
-        }
-        raw.autoStygianOnslaught = rawAuto
-      } else if (runType === typeBoss) {
-        // runType|days|order|record|bossName|strategyName|combatStrategyPath|teamName|specifyRunCount|runCount|useTransientResin|useFragileResin|reviveRetryCount|returnToStatueAfterEachRound|rewardRecognitionEnabled|timeout
-        if (tokens.length !== 16) {
-          throw new Error(`「${runType}」key 应为 16 段，实际 ${tokens.length} 段`)
-        }
-        raw.autoBoss = {
-          bossName: tokens[4],
-          strategyName: tokens[5],
-          combatStrategyPath: tokens[6],
-          teamName: tokens[7],
-          specifyRunCount: tokens[8] === 'true',
-          runCount: this.toNumber(tokens[9], 1),
-          useTransientResin: tokens[10] === 'true',
-          useFragileResin: tokens[11] === 'true',
-          reviveRetryCount: tokens[12] === '' ? 0 : this.toNumber(tokens[12], 0),
-          returnToStatueAfterEachRound: tokens[13] === 'true',
-          rewardRecognitionEnabled: tokens[14] === 'true',
-          timeout: this.toNumber(tokens[15], 240),
-        }
+        })
       }
-
-      return raw
+      raw.autoStygianOnslaught = rawAuto
+    } else if (runType === typeBoss) {
+      // runType|days|order|record|bossName|strategyName|combatStrategyPath|teamName|specifyRunCount|runCount|useTransientResin|useFragileResin|reviveRetryCount|returnToStatueAfterEachRound|rewardRecognitionEnabled|timeout
+      if (tokens.length !== 16) {
+        throw new Error(`「${runType}」key 应为 16 段，实际 ${tokens.length} 段`)
+      }
+      raw.autoBoss = {
+        bossName: tokens[4],
+        strategyName: tokens[5],
+        combatStrategyPath: tokens[6],
+        teamName: tokens[7],
+        specifyRunCount: tokens[8] === 'true',
+        runCount: this.toNumber(tokens[9], 1),
+        useTransientResin: tokens[10] === 'true',
+        useFragileResin: tokens[11] === 'true',
+        reviveRetryCount: tokens[12] === '' ? 0 : this.toNumber(tokens[12], 0),
+        returnToStatueAfterEachRound: tokens[13] === 'true',
+        rewardRecognitionEnabled: tokens[14] === 'true',
+        timeout: this.toNumber(tokens[15], 240),
+      }
     }
 
-    isConfigLike(value) {
-      return this.isPlainObject(value) && (
-          typeof value.runType === 'string' ||
-          this.isPlainObject(value.autoDomain) ||
-          this.isPlainObject(value.autoLeyLineOutcrop) ||
-          this.isPlainObject(value.autoStygianOnslaught) ||
-          this.isPlainObject(value.autoBoss)
-      )
-    }
+    return raw
+  }
 
-    isUidPair(value) {
-      return Array.isArray(value) && value.length === 2 && typeof value[0] === 'string' && Array.isArray(value[1])
-    }
+  isConfigLike(value) {
+    return this.isPlainObject(value) && (
+        typeof value.runType === 'string' ||
+        this.isPlainObject(value.autoDomain) ||
+        this.isPlainObject(value.autoLeyLineOutcrop) ||
+        this.isPlainObject(value.autoStygianOnslaught) ||
+        this.isPlainObject(value.autoBoss)
+    )
+  }
+
+  isUidPair(value) {
+    return Array.isArray(value) && value.length === 2 && typeof value[0] === 'string' && Array.isArray(value[1])
+  }
 
   /**
    * 从 getFinalConfigsMapShow 可能产生的多种 JSON 形态中取出配置数组与 uid：
@@ -1254,38 +1263,38 @@ class AutoPlanConfigCodec {
    *  - 包装对象：{ uid, autoPlanList | configs | list | data }
    *  - 单条配置对象
    */
-    extractFromJsonData(data) {
-      if (Array.isArray(data)) {
-        if (data.length === 0) return {list: [], uid: undefined}
-        if (this.isUidPair(data)) {
-          const uid = data[0].trim()
-          return {list: data[1], uid: uid || undefined}
-        }
-        if (data.every(item => this.isUidPair(item))) {
-          const uids = [...new Set(data.map(pair => pair[0].trim()).filter(Boolean))]
-          return {list: data.flatMap(pair => pair[1]), uid: uids.length === 1 ? uids[0] : undefined}
-        }
-        return {list: data, uid: undefined}
+  extractFromJsonData(data) {
+    if (Array.isArray(data)) {
+      if (data.length === 0) return {list: [], uid: undefined}
+      if (this.isUidPair(data)) {
+        const uid = data[0].trim()
+        return {list: data[1], uid: uid || undefined}
       }
-      if (this.isPlainObject(data)) {
-        if (this.isConfigLike(data)) return {list: [data], uid: undefined}
-        for (const key of ['autoPlanList', 'configs', 'list', 'data']) {
-          if (Array.isArray(data[key])) {
-            const uid = data.uid === null || data.uid === undefined ? '' : String(data.uid).trim()
-            return {list: data[key], uid: uid || undefined}
-          }
-        }
-        const keys = Object.keys(data).filter(key => Array.isArray(data[key]))
-        if (keys.length > 0 && keys.length === Object.keys(data).length) {
-          const uids = keys.map(key => key.trim()).filter(Boolean)
-          return {
-            list: keys.flatMap(key => data[key]),
-            uid: uids.length === 1 ? uids[0] : undefined,
-          }
-        }
+      if (data.every(item => this.isUidPair(item))) {
+        const uids = [...new Set(data.map(pair => pair[0].trim()).filter(Boolean))]
+        return {list: data.flatMap(pair => pair[1]), uid: uids.length === 1 ? uids[0] : undefined}
       }
-      throw new Error('无法识别的 JSON 结构：需要配置数组、[uid, 配置数组] 或 { uid, autoPlanList }')
+      return {list: data, uid: undefined}
     }
+    if (this.isPlainObject(data)) {
+      if (this.isConfigLike(data)) return {list: [data], uid: undefined}
+      for (const key of ['autoPlanList', 'configs', 'list', 'data']) {
+        if (Array.isArray(data[key])) {
+          const uid = data.uid === null || data.uid === undefined ? '' : String(data.uid).trim()
+          return {list: data[key], uid: uid || undefined}
+        }
+      }
+      const keys = Object.keys(data).filter(key => Array.isArray(data[key]))
+      if (keys.length > 0 && keys.length === Object.keys(data).length) {
+        const uids = keys.map(key => key.trim()).filter(Boolean)
+        return {
+          list: keys.flatMap(key => data[key]),
+          uid: uids.length === 1 ? uids[0] : undefined,
+        }
+      }
+    }
+    throw new Error('无法识别的 JSON 结构：需要配置数组、[uid, 配置数组] 或 { uid, autoPlanList }')
+  }
 
   /**
    * 解析用户输入的「语法key」或「Json配置」
@@ -1293,42 +1302,42 @@ class AutoPlanConfigCodec {
    * @param {Object} options { defaultConfig, domains, domainTypes, runTypes }
    * @returns {{format: 'key'|'json', configs: Array, uid: string|undefined}}
    */
-    parseConfigInput(text) {
-      const defaultConfig = this.defaultConfig
-      const domains = this.getDomains() || []
-      const domainTypes = this.domainTypes
-      if (!defaultConfig) throw new Error('缺少默认配置模板')
-      const runTypes = this.runTypes
-      const source = typeof text === 'string' ? text.trim() : ''
-      if (!source) throw new Error('请输入要加载的 key 或 JSON')
+  parseConfigInput(text) {
+    const defaultConfig = this.defaultConfig
+    const domains = this.getDomains() || []
+    const domainTypes = this.domainTypes
+    if (!defaultConfig) throw new Error('缺少默认配置模板')
+    const runTypes = this.runTypes
+    const source = typeof text === 'string' ? text.trim() : ''
+    if (!source) throw new Error('请输入要加载的 key 或 JSON')
 
-      if (source.startsWith('[') || source.startsWith('{')) {
-        let data
-        try {
-          data = JSON.parse(source)
-        } catch (error) {
-          throw new Error(`JSON 解析失败：${error.message}`)
-        }
-        const {list, uid} = this.extractFromJsonData(data)
-        if (!Array.isArray(list)) throw new Error('JSON 中没有找到配置数组')
-        const configs = list.map((raw, index) => this.normalizeConfig(raw, index))
-        return {format: 'json', configs, uid}
+    if (source.startsWith('[') || source.startsWith('{')) {
+      let data
+      try {
+        data = JSON.parse(source)
+      } catch (error) {
+        throw new Error(`JSON 解析失败：${error.message}`)
       }
-
-      const segments = this.splitKeySegments(source, runTypes)
-      if (segments.length === 0) throw new Error('未找到有效的语法key')
-      const configs = segments.map((segment, index) => {
-        let raw
-        try {
-          raw = this.buildRawFromKey(segment, runTypes)
-        } catch (error) {
-          const message = index > 0 ? `第 ${index + 1} 条key解析失败：${error.message}` : `key解析失败：${error.message}`
-          throw new Error(message)
-        }
-        return this.normalizeConfig(raw, index)
-      })
-      return {format: 'key', configs, uid: undefined}
+      const {list, uid} = this.extractFromJsonData(data)
+      if (!Array.isArray(list)) throw new Error('JSON 中没有找到配置数组')
+      const configs = list.map((raw, index) => this.normalizeConfig(raw, index))
+      return {format: 'json', configs, uid}
     }
+
+    const segments = this.splitKeySegments(source, runTypes)
+    if (segments.length === 0) throw new Error('未找到有效的语法key')
+    const configs = segments.map((segment, index) => {
+      let raw
+      try {
+        raw = this.buildRawFromKey(segment, runTypes)
+      } catch (error) {
+        const message = index > 0 ? `第 ${index + 1} 条key解析失败：${error.message}` : `key解析失败：${error.message}`
+        throw new Error(message)
+      }
+      return this.normalizeConfig(raw, index)
+    })
+    return {format: 'key', configs, uid: undefined}
+  }
 }
 
 /**
@@ -1628,13 +1637,13 @@ const isAllSelectedComputed = computed({
   },
   set(value) {
     if (value)
-      // 全选
+        // 全选
       configs.value.forEach(config => {
-        if (filterEnabled)!isHidden(config) && batchJson.value.selectedConfigs.add(config.id)
+        if (filterEnabled) !isHidden(config) && batchJson.value.selectedConfigs.add(config.id)
         else batchJson.value.selectedConfigs.add(config.id)
       })
     else
-      // 取消全选
+        // 取消全选
       batchJson.value.selectedConfigs.clear()
 
     // 强制更新状态
@@ -1734,7 +1743,17 @@ const enabledCount = computed(() => {
 const totalCount = computed(() => {
   return configs.value.length
 })
-const planUidGlobalInfo = ref({uid: undefined, cultivate: false})
+const planUidGlobalInfo = ref({
+  uid: undefined,
+  cultivate: false,
+  checkStygianOnslaught: true,
+  checkHolyRelic: false,
+  holyRelicJson: {threshold_count:10},
+  cyclePlan: false,
+  retryCount: 3,
+  excludeRunException: true
+})
+
 const PlanGlobal = ref({
   showPlanUidGlobalInfo: false,
 })
@@ -1750,6 +1769,7 @@ const selectGlobalUid = async () => {
     planUidGlobalInfo.value = {
       uid: uidGlobalInfo.uid,
       cultivate: uidGlobalInfo.cultivate ?? false,  // 确保 cultivate 字段存在
+      ...uidGlobalInfo
     };
   }
   planUidGlobalInfo.value.uid = id;
@@ -1759,6 +1779,7 @@ const handleGlobalUid = async (json = {uid: uid.value, cultivate: false}) => {
   await selectGlobalUid()
 }
 const editPlanGlobalInfo = async (show = true) => {
+  // planUidGlobalInfo.value.uid=uid.value
   PlanGlobal.value.showPlanUidGlobalInfo = show
   if (show && uid.value) {
     await selectGlobalUid()
@@ -1822,19 +1843,19 @@ const editPlanGlobalInfo = async (show = true) => {
         <div class="config-list">
           <PageLoading v-if="isLoading" :loading="isLoading"/>
           <ConfigCard v-else
-              v-for="(config,index) in configs"
-              :key="index"
-              v-show="!isHidden(config)"
-              :class="{ 'selected': isConfigSelected(config.id) }"
-              @click="handleCardClick(config, index, $event)"
-              :config="config"
-              :index="index"
-              :run-types="runTypes"
-              :multi-select-enabled="multiSelectEnabled"
-              :selected="isConfigSelected(config.id)"
-              @select="(val) => handleConfigSelection(config.id, val)"
-              @remove="removeConfig(config.id)"
-              @copy="addConfig(config)"
+                      v-for="(config,index) in configs"
+                      :key="index"
+                      v-show="!isHidden(config)"
+                      :class="{ 'selected': isConfigSelected(config.id) }"
+                      @click="handleCardClick(config, index, $event)"
+                      :config="config"
+                      :index="index"
+                      :run-types="runTypes"
+                      :multi-select-enabled="multiSelectEnabled"
+                      :selected="isConfigSelected(config.id)"
+                      @select="(val) => handleConfigSelection(config.id, val)"
+                      @remove="removeConfig(config.id)"
+                      @copy="addConfig(config)"
           />
 
           <!-- 添加配置占位卡片 -->
@@ -2066,6 +2087,7 @@ h2 {
     gap: 12px;
     align-items: center;
   }
+
   .badge-right-group {
     display: flex;
     flex-wrap: wrap;
@@ -2098,9 +2120,11 @@ h2 {
   .selected-count-badge {
     background: rgba(0, 3, 255, 0.65);
   }
+
   .filtered-count-badge {
     background: rgba(255, 130, 0, 0.65);
   }
+
   .enabled-count-badge {
     background: rgba(64, 158, 255, 0.65);
   }
@@ -2275,12 +2299,14 @@ h2 {
   }
 
   .badge-container {
-    gap:8px;
+    gap: 8px;
     padding: 8px 10px;
+
     .badge-left-group,
     .badge-right-group {
-      gap:8px;
+      gap: 8px;
     }
+
     > div > div {
       padding: 6px 12px;
       font-size: 0.8rem;
@@ -2391,10 +2417,11 @@ h2 {
     .badge-right-group {
       justify-content: center;
     }
+
     > div > div {
       flex: 1;
       min-width: 110px;
-      text-align:center;
+      text-align: center;
     }
   }
 }
