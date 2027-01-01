@@ -87,22 +87,39 @@ COMMENT ON COLUMN ws_proxy_access_config.remark      IS '备注';
 
 CREATE TABLE IF NOT EXISTS auto_plan_uid_global_config
 (
-    uid         VARCHAR(64),
-    cultivate   BOOLEAN,
+    uid varchar(64) NOT NULL,
+    cultivate smallint DEFAULT 0,
+    check_stygian_onslaught smallint DEFAULT 0,
+    check_holy_relic smallint DEFAULT 0,
+    holy_relic_json text DEFAULT NULL,
+    cycle_plan smallint DEFAULT 0,
+    retry_count integer DEFAULT 3,
+    exclude_run_exception smallint DEFAULT 0,
 -- 通用审计字段
-    create_by   VARCHAR(64),
-    create_time TIMESTAMP,
-    update_by   VARCHAR(64),
-    update_time TIMESTAMP,
-    remark      TEXT
-    );
-COMMENT ON COLUMN auto_plan_uid_global_config.uid   IS '用户唯一标识';
-COMMENT ON COLUMN auto_plan_uid_global_config.cultivate   IS '是培养计划';
-COMMENT ON COLUMN auto_plan_uid_global_config.create_by   IS '创建者';
+    create_by varchar(64) DEFAULT NULL,
+    create_time timestamp DEFAULT NULL,
+    update_by varchar(64) DEFAULT NULL,
+    update_time timestamp DEFAULT NULL,
+    remark text DEFAULT NULL,
+    PRIMARY KEY (uid)
+);
+
+COMMENT ON TABLE auto_plan_uid_global_config IS '全局UID自动计划配置表';
+COMMENT ON COLUMN auto_plan_uid_global_config.uid IS '用户唯一标识';
+COMMENT ON COLUMN auto_plan_uid_global_config.cultivate IS '是培养计划';
+COMMENT ON COLUMN auto_plan_uid_global_config.check_stygian_onslaught IS '启用幽境检查';
+COMMENT ON COLUMN auto_plan_uid_global_config.check_holy_relic IS '启用圣遗物检查';
+COMMENT ON COLUMN auto_plan_uid_global_config.holy_relic_json IS '圣遗物JSON配置';
+COMMENT ON COLUMN auto_plan_uid_global_config.cycle_plan IS '启用循环计划';
+COMMENT ON COLUMN auto_plan_uid_global_config.retry_count IS '重试次数';
+COMMENT ON COLUMN auto_plan_uid_global_config.exclude_run_exception IS '是否排除运行异常';
+COMMENT ON COLUMN auto_plan_uid_global_config.create_by IS '创建者';
 COMMENT ON COLUMN auto_plan_uid_global_config.create_time IS '创建时间';
-COMMENT ON COLUMN auto_plan_uid_global_config.update_by   IS '更新者';
+COMMENT ON COLUMN auto_plan_uid_global_config.update_by IS '更新者';
 COMMENT ON COLUMN auto_plan_uid_global_config.update_time IS '更新时间';
-COMMENT ON COLUMN auto_plan_uid_global_config.remark      IS '备注';
+COMMENT ON COLUMN auto_plan_uid_global_config.remark IS '备注';
+
+
 -- =========================================================
 -- 表 3: uid_info_config
 -- =========================================================

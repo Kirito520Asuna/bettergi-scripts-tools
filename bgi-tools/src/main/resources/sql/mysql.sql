@@ -45,6 +45,12 @@ CREATE TABLE IF NOT EXISTS `auto_plan_uid_global_config`
 (
     `uid`         varchar(64) NOT NULL COMMENT '用户唯一标识',
     `cultivate`   TINYINT(1) DEFAULT 0 COMMENT '是培养计划',
+    `check_stygian_onslaught` TINYINT(1) DEFAULT 0 COMMENT '启用幽境检查',
+    `check_holy_relic` TINYINT(1) DEFAULT 0 COMMENT '启用圣遗物检查',
+    `holy_relic_json` TEXT         DEFAULT NULL COMMENT '圣遗物JSON配置',
+    `cycle_plan`    TINYINT(1) DEFAULT 0 COMMENT '启用循环计划',
+    `retry_count` INT          DEFAULT 3 COMMENT '重试次数',
+    `exclude_run_exception` TINYINT(1) DEFAULT 0 COMMENT '是否排除运行异常',
     -- 通用审计字段
     `create_by`   VARCHAR(64) DEFAULT NULL COMMENT '创建者',
     `create_time` TIMESTAMP   DEFAULT NULL COMMENT '创建时间',

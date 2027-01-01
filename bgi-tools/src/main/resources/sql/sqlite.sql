@@ -43,6 +43,12 @@ CREATE TABLE IF NOT EXISTS auto_plan_uid_global_config
 (
     uid         TEXT PRIMARY KEY,
     cultivate   INTEGER DEFAULT 0,
+    check_stygian_onslaught INTEGER DEFAULT 0,
+    check_holy_relic INTEGER DEFAULT 0,
+    holy_relic_json TEXT DEFAULT NULL,
+    cycle_plan INTEGER DEFAULT 0,
+    retry_count INTEGER DEFAULT 3,
+    exclude_run_exception INTEGER DEFAULT 0,
     create_by   TEXT,
     create_time TEXT DEFAULT (datetime('now','localtime')),
     update_by   TEXT,
